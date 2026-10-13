@@ -58,7 +58,7 @@
 * **Description draft:** Plan your actual yard with LiDAR scanning, surface zones with light/wetness, plant library, planting calendar, companion planting. 100% free, on-device.
 * **Keywords:** garden planner, LiDAR, planting calendar, companion planting
 * **Support URL:** placeholder
-* **Marketing URL:** placeholder
+* **Marketing URL:** https://woodzieman.github.io/GardenPlanner/marketing.html (GitHub Pages; `docs/` is served as the site root)
 
 ## 4. Next Gates
 
