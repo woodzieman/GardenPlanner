@@ -3,9 +3,10 @@ import SwiftData
 
 @Model
 class JournalEntry: Identifiable {
-    @Attribute(.unique) var id: UUID
-    var date: Date
-    var note: String
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var note: String = ""
     var plantName: String?
     
     init(

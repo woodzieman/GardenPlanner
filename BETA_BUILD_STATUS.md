@@ -97,7 +97,7 @@ Gardens  |  Plants  |  Layout  |  Track  |  Settings
 | **Journal** | ✅ Complete | Per-plant notes, dated, season archive |
 | **Tasks** | ✅ Complete | Calendar-derived + manual, overdue/today/future |
 | **Harvest Tracking** | ✅ Complete | Yield logs, seasonal analytics |
-| **CloudKit Sync** | ✅ Complete | Protocol-based, opt-in, private DB |
+| **CloudKit Sync** | ✅ Complete | **Full-content** — whole model graph mirrors to the user's private CloudKit DB via `NSPersistentCloudKitContainer` (private, no public account) |
 | **Design System** | ✅ Complete | Colors, fonts, spacing, components |
 | **iPhone LiDAR Check** | ✅ Complete | Console log + UI warning |
 | **Plant Database** | ✅ 121 plants | 50 veg + 71 flowers (v2.0.0-beta) |
@@ -160,7 +160,7 @@ All Swift files and resources (`plants.json`, `Assets.xcassets`, `GardenPlanner.
 - `BarcodeMatcherService.swift` — Barcode → variety lookup (NEW)
 - `FrostDateService.swift` — USDA zone frost dates
 - `WeatherService.swift` — Open-Meteo forecast + frost alerts
-- `SyncRepository.swift` — CloudKit sync protocol
+- `SyncRepository.swift` — REMOVED (2026-11): replaced by built-in SwiftData `NSPersistentCloudKitContainer` full-content sync.
 - `CompanionPlantService.swift` — Companion/antagonist analysis
 
 ### Views (16 files)

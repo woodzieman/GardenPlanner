@@ -3,10 +3,11 @@ import SwiftData
 
 @Model
 class HarvestRecord: Identifiable {
-    @Attribute(.unique) var id: UUID
-    var plantName: String
-    var quantity: Int
-    var harvestDate: Date
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
+    var plantName: String = ""
+    var quantity: Int = 1
+    var harvestDate: Date = Date()
     var notes: String?
     
     init(

@@ -3,8 +3,9 @@ import SwiftData
 
 @Model
 class PlantInstance: Identifiable {
-    @Attribute(.unique) var id: UUID
-    var varietyName: String
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
+    var varietyName: String = ""
     var quantity: Int = 1
     var plantedDate: Date?
     var status: PlantStatus = PlantStatus.planted  // fully qualified: @Model macro rejects shorthand enum defaults

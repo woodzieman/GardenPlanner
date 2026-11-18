@@ -47,6 +47,27 @@ The Spike project's obsolete ARKit API references (`supportedScenes`, `sceneReco
 - SwiftUI `Canvas { context, size in }` — the second parameter is **CGSize**, not CGRect.
 - pbxproj: `objects` dict closes with `};`; subgroups use `path = X;` not `name = X;`. After adding/removing source files, run `python3 regenerate_pbxproj.py` (repo root).
 
+## 2026-10-07 session
+
+- **LiDAR battery saver** (`LiDARScanner` + `ScanCaptureView`):
+  - `batterySaver` toggle — fixed 15 Hz capture via `preferredFrameRate` (sensor work scales with frame rate, so this is the biggest single drain reduction; point-cloud quality is unaffected). Normal mode uses the system-managed rate, which ARKit lowers on its own under Low Power Mode. Toggle works mid-scan (session re-run with empty options — tracking state preserved).
+  - Background pause/resume: `scenePhase .background` → `pauseForBackground()`, `.active` → `resumeFromBackground()` (session re-run without `.resetTracking`, so the accumulated point cloud is kept). Fixes a silent data-loss bug when the app was switched away mid-scan. ARKit is foreground-only — "background rendering" is not possible on iOS; the battery lever is frame rate, not rendering (the view was already a non-rendering black box).
+  - `cancelCapture()` on sheet dismissal — a running ARSession was previously left draining battery after Cancel.
+- **Watering advice** (`WeatherService` + `WeatherView`): new "Watering" section in Weather — one row per planted variety (harvested/dead excluded), combining the 3-day precip + heat + humidity from the existing keyless Open-Meteo forecast with each plant's `WaterNeed` and its zone's wetness (the differentiator). **WeatherKit was evaluated and deferred**: it costs a WeatherKit entitlement + provisioned API key (team-scoped — collides with the unresolved team-ID confusion) and a second weather source of truth, for data we already fetch keyless. Revisit only if Open-Meteo proves unreliable (no SLA).
+- All changes in existing files → no pbxproj change.
+- **Upload complete (2026-10-07)**: `asc xcode archive` + `asc xcode export --wait` → build **2.0.0 (4)** uploaded to App Store Connect via the Xcode-logged-in account (team `2LFBN27WK8`, "JOSEPH TOMAS WOODS"). Processing in App Store Connect; check https://appstoreconnect.apple.com → My Apps → TestFlight. Note: the pbxproj team was temporarily set to `VDWDUNC9R2` (per the API key), but xcodebuild has **no account** for that team on this Mac, so it was reverted to `2LFBN27WK8` — the team that owns the app record and all distribution certs.
+- **iOS 27 SDK gotcha (do not regress)**: ARKit removed `preferredFrameRate` / `automaticallyConfigureFrameRate` / `cameraResolution`. Battery-saver now selects the smallest `ARConfiguration.VideoFormat` from `ARWorldTrackingConfiguration.supportedVideoFormats` (type is `ARConfiguration.VideoFormat`, not `ARVideoFormat`). Session frame rate is fully system-managed.
+- **appstore-cli (ohmguru/AppStoreConnectCLI)** installed from PyPI as `appstore-cli 0.1.1`; binary at `~/Library/Python/3.9/bin/appstore` (not on PATH — add it or use the full path). The brew tap formula and the repo's git build both produce a broken `UNKNOWN` package (pyproject metadata not parseable by pip 21). Its auth: `appstore auth setup`.
+- **API key fix needed (user action)**: `fastlane/app_store_connect_api_key.json` has `issuer_id: "VDWDUNC9R2"` — a *team ID*, not an issuer UUID, so the `asc` CLI cannot authenticate (Apple rejects the JWT). Also that key belongs to team VDWDUNC9R2, a **different** account than the app. In the `2LFBN27WK8` portal: Users and Access → Integrations → App Store Connect API → copy the real Issuer UUID, then: `asc auth login --name GardenPlanner --key-id <KEY_ID> --issuer-id <UUID> --private-key ./AuthKey_<KEY_ID>.p8` (use `8X3D9HVL4K` if it was created under that account). Until then `asc builds info/list` and TestFlight group management don't work; uploads via `asc xcode export --wait` still do.
+
+## Open items from the 2026-10-07 review (priority order)
+
+1. **Spike gate** still unfilled — run `GardenPlannerSpike` on a LiDAR device and fill `SPIKE_GATE.md` (or decide manual-first).
+2. **Signing team confusion**: pbxproj signs `2LFBN27WK8`, docs/generator say `VDWDUNC9R2`, two `.p8` keys on disk — pick one account, delete the other key, fix docs. (Blocks any WeatherKit entitlement work.)
+3. Delete 4 of the 5 pbxproj generator scripts (they regenerate random IDs → 958-line git diffs; one hardcodes the wrong team; `GardenPlanner/regenerate.py` is broken — non-recursive file scan).
+4. CloudKit sync honesty: wire `NSPersistentCloudKitContainer` + make models CloudKit-safe (`Scan.[Float]`/`[[Double]]` are not syncable), or remove the sync UI + entitlement for the beta.
+5. Replace `build_for_testflight.sh` + Fastfile lanes with one `.asc/workflow.json` (asc not yet installed; the shell script's team grep is currently broken against the unquoted pbxproj line).
+
 ## Reference
 
 - [PLAN.md](PLAN.md) — product plan · [BETA_BUILD_STATUS.md](BETA_BUILD_STATUS.md) — full build log + feature checklist · [QUICK_START_TESTFLIGHT.md](QUICK_START_TESTFLIGHT.md) · [docs/](docs) — App Store Connect checklist

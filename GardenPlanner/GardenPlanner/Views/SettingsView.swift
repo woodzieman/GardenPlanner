@@ -14,10 +14,7 @@ struct SettingsView: View {
     @State private var showingManageGardens = false
     @State private var showingDeleteConfirmation = false
     @State private var gardenToDelete: Garden? = nil
-    @State private var syncAvailable = false
-    @State private var syncInProgress = false
-    @State private var syncMessage: String?
-    @State private var showingSyncResult = false
+    @State private var cloudAvailable = false
     
     var body: some View {
         NavigationStack {
@@ -80,31 +77,24 @@ struct SettingsView: View {
                     }
                 }
                 
-                // CloudKit Sync section (opt-in)
+                // CloudKit Sync — full-content automatic sync (replaces garden-names-only backup).
                 Section("Sync") {
                     HStack {
-                        Image(systemName: syncAvailable ? "checkmark.circle.fill" : "cloud.circle")
-                            .foregroundStyle(syncAvailable ? .green : .gray)
-                        
+                        Image(systemName: cloudAvailable ? "cloud.checkmark" : "cloud.slash")
+                            .foregroundStyle(cloudAvailable ? .green : .orange)
+
                         VStack(alignment: .leading) {
-                            Text(syncAvailable ? "Sync Ready" : "CloudKit Available")
-                            Text("Gardens sync across your devices. Your data stays private.")
+                            Text(cloudAvailable ? "Synced to iCloud" : "iCloud sync off")
+                            Text(cloudAvailable
+                                 ? "All gardens, plants, zones, scans, tasks, journal, and harvests sync automatically between devices."
+                                 : "Turn on iCloud for this app in Settings to sync between devices.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        
-                        Spacer()
-                        
-                        Button(syncInProgress ? "Syncing..." : "Sync Now") {
-                            Task {
-                                await syncNow()
-                            }
-                        }
-                        .disabled(syncInProgress)
                     }
-                    .foregroundStyle(syncAvailable ? .primary : .secondary)
+                    .foregroundStyle(cloudAvailable ? .primary : .secondary)
                 }
-                .opacity(syncAvailable ? 1.0 : 0.5)
+                .opacity(cloudAvailable ? 1.0 : 0.7)
                 
                 // App info
                 Section("About") {
@@ -147,7 +137,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .onAppear {
                 Task {
-                    syncAvailable = await CloudKitSyncService().isAvailable()
+                    cloudAvailable = await Self.cloudSyncAvailable()
                     // Keep the stored LiDAR flag in sync with this device (it's a
                     // device property, not a garden property).
                     if let profile = gardens.first?.profile, profile.hasLiDAR != Self.isSceneDepthAvailable {
@@ -156,14 +146,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            .alert(
-                "Sync",
-                isPresented: $showingSyncResult
-            ) {
-                Button("OK") { syncMessage = nil }
-            } message: {
-                Text(syncMessage ?? "")
-            }
+
             .sheet(isPresented: $showingEditProfile) {
                 EditProfileSheet()
             }
@@ -184,36 +167,14 @@ struct SettingsView: View {
         }
     }
     
-    private func syncNow() async {
-        syncInProgress = true
-        defer { syncInProgress = false }
-        
+    /// Whether the user is signed into iCloud and this app may sync to it.
+    /// Once true, content syncs automatically; no manual push is required.
+    private static func cloudSyncAvailable() async -> Bool {
         do {
-            let service = CloudKitSyncService()
-            try await service.setupAccount()
-            
-            // Push every local garden up.
-            let localGardens = try modelContext.fetch(FetchDescriptor<Garden>())
-            for garden in localGardens {
-                try await service.saveGarden(garden)
-            }
-            
-            // Import remote gardens that don't exist locally (by id).
-            let localIDs = Set(localGardens.map(\.id))
-            let remoteGardens = try await service.loadGardens()
-            let newCount = remoteGardens.filter { !localIDs.contains($0.id) }.count
-            for garden in remoteGardens where !localIDs.contains(garden.id) {
-                modelContext.insert(garden)
-            }
-            try modelContext.save()
-            
-            syncMessage = newCount > 0
-                ? "Synced \(localGardens.count) garden(s) and imported \(newCount) from iCloud."
-                : "Synced \(localGardens.count) garden(s) — everything is up to date."
-            showingSyncResult = true
+            let status = try await CKContainer.default().accountStatus()
+            return status == .available
         } catch {
-            syncMessage = error.localizedDescription
-            showingSyncResult = true
+            return false
         }
     }
     

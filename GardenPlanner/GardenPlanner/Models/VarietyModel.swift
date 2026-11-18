@@ -202,6 +202,18 @@ enum WaterNeed: String, Codable, CaseIterable {
     }
 }
 
+extension WaterNeed {
+    /// Ordering used when several plants share a patch (thirstiest first).
+    var urgencyRank: Int {
+        switch self {
+        case .low: return 0
+        case .moderate: return 1
+        case .high: return 2
+        case .veryHigh: return 3
+        }
+    }
+}
+
 // MARK: - Planting Window
 
 struct PlantingWindow: Identifiable {
@@ -218,8 +230,10 @@ struct PlantingWindow: Identifiable {
 
 @Model
 final class Profile: Identifiable {
-    @Attribute(.unique) var id: UUID
-    
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
+
+
     var location: String?
     var usdaZone: String = "5"
     var lastFrostDate: String? = "Apr 15"
@@ -255,11 +269,15 @@ final class Profile: Identifiable {
 
 @Model
 class Scan: Identifiable {
-    @Attribute(.unique) var id: UUID
-    var capturedDate: Date
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
+    var capturedDate: Date = Date()
     var meshURL: String?   // Local URL to saved .reality file
-    var heightmapData: [Float]?
-    var boundary: [[Double]]?
+
+    // Geometry is stored as a single CloudKit-syncable Data blob so it does not
+    // block NSPersistentCloudKitContainer (arbitrary-size arrays are problematic).
+    // `heightmap`/`boundary` are exposed as decoded computed properties.
+    var geometryData: Data?
     var processed: Bool = false
     
     @Relationship(inverse: \Garden.scans) var garden: Garden?
@@ -275,8 +293,45 @@ class Scan: Identifiable {
         self.id = id
         self.capturedDate = capturedDate
         self.meshURL = meshURL
-        self.heightmapData = heightmapData
-        self.boundary = boundary
         self.processed = processed
+        // Persist geometry (heightmap + boundary) as a single Data blob.
+        if let heightmapData, let boundary {
+            self.geometryData = CloudKitGeometry.encode(heightmap: heightmapData, boundary: boundary)
+        }
+    }
+
+    /// Decoded heightmap (row-major grid of heights). Synced to CloudKit via `geometryData`.
+    var heightmap: [Float]? {
+        guard let geometryData else { return nil }
+        return CloudKitGeometry.heightmap(from: geometryData)
+    }
+
+    /// Decoded convex-hull boundary polygon (2D). Synced to CloudKit via `geometryData`.
+    var boundary: [[Double]]? {
+        guard let geometryData else { return nil }
+        return CloudKitGeometry.boundary(from: geometryData)
+    }
+}
+
+// MARK: - CloudKit geometry encoding (helper)
+
+internal enum CloudKitGeometry {
+    /// Encodes heightmap + boundary into a single CloudKit-safe Data blob.
+    static func encode(heightmap: [Float], boundary: [[Double]]) -> Data {
+        let payload = GeometryBundle(heightmap: heightmap, boundary: boundary)
+        return (try? PropertyListEncoder().encode(payload)) ?? Data()
+    }
+
+    static func heightmap(from data: Data) -> [Float]? {
+        try? PropertyListDecoder().decode(GeometryBundle.self, from: data).heightmap
+    }
+
+    static func boundary(from data: Data) -> [[Double]]? {
+        try? PropertyListDecoder().decode(GeometryBundle.self, from: data).boundary
+    }
+
+    private struct GeometryBundle: Codable {
+        let heightmap: [Float]
+        let boundary: [[Double]]
     }
 }

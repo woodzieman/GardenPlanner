@@ -3,10 +3,11 @@ import SwiftData
 
 @Model
 class Garden: Identifiable {
-    @Attribute(.unique) var id: UUID
-    var name: String
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
+    var name: String = ""
     var details: String = ""   // 'description' is reserved by the SwiftData macro
-    var createdDate: Date
+    var createdDate: Date = Date()
     var lastScanDate: Date?
     
     // MARK: - Relationships
@@ -14,6 +15,8 @@ class Garden: Identifiable {
     @Relationship(deleteRule: .cascade) var surfaceZones: [SurfaceZone]
     @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]
     @Relationship(deleteRule: .cascade) var scans: [Scan]
+    // Plain (non-relationship) property; Profile fields are stored inline with the garden.
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
     var profile: Profile?
     
     // MARK: - Computed

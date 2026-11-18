@@ -3,11 +3,12 @@ import SwiftData
 
 @Model
 class TaskItem: Identifiable {
-    @Attribute(.unique) var id: UUID
-    var title: String
-    var dueDate: Date
-    var completed: Bool
-    var isManual: Bool
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
+    var title: String = ""
+    var dueDate: Date = Date()
+    var completed: Bool = false
+    var isManual: Bool = false
     
     init(
         id: UUID = UUID(),

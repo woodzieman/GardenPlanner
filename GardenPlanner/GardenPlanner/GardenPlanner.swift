@@ -4,27 +4,40 @@ import ARKit
 
 @main
 struct GardenPlannerApp: App {
-    @StateObject private var appState = AppState()
-    
     var body: some Scene {
         WindowGroup {
             RootView()
-                .onAppear {
-                    appState.checkLiDARCapability()
+                .task {
+                    AppState.checkLiDARCapability()
                 }
         }
-        .modelContainer(for: [
-            Garden.self,
-            SurfaceZone.self,
-            PlantInstance.self,
-            Scan.self,
-            SeedRecord.self,
-            Profile.self,
-            JournalEntry.self,
-            TaskItem.self,
-            HarvestRecord.self
-        ])
+        .modelContainer(Self.modelContainer)
     }
+}
+
+// MARK: - SwiftData + CloudKit
+
+extension GardenPlannerApp {
+    /// A single CloudKit-enabled container that syncs *all* models to each user's
+    /// private CloudKit database — full-content sync. This replaces the old
+    /// garden-names-only SyncRepository (see CODE_AUDIT §5.1/§5.6).
+    static let modelContainer: ModelContainer = {
+        // `cloudKitDatabase: .private(...)` opts every registered model into automatic
+        // CloudKit sync against the app's own private database (no public account).
+        let config = ModelConfiguration(cloudKitDatabase: .private("iCloud.com.josephwoods.GardenPlanner"))
+        do {
+            return try ModelContainer(
+                for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                HarvestRecord.self,
+                configurations: config
+            )
+        } catch {
+            // A CloudKit-incompatible model crashes every device at launch; fail loudly
+            // so it is fixed before shipping. See CODE_AUDIT §5.6.
+            fatalError("Failed to build CloudKit-enabled ModelContainer: \(error.localizedDescription)")
+        }
+    }()
 }
 
 // MARK: - Root Navigation
@@ -32,15 +45,12 @@ struct GardenPlannerApp: App {
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    @StateObject private var appState = AppState()
     
     var body: some View {
-        NavigationStack {
-            if hasCompletedOnboarding {
-                MainTabView()
-            } else {
-                OnboardingView()
-            }
+        if hasCompletedOnboarding {
+            MainTabView()
+        } else {
+            OnboardingView()
         }
     }
 }
@@ -128,6 +138,7 @@ struct GardenListView: View {
                         showingAddGarden = true
                     } label: {
                         Image(systemName: "plus")
+                            .accessibilityLabel("Create a new garden")
                     }
                 }
             }
@@ -140,6 +151,7 @@ struct GardenListView: View {
     private func gardenRow(_ garden: Garden) -> some View {
         HStack(spacing: 12) {
             Image(systemName: garden.surfaceZones.isEmpty ? "square.dashed" : "leaf.fill")
+                .accessibilityLabel(garden.surfaceZones.isEmpty ? "Garden with no zones" : "Garden with \(garden.surfaceZones.count) zones")
                 .font(.title3)
                 .foregroundStyle(.green)
             
@@ -335,12 +347,12 @@ enum UnitSystem: String, CaseIterable, Codable {
     case imperial = "Imperial (ft, in)"
 }
 
-@MainActor
-final class AppState: ObservableObject {
-    func checkLiDARCapability() {
+struct AppState {
+    static func checkLiDARCapability() {
         #if os(iOS)
         let arSupported = ARWorldTrackingConfiguration.isSupported
         let depthAvailable = arSupported && ARWorldTrackingConfiguration.supportsFrameSemantics([.sceneDepth])
+#if DEBUG
         if depthAvailable {
             print("✅ Scene-depth scanning available (LiDAR on Pro models, stereo elsewhere)")
         } else if arSupported {
@@ -359,6 +371,7 @@ final class AppState: ObservableObject {
             print("⚠ iPhone Air detected — single camera, no LiDAR")
             print("   Fallback: manual map editor is the core path")
         }
+#endif
         #endif
     }
 }

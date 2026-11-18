@@ -3,10 +3,11 @@ import SwiftData
 
 @Model
 class SeedRecord {
-    @Attribute(.unique) var barcode: String
+    // CloudKit does not support unique constraints.
+    var barcode: String = ""
     var varietyID: UUID?
-    var scannedDate: Date
-    var notes: String
+    var scannedDate: Date = Date()
+    var notes: String = ""
     var gardenID: UUID?
     
     // Relationship to the variety (if matched)

@@ -4,10 +4,11 @@ import simd
 
 @Model
 class SurfaceZone: Identifiable {
-    @Attribute(.unique) var id: UUID
+    // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    var id: UUID = UUID()
     var name: String?
-    var surfaceType: SurfaceZoneType
-    var polygonPoints: [[Double]]  // 2D coordinates of zone boundary
+    var surfaceType: SurfaceZoneType = SurfaceZoneType.gardenBed
+    var polygonPoints: [[Double]] = []  // 2D coordinates of zone boundary
     var elevation: Float = 0.0     // Height above ground (for steps, raised beds)
     var lightLevel: Double = 50.0  // 0-100, where 0 = full shade, 100 = full sun
     var wetness: WetnessLevel = WetnessLevel.moderate  // fully qualified: @Model macro rejects shorthand enum defaults
