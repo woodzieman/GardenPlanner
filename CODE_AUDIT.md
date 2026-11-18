@@ -21,7 +21,9 @@ Top items in priority order:
 7. **[Medium] AVCaptureSession smuggled across isolation via `@unchecked Sendable` + `DispatchQueue.global`** — §3.2 — `Services/BarcodeScannerService.swift:6-72`.
 8. **[Medium] Models are structurally CloudKit-unsyncable** — §5.6 — `.unique` attributes + `Scan`'s `[Float]?`/`[[Double]]?` arrays block any real `NSPersistentCloudKitContainer` wiring.
 9. **[Medium] 20 unconditional `print()` calls ship in Release** — §9.1 — includes one printing barcode strings (user data).
-10. **[Medium] Planting Calendar lists the full 121-variety catalog, not the user's plants** — §5.3 — `Views/PlantingCalendarView.swift:12,46`. Verify intent: if it's a sowing catalog, keep but say so in the UI; if it should show planted crops, it's wrong.
+10. **[Medium] Planting Calendar — RESOLVED** — §5.3. The full 121-variety "This Season" table is retained as a sowing reference, but the calendar now shows a "My Planted Crops" section listing each actual `PlantInstance` with its own planting window (see §5.3).
+
+> **Resolved this phase — map export.** `Utilities/GardenMapExporter.swift` renders a `Garden` (zones color-coded by `SurfaceZoneType.colorHex`, plant markers + labels, legend, summary) to a Letter page and produces both a PDF and a high-res PNG; `LayoutEditorView`'s toolbar offers **Export → PDF/PNG** and shares the generated file. Purely additive (no new Xcode capabilities).
 
 ---
 
@@ -116,12 +118,11 @@ Top items in priority order:
 - **Action:** Remove the pull/import path entirely until push covers full content.
 - **Severity:** High
 
-### 5.3 Planting Calendar shows the full 121-variety catalog
-- **Location:** `GardenPlanner/GardenPlanner/Views/PlantingCalendarView.swift:12,46`
-- **What:** Every view init loads all varieties from `PlantDatabaseService` and `ForEach`es all 121 rows regardless of what the user has planted.
-- **Why:** If this is meant to be a sowing reference, a 121-row scroll with no "your garden" vs "catalog" distinction buries the user's own plants; if it was meant to show planted crops, it is simply wrong. (The companion-pair suspicion from the old handoff is **refuted** — companions come from `plants.json` data, `Services/CompanionPlantService.swift:10-30`.)
-- **Action:** Decide the intent; if catalog, add a "Planted" filter/section; if planted-only, query `PlantInstance`.
-- **Severity:** Medium
+### 5.3 Planting Calendar — RESOLVED: added "My Planted Crops" section
+- **Location:** `GardenPlanner/GardenPlanner/Views/PlantingCalendarView.swift` (new `My Planted Crops` section + `plantedCropRow(_:)`)
+- **What changed:** The calendar still shows the full 121-variety "This Season" table (intentional as a sowing reference), but now precedes it with a "My Planted Crops" section listing each `PlantInstance` with its own planting window — planted / sow / transplant / harvest dates computed from the variety plus the actual planted date — plus a status dot.
+- **Why resolved:** The user's own crops are now surfaced directly (resolving the "buried" concern) while keeping the full catalog as a sowing reference. Companion pairs still come from `plants.json` data (`Services/CompanionPlantService.swift:10-30`) — the old handoff suspicion is refuted.
+- **Severity:** Medium (resolved)
 
 ### 5.4 Seed scan finishes without telling the app what happened
 - **Location:** `GardenPlanner/GardenPlanner/Views/SeedScannerView.swift:156-167`
