@@ -33,6 +33,7 @@
 		adcc06b38fc9b9d8a99cd05f /* plants.json in Resources */ = {isa = PBXBuildFile; fileRef = e91c9733ec3c372b2db317e6 /* plants.json */; };
 		b21c0ed9210c43550d6cfcff /* PlantInstanceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2c173fba63f06c92ee5e20b3 /* PlantInstanceModel.swift */; };
 		b6b5578309b7889a48742940 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76b935c237ee91b5f103ff18 /* DesignSystem.swift */; };
+		dd7a8c286f9241eda38595b4 /* GardenMapExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = bcf7b1f273d14920b65bff59 /* GardenMapExporter.swift */; };
 		b7a1124aeb3e12b3fd0e6cb8 /* SeedRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = eb568a232a1c417acbf5dceb /* SeedRecord.swift */; };
 		b9c9b05427e7f47c63efc058 /* BarcodeScannerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ce7270601863ce54e628a51 /* BarcodeScannerService.swift */; };
 		bbcf22fe8e988e0ad3c3e323 /* SeedScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = b21d64af78aed08a1f30957a /* SeedScannerView.swift */; };
@@ -59,6 +60,7 @@
 		6c35a9f0c87c9ec772e845a0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		7369613b28fc1df68daf23af /* JournalEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntry.swift; sourceTree = "<group>"; };
 		76b935c237ee91b5f103ff18 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		bcf7b1f273d14920b65bff59 /* GardenMapExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenMapExporter.swift; sourceTree = "<group>"; };
 		7a2bbc3e7caae0aa32fd51ee /* WeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherView.swift; sourceTree = "<group>"; };
 		7ba2d700b0b9474fe13266d5 /* ScanCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCaptureView.swift; sourceTree = "<group>"; };
 		851ce50fe11844b38bcdf4a4 /* GardenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenModel.swift; sourceTree = "<group>"; };
@@ -104,6 +106,7 @@
 			isa = PBXGroup;
 			children = (
 				76b935c237ee91b5f103ff18 /* DesignSystem.swift */,
+				bcf7b1f273d14920b65bff59 /* GardenMapExporter.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -270,6 +273,7 @@
 				2bb6f7b03423e16eec0ca763 /* PlantDatabaseService.swift in Sources */,
 				ef4097220487796285c2fcc4 /* WeatherService.swift in Sources */,
 				b6b5578309b7889a48742940 /* DesignSystem.swift in Sources */,
+				dd7a8c286f9241eda38595b4 /* GardenMapExporter.swift in Sources */,
 				c784acec76a85c25e3fc0e44 /* HarvestView.swift in Sources */,
 				67f66ae0da6cf0f9320f02ff /* JournalView.swift in Sources */,
 				269466f688ad46574e154af4 /* LayoutEditorView.swift in Sources */,

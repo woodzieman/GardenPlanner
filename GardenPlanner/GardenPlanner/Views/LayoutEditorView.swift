@@ -14,6 +14,7 @@ struct LayoutEditorView: View {
     @State private var showingZoneEditor = false
     @State private var showingManualEditor = false
     @State private var showingScanner = false
+    @State private var shareURL: URL?
     
     var body: some View {
         NavigationStack {
@@ -60,6 +61,7 @@ struct LayoutEditorView: View {
                 } label: {
                     Label("Add Zone Manually", systemImage: "plus.circle")
                 }
+                .accessibilityLabel("Add a new surface zone manually")
                 
                 #if os(iOS)
                 Button {
@@ -68,6 +70,7 @@ struct LayoutEditorView: View {
                     Label("Scan with LiDAR", systemImage: "scan")
                         .foregroundStyle(.blue)
                 }
+                .accessibilityLabel("Scan garden surface using LiDAR camera")
                 #endif
             }
             
@@ -103,6 +106,9 @@ struct LayoutEditorView: View {
                 Text("Plants placed: \(garden.plantCount)")
             }
         }
+        .toolbar {
+            exportToolbar(garden)
+        }
         .sheet(isPresented: $showingZoneEditor) {
             SurfaceZoneEditorView(zone: editingZone, garden: garden)
         }
@@ -117,6 +123,7 @@ struct LayoutEditorView: View {
     private func zoneRow(_ zone: SurfaceZone, in garden: Garden) -> some View {
         HStack(spacing: 8) {
             Image(systemName: zoneTypeIcon(zone.surfaceType))
+                .accessibilityLabel("\(zone.surfaceType.rawValue) surface")
                 .font(.title3)
                 .foregroundStyle(Color(hexString: zone.surfaceType.colorHex))
             
@@ -129,6 +136,7 @@ struct LayoutEditorView: View {
             let warnings = garden.plantInstances.filter { $0.zone?.id == zone.id && $0.isWarning }.count
             if warnings > 0 {
                 Image(systemName: "exclamationmark.triangle.fill")
+                    .accessibilityLabel("\(warnings) plant warning(s)")
                     .foregroundStyle(.orange)
             }
             
@@ -138,6 +146,34 @@ struct LayoutEditorView: View {
         }
     }
     
+    private func exportToolbar(_ garden: Garden) -> some View {
+        // Two different concrete view types (ShareLink vs Menu) → unify with AnyView.
+        if let shareURL {
+            AnyView(ShareLink(item: shareURL) {
+                Label("Export", systemImage: "square.and.arrow.up")
+            })
+        } else {
+            AnyView(Menu {
+                Button("Export as PDF…") { saveExport(garden: garden, format: .pdf) }
+                Button("Export as PNG…") { saveExport(garden: garden, format: .png) }
+            } label: {
+                Label("Export", systemImage: "square.and.arrow.up")
+            })
+        }
+    }
+
+    @MainActor
+    private func saveExport(garden: Garden, format: GardenMapExporter.Format) {
+        guard let data = GardenMapExporter.data(for: garden, format: format) else { return }
+        let url = GardenMapExporter.tempFileURL(format: format)
+        do {
+            try data.write(to: url)
+            shareURL = url
+        } catch {
+            shareURL = nil
+        }
+    }
+
     private func zoneTypeIcon(_ type: SurfaceZoneType) -> String {
         switch type {
         case .gardenBed: return "leaf.fill"
