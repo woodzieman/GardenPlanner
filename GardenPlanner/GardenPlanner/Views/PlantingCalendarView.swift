@@ -9,11 +9,19 @@ import SwiftData
 struct PlantingCalendarView: View {
     @Query(sort: \Garden.name) private var gardens: [Garden]
     
-    private let varieties: [Variety] = PlantDatabaseService.loadVarieties()
+    @State private var varieties: [Variety] = []
+    @State private var isLoading = true
     
     var body: some View {
         NavigationStack {
-            if let garden = gardens.first {
+            if isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .task {
+                        varieties = await PlantDatabaseService.shared.loadVarieties()
+                        isLoading = false
+                    }
+            } else if let garden = gardens.first {
                 calendarList(garden)
             } else {
                 ContentUnavailableView(
@@ -45,6 +53,18 @@ struct PlantingCalendarView: View {
             Section("This Season") {
                 ForEach(varieties) { variety in
                     plantingRow(variety, garden: garden)
+                }
+            }
+            
+            Section("My Planted Crops") {
+                if garden.plantInstances.isEmpty {
+                    Text("Nothing planted yet. Add plants in the Layout tab to see their schedule here.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(garden.plantInstances) { plant in
+                        plantedCropRow(plant)
+                    }
                 }
             }
             
@@ -99,7 +119,7 @@ struct PlantingCalendarView: View {
                     color: .green
                 )
             }
-            .frame(height: 24)
+            .frame(minHeight: 20)
             
             // Actual calendar dates
             HStack(spacing: 12) {
@@ -119,6 +139,54 @@ struct PlantingCalendarView: View {
         .padding(.vertical, 2)
     }
     
+    private func plantedCropRow(_ plant: PlantInstance) -> some View {
+        // A small status dot plus the plant's own planting schedule (computed
+        // from its variety + the date it was actually planted), so the calendar
+        // surfaces the user's real crops instead of the full catalog.
+        let status: Color = {
+            switch plant.status {
+            case .planted, .germinating, .seedling: return .blue
+            case .transplanted, .maturing: return .teal
+            case .harvesting: return .orange
+            case .harvested: return .brown
+            case .dead: return .gray
+            }
+        }()
+        let name = plant.variety?.name ?? plant.varietyName
+
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Circle()
+                    .fill(status)
+                    .frame(width: 8, height: 8)
+                Text(name)
+                    .font(.body)
+                    .fontWeight(.medium)
+                Spacer()
+                Text(plant.status.rawValue.capitalized)
+                    .font(.caption2)
+                    .foregroundStyle(status)
+            }
+            if plant.variety != nil {
+                HStack(spacing: 8) {
+                    if let planted = plant.plantedDate {
+                        Text("Planted \(planted.formatted(date: .numeric, time: .omitted))")
+                    }
+                    if let sow = plant.sowDate {
+                        Text("· Sow \(sow.formatted(date: .numeric, time: .omitted))")
+                    }
+                    if let harvest = plant.harvestDate {
+                        Text("· Harvest \(harvest.formatted(date: .numeric, time: .omitted))")
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityLabel("\(name) — \(plant.status.rawValue.capitalized)")
+    }
+
     private func timelineSegment(label: String, days: Int, totalDays: Int, color: Color) -> some View {
         let fraction = totalDays > 0 ? min(1.0, Double(days) / Double(totalDays)) : 0.0
         let width = max(24.0, fraction * 110)
@@ -127,26 +195,32 @@ struct PlantingCalendarView: View {
             Capsule()
                 .fill(color.opacity(0.7))
                 .frame(width: width, height: 8)
+                .accessibilityHidden(true)
             
             Text(label)
                 .font(.caption2)
                 .foregroundStyle(color)
         }
+        .accessibilityLabel("\(label): \(days) days")
     }
     
     private var companionPairs: [(String, String)] {
-        // Common companion pairs
-        [
-            ("Tomato", "Basil"),
-            ("Tomato", "Marigold"),
-            ("Corn", "Bean"),
-            ("Corn", "Squash"),
-            ("Carrot", "Onion"),
-            ("Lettuce", "Radish"),
-            ("Pea", "Carrot"),
-            ("Cucumber", "Bean"),
-            ("Strawberry", "Borage"),
-            ("Pepper", "Basil")
-        ]
+        // Companion pairs derived from the plant database itself, so the quick
+        // reference can't drift from the curated plants.json data.
+        let varieties = PlantDatabaseService.shared.loadVarietiesSync()
+        var pairs: [(String, String)] = []
+        var seen = Set<String>()
+        
+        for variety in varieties {
+            for companion in variety.companions where companion != variety.name {
+                let key = "\(variety.name)|\(companion)"
+                if !seen.contains(key) {
+                    seen.insert(key)
+                    pairs.append((variety.name, companion))
+                }
+            }
+        }
+        
+        return pairs.sorted { $0.0 < $1.0 }
     }
 }
