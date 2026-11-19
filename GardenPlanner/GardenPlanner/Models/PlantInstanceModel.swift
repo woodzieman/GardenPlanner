@@ -32,14 +32,20 @@ class PlantInstance: Identifiable {
     
     var transplantDate: Date? {
         guard let variety = variety else { return nil }
+        // Direct-sow crops go straight into the garden — no transplant step.
+        guard variety.sowMethod == .indoorStart, let plantedDate = plantedDate else { return nil }
         let calendar = Calendar.current
-        return calendar.date(byAdding: .day, value: -variety.transplantOffset, to: plantedDate ?? Date())
+        return calendar.date(byAdding: .day, value: -variety.transplantOffset, to: plantedDate)
     }
     
     var sowDate: Date? {
-        guard let variety = variety else { return nil }
+        guard let variety = variety, let plantedDate = plantedDate else { return nil }
         let calendar = Calendar.current
-        return calendar.date(byAdding: .day, value: -variety.sowOffset, to: plantedDate ?? Date())
+        if variety.sowMethod == .indoorStart {
+            return calendar.date(byAdding: .day, value: -variety.sowOffset, to: plantedDate)
+        }
+        // Direct-sow: place in the ground relative to the last frost.
+        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: plantedDate)
     }
     
     var daysUntilHarvest: Int? {

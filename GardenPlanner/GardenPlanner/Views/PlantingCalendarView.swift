@@ -90,28 +90,32 @@ struct PlantingCalendarView: View {
             lastFrost: profile?.lastFrostDate,
             firstFrost: profile?.firstFrostDate
         )
-        
+        let indoor = variety.sowMethod == .indoorStart
+
         return VStack(alignment: .leading, spacing: 6) {
             Text(variety.name)
                 .font(.body)
                 .fontWeight(.medium)
-            
-            // Timeline bar
+
+            // Timeline bar: indoor-start shows Sow + Transplant + Harvest;
+            // direct-sow shows Sow + Harvest only (no transplant step).
             HStack(spacing: 4) {
                 timelineSegment(
-                    label: "Sow",
-                    days: variety.sowOffset,
+                    label: window.sowStepLabel,
+                    days: indoor ? variety.sowOffset : variety.directSowBuffer,
                     totalDays: variety.daysToMature,
                     color: .blue
                 )
-                
-                timelineSegment(
-                    label: "Transplant",
-                    days: max(1, variety.transplantOffset),
-                    totalDays: variety.daysToMature,
-                    color: .orange
-                )
-                
+
+                if indoor {
+                    timelineSegment(
+                        label: "Transplant",
+                        days: max(1, variety.transplantOffset),
+                        totalDays: variety.daysToMature,
+                        color: .orange
+                    )
+                }
+
                 timelineSegment(
                     label: "Harvest",
                     days: variety.daysToMature,
@@ -120,17 +124,25 @@ struct PlantingCalendarView: View {
                 )
             }
             .frame(minHeight: 20)
-            
+
+            if !variety.sowGuidance.isEmpty {
+                Text(variety.sowGuidance)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
             // Actual calendar dates
             HStack(spacing: 12) {
                 Text("🌱 \(window.sowDateString)")
                     .font(.caption2)
                     .foregroundStyle(.blue)
-                
-                Text("🌿 \(window.transplantDateString)")
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
-                
+
+                if indoor {
+                    Text("🌿 \(window.transplantDateString)")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
+
                 Text("🥬 \(window.harvestDateString)")
                     .font(.caption2)
                     .foregroundStyle(.green)
@@ -138,7 +150,7 @@ struct PlantingCalendarView: View {
         }
         .padding(.vertical, 2)
     }
-    
+
     private func plantedCropRow(_ plant: PlantInstance) -> some View {
         // A small status dot plus the plant's own planting schedule (computed
         // from its variety + the date it was actually planted), so the calendar
@@ -163,6 +175,11 @@ struct PlantingCalendarView: View {
                     .font(.body)
                     .fontWeight(.medium)
                 Spacer()
+                if let methodLabel = plant.variety?.sowMethod.label {
+                    Text(methodLabel)
+                        .font(.caption2)
+                        .foregroundStyle(.purple)
+                }
                 Text(plant.status.rawValue.capitalized)
                     .font(.caption2)
                     .foregroundStyle(status)

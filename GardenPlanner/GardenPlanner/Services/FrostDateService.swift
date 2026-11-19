@@ -16,7 +16,7 @@ struct FrostDateService {
         let now = Date()
         let thisYear = cal.component(.year, from: now)
         // If we're past mid-fall, plan for next spring.
-        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 10, day: 15))!
+        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 10, day: 15)) ?? cal.startOfDay(for: Date())
         return now > seasonEnd ? thisYear + 1 : thisYear
     }
     
@@ -25,7 +25,7 @@ struct FrostDateService {
         let now = Date()
         let thisYear = cal.component(.year, from: now)
         // Fall window closes around January 1 — if we're before mid-March, use last fall.
-        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 3, day: 15))!
+        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 3, day: 15)) ?? cal.startOfDay(for: Date())
         return now < seasonEnd ? thisYear - 1 : thisYear
     }
     
@@ -35,10 +35,10 @@ struct FrostDateService {
         // Zone 3: May 15, Zone 4: May 1, Zone 5: Apr 15,
         // Zone 6: Apr 1, Zone 7: Mar 15, Zone 8: Mar 1, Zone 9: Feb 15, Zone 10: Feb 1
         let zoneNum = Int(zone) ?? 5
-        let baseDate = Calendar.current.date(from: DateComponents(year: springYear(), month: 5, day: 15))!
+        let baseDate = Calendar.current.date(from: DateComponents(year: springYear(), month: 5, day: 15)) ?? Calendar.current.startOfDay(for: Date())
         let daysOffset = -(zoneNum - 3) * 14  // ~2 weeks per zone
         
-        return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate)
+        return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate) ?? baseDate
     }
     
     /// Get the first fall frost date for a USDA zone.
@@ -47,10 +47,10 @@ struct FrostDateService {
         // Zone 3: Sep 15, Zone 4: Oct 1, Zone 5: Oct 15,
         // Zone 6: Nov 1, Zone 7: Nov 15, Zone 8: Dec 1, Zone 9: Dec 15, Zone 10: Jan 1
         let zoneNum = Int(zone) ?? 5
-        let baseDate = Calendar.current.date(from: DateComponents(year: fallYear(), month: 9, day: 15))!
+        let baseDate = Calendar.current.date(from: DateComponents(year: fallYear(), month: 9, day: 15)) ?? Calendar.current.startOfDay(for: Date())
         let daysOffset = (zoneNum - 3) * 14  // ~2 weeks per zone
         
-        return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate)
+        return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate) ?? baseDate
     }
     
     /// Build a planting window for a variety, given a garden's profile.
@@ -96,9 +96,9 @@ struct FrostDateService {
         
         // Pick the season this year if it hasn't passed yet, otherwise next season.
         let thisYear = calendar.component(.year, from: Date())
-        var date = calendar.date(from: DateComponents(year: thisYear, month: month, day: day))!
+        var date = calendar.date(from: DateComponents(year: thisYear, month: month, day: day)) ?? calendar.startOfDay(for: Date())
         if date < Date() {
-            date = calendar.date(byAdding: .year, value: 1, to: date)!
+            date = calendar.date(byAdding: .year, value: 1, to: date) ?? date
         }
         return date
     }
@@ -122,17 +122,33 @@ extension PlantingWindow {
             ?? FrostDateService.firstFallFrostDate(for: usdaZone)
     }
 
-    /// Sow date: `sowOffset` days before the last frost.
+    /// Sow date. Indoor-start crops are sown `sowOffset` days before the last frost,
+    /// inside; direct-sow crops are placed in the ground `directSowBuffer` days
+    /// relative to the last frost (hardy crops before, tender crops at/after).
     var sowDate: Date? {
         guard let lastFrost = lastFrost else { return nil }
-        return calendar.date(byAdding: .day, value: -variety.sowOffset, to: lastFrost)
+        if variety.sowMethod == .indoorStart {
+            return calendar.date(byAdding: .day, value: -variety.sowOffset, to: lastFrost)
+        }
+        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: lastFrost)
     }
 
     /// Transplant date: `transplantOffset` days before the last frost (0 = at last frost).
+    /// Nil for direct-sow crops, which go straight into the garden.
     var transplantDate: Date? {
+        guard variety.sowMethod == .indoorStart else { return nil }
         guard let lastFrost = lastFrost else { return nil }
         return calendar.date(byAdding: .day, value: -variety.transplantOffset, to: lastFrost)
     }
+
+    /// For direct-sow crops, the date they can be sown straight into the ground.
+    var directSowDate: Date? {
+        guard variety.sowMethod == .directSow, let lastFrost = lastFrost else { return nil }
+        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: lastFrost)
+    }
+
+    /// Label for the sow step in the timeline (Start indoors / Sow outside).
+    var sowStepLabel: String { variety.sowMethod.label }
 
     /// Harvest date: days-to-maturity after sowing.
     var harvestDate: Date? {

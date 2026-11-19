@@ -26,6 +26,8 @@ struct Variety: Identifiable, Codable, Hashable {
     let barcode: String?       // Scanned barcode for quick matching
     let matureHeight: Double  // cm
     let matureWidth: Double   // cm
+    let sowStart: String?          // Human sowing guidance (e.g. "Start indoors 8-10 weeks before last frost")
+    let plantingType: String?      // e.g. "Transplant", "Seed (direct sow)"
     
     init(
         id: UUID = UUID(),
@@ -48,7 +50,9 @@ struct Variety: Identifiable, Codable, Hashable {
         sfgPerSquare: Int,
         barcode: String? = nil,
         matureHeight: Double = 0,
-        matureWidth: Double = 0
+        matureWidth: Double = 0,
+        sowStart: String? = nil,
+        plantingType: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -71,6 +75,8 @@ struct Variety: Identifiable, Codable, Hashable {
         self.matureHeight = matureHeight
         self.matureWidth = matureWidth
         self.harvestWindowText = harvestWindowText
+        self.sowStart = sowStart
+        self.plantingType = plantingType
     }
     
     /// Tolerant decoder: the bundled plants.json ships `harvestWindow` as a display
@@ -98,6 +104,8 @@ struct Variety: Identifiable, Codable, Hashable {
         self.barcode = try c.decodeIfPresent(String.self, forKey: .barcode)
         self.matureHeight = try c.decodeIfPresent(Double.self, forKey: .matureHeight) ?? 0
         self.matureWidth = try c.decodeIfPresent(Double.self, forKey: .matureWidth) ?? 0
+        self.sowStart = try c.decodeIfPresent(String.self, forKey: .sowStart)
+        self.plantingType = try c.decodeIfPresent(String.self, forKey: .plantingType)
         
         // harvestWindow: Int, or a display string we parse into days.
         if let intValue = try? c.decodeIfPresent(Int.self, forKey: .harvestWindow) {
@@ -211,6 +219,46 @@ extension WaterNeed {
         case .high: return 2
         case .veryHigh: return 3
         }
+    }
+}
+
+// MARK: - Sow Method
+
+/// How a variety is sown. Derived at runtime from the bundled sowing notes so the
+/// plants.json needs no schema change.
+enum SowMethod: String, Codable, CaseIterable {
+    case indoorStart  // started indoors, then transplanted outside
+    case directSow    // sown directly in the garden
+
+    /// Human-readable label used by the planting calendar.
+    var label: String {
+        switch self {
+        case .indoorStart: return "Start indoors"
+        case .directSow: return "Sow outside"
+        }
+    }
+}
+
+extension Variety {
+    /// Whether to start indoors and later transplant, or sow directly in the garden.
+    var sowMethod: SowMethod {
+        let hint = ((sowStart ?? "") + " " + (plantingType ?? "")).lowercased()
+        if hint.contains("direct sow") || hint.contains("directly") {
+            return .directSow
+        }
+        return .indoorStart
+    }
+
+    /// For direct-sow crops: days relative to the last frost to place them in the
+    /// ground. Hardy direct-sow crops go in some days *before* the last frost;
+    /// tender ones go in at/after last frost (0). Ignored for indoor-start crops.
+    var directSowBuffer: Int {
+        frostTolerance == .hardy ? -sowOffset : 0
+    }
+
+    /// Plain-text sowing guidance, for display in the calendar.
+    var sowGuidance: String {
+        sowStart ?? plantingType ?? ""
     }
 }
 
