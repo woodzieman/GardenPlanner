@@ -21,6 +21,8 @@
 		4715bf88def8fc3e65177d67 /* FrostDateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8c9abd46056742380318873e /* FrostDateService.swift */; };
 		4dad58b25e01ede34857ad0c /* SurfaceZoneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = c6ae723630ee81c57cb44227 /* SurfaceZoneModel.swift */; };
 		5479cb1e80686a7abb4dd9fa /* PlantingCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = c41c39148072fdafa84322dc /* PlantingCalendarView.swift */; };
+		fd7df19818cd4311b81e0ca4 /* PlanBlockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093c4cc22009426da250a5b3 /* PlanBlockModel.swift */; };
+		1fc9f0c2c90b4ab4b0423ed2 /* PlanLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = b17575801ac64b90bd6e8a4d /* PlanLibraryView.swift */; };
 		62553060d9b210844129c2f8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6c35a9f0c87c9ec772e845a0 /* SettingsView.swift */; };
 		67f66ae0da6cf0f9320f02ff /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16053c234bfffd6950c1a64e /* JournalView.swift */; };
 		69a019663b195c43dc6007ff /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58e865cce1fc8b8ae2732ca7 /* TasksView.swift */; };
@@ -55,6 +57,8 @@
 		2f428f2594ebcb962c2911dc /* ManualMapEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualMapEditorView.swift; sourceTree = "<group>"; };
 		3089066d9b2127a8a3ac541c /* CompanionPlantService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPlantService.swift; sourceTree = "<group>"; };
 		4d14d833052e6488b32ce09e /* VarietyModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VarietyModel.swift; sourceTree = "<group>"; };
+		093c4cc22009426da250a5b3 /* PlanBlockModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanBlockModel.swift; sourceTree = "<group>"; };
+		b17575801ac64b90bd6e8a4d /* PlanLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanLibraryView.swift; sourceTree = "<group>"; };
 		58e865cce1fc8b8ae2732ca7 /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		5ce7270601863ce54e628a51 /* BarcodeScannerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerService.swift; sourceTree = "<group>"; };
 		6c35a9f0c87c9ec772e845a0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -129,6 +133,7 @@
 				58e865cce1fc8b8ae2732ca7 /* TasksView.swift */,
 				fe67c5527b66a995067fa440 /* TrackView.swift */,
 				7a2bbc3e7caae0aa32fd51ee /* WeatherView.swift */,
+				b17575801ac64b90bd6e8a4d /* PlanLibraryView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -186,6 +191,7 @@
 				c6ae723630ee81c57cb44227 /* SurfaceZoneModel.swift */,
 				ca62787bd448d325a6b0a01f /* TaskItem.swift */,
 				4d14d833052e6488b32ce09e /* VarietyModel.swift */,
+				093c4cc22009426da250a5b3 /* PlanBlockModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -289,6 +295,8 @@
 				69a019663b195c43dc6007ff /* TasksView.swift in Sources */,
 				1697182c6c0db062459de738 /* TrackView.swift in Sources */,
 				06ab4fcfeb5e40a669b502ea /* WeatherView.swift in Sources */,
+				fd7df19818cd4311b81e0ca4 /* PlanBlockModel.swift in Sources */,
+				1fc9f0c2c90b4ab4b0423ed2 /* PlanLibraryView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

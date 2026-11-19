@@ -29,7 +29,7 @@ extension GardenPlannerApp {
             return try ModelContainer(
                 for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
                 SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
-                HarvestRecord.self,
+                HarvestRecord.self, PlanBlock.self,
                 configurations: config
             )
         } catch {
@@ -59,6 +59,8 @@ struct RootView: View {
 
 struct MainTabView: View {
     @AppStorage("selectedTab") private var selectedTab = "garden"
+    @AppStorage("planLibrarySeeded") private var planLibrarySeeded = false
+    @Environment(\.modelContext) private var modelContext
     
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -79,6 +81,12 @@ struct MainTabView: View {
                     Label("Layout", systemImage: "square.grid.2x2.fill")
                 }
                 .tag("layout")
+
+            PlanLibraryView()
+                .tabItem {
+                    Label("Plans", systemImage: "stack.3d.fill")
+                }
+                .tag("plans")
             
             TrackView()
                 .tabItem {
@@ -91,6 +99,11 @@ struct MainTabView: View {
                     Label("Settings", systemImage: "gear")
                 }
                 .tag("settings")
+        }
+        .onAppear {
+            // Populate the plan-block library once on first launch.
+            PlanBlock.seedIfNeeded(modelContext, seeded: planLibrarySeeded)
+            planLibrarySeeded = true
         }
     }
 }
@@ -323,10 +336,36 @@ struct GardenDetailView: View {
                     }
                 }
             }
+
+            if let diff = seasonDiff {
+                Section("Season diff") {
+                    HStack {
+                        Image(systemName: diff.grew ? "arrow.up.right" : "arrow.down.right")
+                            .foregroundStyle(diff.grew ? .green : .orange)
+                        Text("Yard boundary \(diff.grew ? "grew" : "shrank") by \(diff.text) since last scan")
+                    }
+                    Text("\(garden.plantInstances.count) plants in this garden")
+                        .font(Font.gardenCaption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .navigationTitle(garden.name)
     }
     
+    /// Compare the two most recent scans' boundary areas to surface how the
+    // yard changed since the last scan (nil unless two boundary-carrying scans
+    // differ by at least 1 m²).
+    private var seasonDiff: (text: String, grew: Bool)? {
+        let scans = garden.scans
+        guard scans.count >= 2 else { return nil }
+        let sorted = scans.sorted { $0.capturedDate < $1.capturedDate }
+        let newer = sorted.last!
+        let older = sorted[sorted.count - 2]
+        guard let a = newer.boundaryArea, let b = older.boundaryArea, abs(a - b) >= 1.0 else { return nil }
+        return (String(format: "%.0f m²", abs(a - b)), a > b)
+    }
+
     private func zoneTypeIcon(_ type: SurfaceZoneType) -> Image {
         switch type {
         case .gardenBed: return Image(systemName: "leaf.fill")
