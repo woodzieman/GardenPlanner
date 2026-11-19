@@ -71,3 +71,32 @@ The Spike project's obsolete ARKit API references (`supportedScenes`, `sceneReco
 ## Reference
 
 - [PLAN.md](PLAN.md) — product plan · [BETA_BUILD_STATUS.md](BETA_BUILD_STATUS.md) — full build log + feature checklist · [QUICK_START_TESTFLIGHT.md](QUICK_START_TESTFLIGHT.md) · [docs/](docs) — App Store Connect checklist
+
+
+---
+
+## Session note — 2026-11-19: Season History / Rescan + export package
+
+**Status:** Build green — BUILD SUCCEEDED, zero Swift warnings (only the benign appintentsmetadataprocessor one), zero errors.
+
+This session added the last Phase Three gap and prepared the app for export to another machine.
+
+### New feature: Season History (Track → Season History)
+- Services/SeasonService.swift: bucket gardens by last-activity year; per-season stats (scans / plants / plantable area / last activity); season-over-season deltas; idempotent restoreSeason() that past zones + plants into the active garden (re-linking plants to their restored zone). CloudKit-safe (value types + UUIDs).
+- Views/SeasonHistoryView.swift: grouped-season UI with a "Restore this season" flow; new entry in the Track hub (TrackView.swift).
+- Added restoredFromGardenID: UUID? to SurfaceZone + PlantInstance (so a restore is idempotent and provable).
+- Registered both files in project.pbxproj (PBXFileReference + PBXBuildFile, group children, Sources phase). Commit: 682a700.
+
+### Verified already implemented (no new work this session)
+- CloudKit full-content sync is done: single private DB (iCloud.com.josephwoods.GardenPlanner), all models registered, no .unique constraints, Scan geometry stored as a Data blob (CloudKitGeometry). Resolves prior open item #4.
+- Planting calendar with indoor-start vs direct-sow (sowOffset / transplantOffset / directSowBuffer) — done in a prior session.
+
+### Export package
+- GardenPlanner-Export-20261119-143200.tar.gz (repo root): clean tracked source (app + spike via git archive), a continuation README.md, and captured build/ logs (clean build log + git history). Excluded: .p8 keys, real fastlane key, the docs marketing site, the parked on-device plant ID (MyMultiLabelImageClassifier.mlproj/), and sdprobe.swift.
+
+### pbxproj-registration lesson (restatement — easy to regress)
+New .swift files are NOT auto-included. Register each file in 4 places: PBXFileReference, PBXBuildFile (... in Sources), the group children (match the group path — Services / Views / …, which sets the on-disk path), and PBXSourcesBuildPhase.files. Copy working lines and substitute only the 32-hex UUIDs; never hand-write the trailing */ comment. Build-file / file-ref entries use 2 tabs; group-children + phase entries use 4 tabs.
+
+### Build command (verbatim)
+
+    xcodebuild -project "/Users/josephwoods/Documents/Garden planner app/GardenPlanner/GardenPlanner.xcodeproj" -scheme GardenPlanner -destination "platform=iOS Simulator,name=iPhone 17" build
