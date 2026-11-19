@@ -12,6 +12,7 @@ struct SettingsView: View {
     
     @State private var showingEditProfile = false
     @State private var showingManageGardens = false
+    @State private var showingExportImport = false
     @State private var showingDeleteConfirmation = false
     @State private var gardenToDelete: Garden? = nil
     @State private var cloudAvailable = false
@@ -77,6 +78,12 @@ struct SettingsView: View {
                     }
                 }
                 
+                Section("Export / Import") {
+                    Button("Export / Import garden …") {
+                        showingExportImport = true
+                    }
+                }
+
                 // CloudKit Sync — full-content automatic sync (replaces garden-names-only backup).
                 Section("Sync") {
                     HStack {
@@ -152,6 +159,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingManageGardens) {
                 ManageGardensSheet(gardens: gardens)
+            }
+            .sheet(isPresented: $showingExportImport) {
+                GardenExportView()
             }
             .confirmationDialog(
                 "Reset all app data?",
