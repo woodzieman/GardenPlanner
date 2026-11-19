@@ -26,6 +26,26 @@ struct TrackView: View {
                     }
                 }
                 
+                // Planting Health
+                NavigationLink {
+                    PlantingHealthView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "heart.shape")
+                            .accessibilityLabel("Planting health icon")
+                            .font(.title3)
+                            .foregroundStyle(.pink)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Planting Health")
+                                .font(.body)
+                            Text("Placement matches and companion conflicts")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
                 // Tasks
                 NavigationLink {
                     TasksView()

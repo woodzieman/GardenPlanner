@@ -48,6 +48,7 @@
 		fa9c766424214e80693e8a07 /* BarcodeMatcherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ddd054ef0d403722478b0c6 /* BarcodeMatcherService.swift */; };
 		28563a86a7d27e0aa9cd93e28ef9a662 /* GardenExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9374304cf99b4c054ae536bb98c5151e /* GardenExportService.swift */; };
 		4564477910a27a51bb043c619ae098bf /* GardenExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6b7b9e4a5b8f7c44aaa5d057ac0d98d0 /* GardenExportView.swift */; };
+		a10c1cd6a23fa9a3d0532c4c83f3eda9 /* PlantingHealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = d15239bdb14f651a1c61b8c2169792bc /* PlantingHealthView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -93,6 +94,7 @@
 		f942309ff0f3901f56030266 /* PlantDatabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlantDatabaseService.swift; sourceTree = "<group>"; };
 		fe67c5527b66a995067fa440 /* TrackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackView.swift; sourceTree = "<group>"; };
 		9374304cf99b4c054ae536bb98c5151e /* GardenExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenExportService.swift; sourceTree = "<group>"; };
+		d15239bdb14f651a1c61b8c2169792bc /* PlantingHealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlantingHealthView.swift; sourceTree = "<group>"; };
 		6b7b9e4a5b8f7c44aaa5d057ac0d98d0 /* GardenExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenExportView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -138,6 +140,7 @@
 				58e865cce1fc8b8ae2732ca7 /* TasksView.swift */,
 				fe67c5527b66a995067fa440 /* TrackView.swift */,
 				7a2bbc3e7caae0aa32fd51ee /* WeatherView.swift */,
+				d15239bdb14f651a1c61b8c2169792bc /* PlantingHealthView.swift */,
 				b17575801ac64b90bd6e8a4d /* PlanLibraryView.swift */,
 				6b7b9e4a5b8f7c44aaa5d057ac0d98d0 /* GardenExportView.swift */,
 			);
@@ -302,6 +305,7 @@
 				1697182c6c0db062459de738 /* TrackView.swift in Sources */,
 				06ab4fcfeb5e40a669b502ea /* WeatherView.swift in Sources */,
 				fd7df19818cd4311b81e0ca4 /* PlanBlockModel.swift in Sources */,
+				a10c1cd6a23fa9a3d0532c4c83f3eda9 /* PlantingHealthView.swift in Sources */,
 				1fc9f0c2c90b4ab4b0423ed2 /* PlanLibraryView.swift in Sources */,
 				28563a86a7d27e0aa9cd93e28ef9a662 /* GardenExportService.swift in Sources */,
 				4564477910a27a51bb043c619ae098bf /* GardenExportView.swift in Sources */,
