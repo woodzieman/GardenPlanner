@@ -66,6 +66,26 @@ struct TrackView: View {
                     }
                 }
                 
+                // Season History
+                NavigationLink {
+                    SeasonHistoryView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "calendar.arrow.forward")
+                            .accessibilityLabel("Season history icon")
+                            .font(.title3)
+                            .foregroundStyle(.orange)
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Season History")
+                                .font(.body)
+                            Text("Restore last season's zones + plants")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                
                 // Weather
                 NavigationLink {
                     WeatherView()

@@ -97,8 +97,8 @@ struct PlantingHealthView: View {
                 Label("No known conflicts.", systemImage: "leaf.fill")
                     .foregroundStyle(.green)
             } else {
-                ForEach(conflicts.enumerated(), id: \.offset) { _, pair in
-                    Text("\(pair.0) · \(pair.1)")
+                ForEach(0..<conflicts.count, id: \.self) { index in
+                    Text("\(conflicts[index].0) · \(conflicts[index].1)")
                 }
             }
         }

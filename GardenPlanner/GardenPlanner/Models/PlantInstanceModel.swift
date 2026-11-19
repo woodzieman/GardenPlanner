@@ -15,6 +15,8 @@ class PlantInstance: Identifiable {
     var squareColumn: Int?
     var x: Double?   // 2D position on map
     var y: Double?
+
+    var restoredFromGardenID: UUID?  // Set when this plant was copied by "restore last season".
     
     // MARK: - Relationships
     
@@ -87,6 +89,7 @@ class PlantInstance: Identifiable {
         self.squareColumn = squareColumn
         self.x = x
         self.y = y
+        self.restoredFromGardenID = nil
     }
 }
 

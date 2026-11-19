@@ -16,8 +16,9 @@ class SurfaceZone: Identifiable {
     var windExposure: WindExposure?
     var notes: String = ""
     
+    var restoredFromGardenID: UUID?  // Set when this zone was copied by "restore last season".
+
     // MARK: - Relationships
-    
     @Relationship(inverse: \Garden.surfaceZones) var garden: Garden?
     @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]
     
@@ -88,6 +89,7 @@ class SurfaceZone: Identifiable {
         self.windExposure = windExposure
         self.notes = notes
         self.plantInstances = []
+        self.restoredFromGardenID = nil
     }
 }
 
