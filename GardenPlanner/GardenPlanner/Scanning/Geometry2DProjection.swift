@@ -82,9 +82,9 @@ func convexHull(points2D: [[Double]]) -> [[Double]] {
     }
     
     // Find bottom-left point (minimum y, then minimum x)
-    let origin = points2D.min(by: { p1, p2 in
+    guard let origin = points2D.min(by: { p1, p2 in
         p1[1] < p2[1] || (p1[1] == p2[1] && p1[0] < p2[0])
-    })!
+    }) else { return points2D }
     
     // Sort by polar angle from origin
     let sorted = points2D.filter { $0 != origin }.sorted { p1, p2 in

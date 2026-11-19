@@ -85,9 +85,21 @@ struct ManualMapEditorView: View {
                         .foregroundStyle(drawingMode == mode ? .white : .secondary)
                         .cornerRadius(8)
                 }
+                .accessibilityLabel(toolAccessibilityLabel(mode))
             }
         }
         .padding(.horizontal)
+    }
+    
+    private func toolAccessibilityLabel(_ mode: DrawingMode) -> String {
+        switch mode {
+        case .rectangle:
+            return "Rectangle drawing tool"
+        case .polygon:
+            return "Polygon drawing tool"
+        case .freehand:
+            return "Freehand drawing tool"
+        }
     }
     
     private func toolIcon(_ mode: DrawingMode) -> String {

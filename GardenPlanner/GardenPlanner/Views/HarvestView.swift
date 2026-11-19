@@ -40,6 +40,7 @@ struct HarvestView: View {
                     } label: {
                         Label("Log Harvest", systemImage: "leaf")
                     }
+                    .accessibilityLabel("Log a new harvest record")
                 }
             }
             .sheet(isPresented: $showingNewHarvest) {
@@ -98,6 +99,7 @@ struct HarvestView: View {
     private func harvestRow(_ record: HarvestRecord) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "leaf.fill")
+                .accessibilityLabel("Harvest icon")
                 .foregroundStyle(.green)
                 .font(.title3)
             

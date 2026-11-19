@@ -4,11 +4,12 @@ import Foundation
 /// Checks plant pairings against the variety database for
 //  good neighbors (companions) and bad neighbors (antagonists).
 
+@MainActor
 struct CompanionPlantService {
     
     /// Get all compatibility info for a plant name.
     static func compatibility(for plantName: String) -> (companions: [String], antagonists: [String]) {
-        let varieties = PlantDatabaseService.loadVarieties()
+        let varieties = PlantDatabaseService.shared.loadVarietiesSync()
         guard let plant = varieties.first(where: { $0.name == plantName }) else {
             return ([], [])
         }
@@ -18,7 +19,7 @@ struct CompanionPlantService {
     /// Get all plants that are compatible with the given variety.
     static func compatiblePlants(named name: String) -> [Variety] {
         let (companions, antagonists) = compatibility(for: name)
-        let allVarieties = PlantDatabaseService.loadVarieties()
+        let allVarieties = PlantDatabaseService.shared.loadVarietiesSync()
         
         return allVarieties.filter { variety in
             variety.name != name &&
@@ -30,7 +31,7 @@ struct CompanionPlantService {
     /// Get all plants that conflict with the given variety.
     static func conflictingPlants(named name: String) -> [Variety] {
         let (_, antagonists) = compatibility(for: name)
-        let allVarieties = PlantDatabaseService.loadVarieties()
+        let allVarieties = PlantDatabaseService.shared.loadVarietiesSync()
         
         return allVarieties.filter { variety in
             variety.name != name && antagonists.contains(variety.name)
@@ -63,7 +64,7 @@ struct CompanionPlantService {
         beside existingPlants: [String],
         excluding: [String] = []
     ) -> [Variety] {
-        let allVarieties = PlantDatabaseService.loadVarieties()
+        let allVarieties = PlantDatabaseService.shared.loadVarietiesSync()
         
         return allVarieties.filter { variety in
             let name = variety.name

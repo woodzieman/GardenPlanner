@@ -146,11 +146,13 @@ struct GardenButton: View {
     private var buttonColor: Color {
         switch variant {
         case .primary:
-            return Color(.systemBlue)
+            // Prefer the garden token over the system blue so primary actions
+            // match the rest of the design language.
+            return Color.gardenPrimary
         case .secondary:
-            return Color(.systemGray5)
+            return Color(UIColor.systemGray5)
         case .danger:
-            return Color(.systemRed)
+            return Color.gardenError
         }
     }
 }

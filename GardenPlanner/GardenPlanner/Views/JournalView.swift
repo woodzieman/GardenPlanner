@@ -40,6 +40,7 @@ struct JournalView: View {
                     } label: {
                         Label("New Note", systemImage: "plus")
                     }
+                    .accessibilityLabel("Create a new journal note")
                 }
             }
             .sheet(isPresented: $showingNewEntry) {

@@ -17,13 +17,19 @@ import CoreVideo
 ///   await scanner.stopCapture()
 ///   let map = try await scanner.processToMap()
 ///
+@MainActor
 final class LiDARScanner: NSObject, ObservableObject {
     override init() {
         super.init()
     }
     @Published var status: ScannerStatus = .idle
     @Published var progress: Double = 0.0
+    /// Published only once at the end of capture — avoids O(n) copy churn per frame.
     @Published var pointCloud: [SIMD3<Float>] = []
+    
+    /// In-flight buffer; published to `pointCloud` on stopCapture().
+    private var _bufferedPoints: [SIMD3<Float>] = []
+    
     @Published var heightmap: [Float] = []
     @Published var groundPlane: Plane? = nil
     @Published var processedMap: GardenMap? = nil
@@ -34,39 +40,125 @@ final class LiDARScanner: NSObject, ObservableObject {
     var hasLiDAR: Bool = false
     var isDepthAvailable: Bool = false
 
-    private var session: ARSession? = nil
+    /// Battery saver: capture at a fixed low frame rate instead of the full
+    /// sensor rate (the dominant battery cost). Point-cloud quality is
+    /// unaffected — points accumulate over the walk and the depth buffer is
+    /// already subsampled.
+    @Published var batterySaver = false
+
+    var session: ARSession? = nil
+    /// Retained for the lifetime of the AR session; the session holds it weakly.
+    private lazy var sessionDelegate = LiDARSessionForwarder { [weak self] frame in
+        Task { @MainActor in
+            self?.handleFrame(frame)
+        }
+    }
     private var scanStartTime: Date? = nil
     private var isCapturing = false
+    private var lastConfig: ARWorldTrackingConfiguration?
     private let maxPoints = 30_000
 
     // MARK: - Public API
 
     /// Start a new ARKit capture session. Call this before walking the garden.
+    /// - Parameter arSession: Injectable session (the camera-preview view owns one);
+    ///   defaults to a fresh `ARSession` when not supplied.
     @MainActor
-    func startCapture() async {
+    func startCapture(with arSession: ARSession? = nil) async {
         await checkCapabilities()
 
-        let config = ARWorldTrackingConfiguration()
-        config.worldAlignment = hasLiDAR ? .gravityAndHeading : .gravity
-        if isDepthAvailable {
-            config.frameSemantics = [.sceneDepth]
-        }
+        let config = makeConfig()
 
-        let newSession = ARSession()
-        newSession.delegate = self
+        let newSession = arSession ?? ARSession()
+        newSession.delegate = sessionDelegate
         newSession.run(config, options: [.resetTracking, .removeExistingAnchors])
         self.session = newSession
+        self.lastConfig = config
 
         isCapturing = true
         scanStartTime = Date()
         status = .capturing
         progress = 0.0
-        print("📸 Capture started at \(Self.timestamp())")
+#if DEBUG
+        print("📸 Capture started at \(Self.timestamp()) (batterySaver: \(batterySaver))")
+#endif
+    }
+
+    /// Build the tracking configuration, honoring the battery-saver rate.
+    private func makeConfig() -> ARWorldTrackingConfiguration {
+        let config = ARWorldTrackingConfiguration()
+        config.worldAlignment = hasLiDAR ? .gravityAndHeading : .gravity
+        if isDepthAvailable {
+            config.frameSemantics = [.sceneDepth]
+        }
+        if batterySaver {
+            // The iOS 27 SDK removed the session frame-rate knobs
+            // (`preferredFrameRate` / `automaticallyConfigureFrameRate`) —
+            // the capture rate is system-managed now (it drops on its own
+            // under Low Power Mode). The remaining lever is the camera video
+            // format: the smallest resolution × frame-rate the device
+            // supports does the least per-frame tracking work.
+            let formats = ARWorldTrackingConfiguration.supportedVideoFormats
+            let cost = { (f: ARConfiguration.VideoFormat) -> Double in
+                Double(f.imageResolution.width) * Double(f.imageResolution.height) * Double(f.framesPerSecond)
+            }
+            if let smallest = formats.min(by: { cost($0) < cost($1) }) {
+                config.videoFormat = smallest
+            }
+        }
+        return config
+    }
+
+    /// Apply the battery saver, even mid-scan. Re-running with empty options
+    /// updates the frame rate without losing tracking state.
+    @MainActor
+    func setBatterySaver(_ enabled: Bool) {
+        guard enabled != batterySaver else { return }
+        batterySaver = enabled
+        guard isCapturing, let session else { return }
+        let config = makeConfig()
+        lastConfig = config
+        session.run(config, options: [])
+    }
+
+    /// ARKit is foreground-only: the session pauses when the app backgrounds.
+    /// The point cloud collected so far is safe; the rest resumes on return.
+    @MainActor
+    func pauseForBackground() {
+        guard status == .capturing else { return }
+        session?.pause()
+        status = .paused
+    }
+
+    /// Resume a backgrounded capture without resetting tracking.
+    @MainActor
+    func resumeFromBackground() {
+        guard status == .paused, let session, let config = lastConfig else { return }
+        session.run(config, options: [])
+        status = .capturing
+#if DEBUG
+        print("▶️ Capture resumed")
+#endif
+    }
+
+    /// Stop the session without processing (user left the capture UI).
+    /// The partial point cloud is discarded — otherwise a dismissed sheet
+    /// would leave a running sensor session draining battery.
+    @MainActor
+    func cancelCapture() {
+        guard isCapturing || status == .paused else { return }
+        session?.pause()
+        isCapturing = false
+        status = .idle
     }
 
     /// Stop the capture session and kick off map post-processing.
     @MainActor
     func stopCapture() async {
+        // Publish the buffered point cloud once at the end of capture.
+        pointCloud = _bufferedPoints
+        _bufferedPoints.removeAll()
+        
         session?.pause()
         isCapturing = false
         if let start = scanStartTime {
@@ -89,27 +181,39 @@ final class LiDARScanner: NSObject, ObservableObject {
     /// Process the captured point cloud into a 2D top-down map + heightmap.
     func processToMap() async throws -> GardenMap {
         guard !pointCloud.isEmpty else {
-            throw SpikeError.noPointCloud
+            throw ScanError.noPointCloud
         }
 
+#if DEBUG
         print("🔍 Processing \(pointCloud.count) points...")
+#endif
 
         let groundPoints = try extractGroundPlane(points: pointCloud)
+#if DEBUG
         print("  ✓ Ground inliers: \(groundPoints.count)")
+#endif
 
         let plane = fitGroundPlane(points: groundPoints)
         groundPlane = plane
+#if DEBUG
         print("  ✓ Ground plane normal \(plane.normal), offset \(plane.distance)")
+#endif
 
         let projected = projectTo2D(points: groundPoints, groundPlane: plane)
+#if DEBUG
         print("  ✓ Projected \(projected.count) points to 2D")
+#endif
 
         let boundary = computeBoundary(points2D: projected)
+#if DEBUG
         print("  ✓ Boundary polygon: \(boundary.count) vertices")
+#endif
 
         let heightData = computeHeightmap(points: pointCloud, groundPlane: plane, bounds: boundary)
         heightmap = heightData
+#if DEBUG
         print("  ✓ Heightmap: \(heightData.count) samples")
+#endif
 
         let map = GardenMap(
             boundary: boundary,
@@ -146,7 +250,7 @@ final class LiDARScanner: NSObject, ObservableObject {
     /// Find the dominant ground plane (normal ≈ up) via RANSAC.
     private func extractGroundPlane(points: [SIMD3<Float>]) throws -> [SIMD3<Float>] {
         guard points.count >= 3 else {
-            throw SpikeError.noGroundPlane
+            throw ScanError.noGroundPlane
         }
 
         let iterations = 60
@@ -186,7 +290,9 @@ final class LiDARScanner: NSObject, ObservableObject {
 
         // If we couldn't find a confident ground plane, fall back to the lowest points.
         guard bestScore > points.count / 10 else {
+#if DEBUG
             print("⚠ No confident ground plane; using lowest 20% of points")
+#endif
             let sorted = points.sorted { $0.y < $1.y }
             return Array(sorted.prefix(max(1, points.count / 5)))
         }
@@ -291,8 +397,29 @@ final class LiDARScanner: NSObject, ObservableObject {
 
 // MARK: - ARSessionDelegate: accumulate a point cloud from the scene-depth buffer
 
-extension LiDARScanner: ARSessionDelegate {
+/// Nonisolated forwarder for `ARSession` callbacks.
+///
+/// `ARSession` delivers frames on its own session queue, while `LiDARScanner`
+/// owns `@Published` state and sensor work and is therefore `@MainActor`-isolated.
+/// Keeping the `ARSessionDelegate` conformance on this plain class — instead of
+/// on the actor-isolated scanner — keeps the protocol requirements nonisolated;
+/// frames are handed to the scanner explicitly on the main actor.
+final class LiDARSessionForwarder: NSObject, ARSessionDelegate {
+    private let onFrame: @Sendable (ARFrame) -> Void
+
+    init(onFrame: @escaping @Sendable (ARFrame) -> Void) {
+        self.onFrame = onFrame
+        super.init()
+    }
+
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
+        onFrame(frame)
+    }
+}
+
+extension LiDARScanner {
+    /// Main-actor entry point for an AR frame delivered by ARSession.
+    func handleFrame(_ frame: ARFrame) {
         guard isCapturing,
               let depth = frame.sceneDepth else { return }
 
@@ -351,10 +478,13 @@ extension LiDARScanner: ARSessionDelegate {
         guard !new.isEmpty else { return }
 
         Task { @MainActor in
-            if self.pointCloud.count < self.maxPoints {
-                self.pointCloud.append(contentsOf: new)
+            if self._bufferedPoints.count < self.maxPoints {
+                self._bufferedPoints.append(contentsOf: new)
+            } else if self.status == .capturing {
+                // Point cloud full — notify user and transition to processing.
+                self.status = .pointCloudFull
             }
-            self.progress = min(1.0, Double(self.pointCloud.count) / Double(self.maxPoints))
+            self.progress = min(1.0, Double(self._bufferedPoints.count) / Double(self.maxPoints))
         }
     }
 }
@@ -364,6 +494,8 @@ extension LiDARScanner: ARSessionDelegate {
 enum ScannerStatus: Equatable {
     case idle
     case capturing
+    case paused
+    case pointCloudFull  // max points reached; finishing scan
     case processing
     case ready
     case error(message: String)
@@ -398,7 +530,7 @@ struct GardenMap {
     }
 }
 
-enum SpikeError: Error {
+enum ScanError: Error {
     case noPointCloud
     case noGroundPlane
     case noBoundary

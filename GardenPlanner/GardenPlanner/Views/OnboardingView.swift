@@ -26,6 +26,7 @@ struct OnboardingView: View {
                 // Progress
                 Section {
                     ProgressView(value: Double(step), total: Double(steps.count))
+                        .accessibilityLabel("Onboarding progress: Step \(step + 1) of \(steps.count)")
                         .padding(.vertical)
                 }
                 

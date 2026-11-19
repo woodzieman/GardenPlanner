@@ -9,6 +9,17 @@ struct PlantDetailView: View {
     @State private var showCompanions = false
     @State private var showAntagonists = false
     
+    /// Memoized counts — computed once at init to avoid per-body re-filtering.
+    @State private var companionCount: Int
+    @State private var antagonistCount: Int
+    
+    init(variety: Variety) {
+        self.variety = variety
+        let allVarieties = PlantDatabaseService.shared.loadVarietiesSync()
+        self._companionCount = State(initialValue: Set(allVarieties.filter { variety.companions.contains($0.name) }).count)
+        self._antagonistCount = State(initialValue: Set(allVarieties.filter { variety.antagonists.contains($0.name) }).count)
+    }
+    
     var body: some View {
         List {
             // Header info
@@ -102,28 +113,18 @@ struct PlantDetailView: View {
         .sheet(isPresented: $showCompanions) {
             CompanionListSheet(
                 title: "Good Neighbors",
-                plants: PlantDatabaseService.loadVarieties().filter { variety.companions.contains($0.name) }
+                plants: PlantDatabaseService.shared.loadVarietiesSync().filter { variety.companions.contains($0.name) }
             )
         }
         .sheet(isPresented: $showAntagonists) {
             CompanionListSheet(
                 title: "Bad Neighbors",
-                plants: PlantDatabaseService.loadVarieties().filter { variety.antagonists.contains($0.name) }
+                plants: PlantDatabaseService.shared.loadVarietiesSync().filter { variety.antagonists.contains($0.name) }
             )
         }
     }
     
-    // MARK: - Computed
-    
-    private var companionCount: Int {
-        let names = Set(variety.companions)
-        return PlantDatabaseService.loadVarieties().filter { names.contains($0.name) }.count
-    }
-    
-    private var antagonistCount: Int {
-        let names = Set(variety.antagonists)
-        return PlantDatabaseService.loadVarieties().filter { names.contains($0.name) }.count
-    }
+
     
     private var spacingString: String {
         if variety.spacing < 15 {
@@ -155,6 +156,7 @@ struct PlantDetailView: View {
     
     private var sunRequirementBadge: some View {
         Text(variety.sunReq.rawValue)
+            .accessibilityLabel("Sun requirement: \(variety.sunReq.rawValue)")
             .font(.caption)
             .padding(4)
             .background(
@@ -196,6 +198,7 @@ struct CompanionListSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .accessibilityLabel("Close companion list")
                 }
             }
         }

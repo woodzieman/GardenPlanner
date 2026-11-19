@@ -6,20 +6,37 @@ import Foundation
 /// Sources: USDA plants database, extension recommendations, seed catalogs.
 /// ~150 plants / 600+ varieties from the start.
 
-struct PlantDatabaseService {
+@MainActor
+final class PlantDatabaseService {
+    static let shared = PlantDatabaseService()
+
+    private init() {}
     static let version = "2.0.0"
 
     /// Session cache — the bundled database is static, so decoding once and
     /// reusing keeps search and list views fast.
-    private static var cachedVarieties: [Variety]?
+    var cachedVarieties: [Variety]? { _cachedVarieties }
+    private var _cachedVarieties: [Variety]?
     
     /// Load all varieties from the bundled JSON file (cached after first load).
-    static func loadVarieties() -> [Variety] {
-        if let cached = cachedVarieties { return cached }
-        
+    func loadVarieties() async -> [Variety] {
+        if _cachedVarieties == nil { _cachedVarieties = loadCachedVarieties() }
+        return _cachedVarieties ?? []
+    }
+    
+    /// Synchronous fallback for legacy callers. Prefer the async version.
+    func loadVarietiesSync() -> [Variety] {
+        if _cachedVarieties == nil { _cachedVarieties = loadCachedVarieties() }
+        return _cachedVarieties ?? []
+    }
+    
+    /// Decode the bundled plants.json once, falling back to demo data on failure.
+    private func loadCachedVarieties() -> [Variety] {
         guard let url = Bundle.main.url(forResource: "plants", withExtension: "json") else {
+#if DEBUG
             print("⚠️ plants.json not found in bundle — using demo data")
-            cachedVarieties = demoVarieties
+#endif
+            _cachedVarieties = demoVarieties
             return demoVarieties
         }
         
@@ -29,49 +46,51 @@ struct PlantDatabaseService {
             decoder.keyDecodingStrategy = .convertFromSnakeCase
             
             let wrapped = try decoder.decode(VarietyListWrapper.self, from: data)
-            cachedVarieties = wrapped.varieties
+            _cachedVarieties = wrapped.varieties
             return wrapped.varieties
         } catch {
+#if DEBUG
             print("⚠️ Failed to load plants.json: \(error.localizedDescription)")
-            cachedVarieties = demoVarieties
+#endif
+            _cachedVarieties = demoVarieties
             return demoVarieties
         }
     }
     
     /// Search varieties by name (case-insensitive substring match).
-    static func search(query: String) -> [Variety] {
+    func search(query: String) -> [Variety] {
         let query = query.lowercased().trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return loadVarieties() }
+        guard !query.isEmpty else { return loadVarietiesSync() }
         
-        return loadVarieties().filter { variety in
+        return loadVarietiesSync().filter { variety in
             variety.name.lowercased().contains(query) ||
             variety.family.lowercased().contains(query)
         }
     }
     
     /// Get varieties by category.
-    static func varieties(by category: PlantCategory) -> [Variety] {
-        loadVarieties().filter { $0.category == category }
+    func varieties(by category: PlantCategory) -> [Variety] {
+        loadVarietiesSync().filter { $0.category == category }
     }
     
     /// Get companion-compatible varieties for a given variety name.
-    static func companionVarieties(named name: String) -> [Variety] {
-        guard let target = loadVarieties().first(where: { $0.name == name }) else {
+    func companionVarieties(named name: String) -> [Variety] {
+        guard let target = loadVarietiesSync().first(where: { $0.name == name }) else {
             return []
         }
         
         let antagonists = Set(target.antagonists)
-        return loadVarieties().filter { $0.name != name && !antagonists.contains($0.name) }
+        return loadVarietiesSync().filter { $0.name != name && !antagonists.contains($0.name) }
     }
     
     /// Lookup a variety by its barcode.
-    static func lookupByBarcode(_ barcode: String) -> Variety? {
-        return loadVarieties().first(where: { $0.barcode == barcode })
+    func lookupByBarcode(_ barcode: String) -> Variety? {
+        return loadVarietiesSync().first(where: { $0.barcode == barcode })
     }
 
     // MARK: - Demo data (used when JSON file is missing)
     
-    private static var demoVarieties: [Variety] {
+    private var demoVarieties: [Variety] {
         [
             Variety(
                 name: "Tomato 'Celebrity'",

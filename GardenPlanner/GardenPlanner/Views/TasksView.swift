@@ -10,7 +10,21 @@ struct TasksView: View {
     @State private var newTaskTitle = ""
     @State private var newTaskDueDate = Date()
     
-    private let today = Calendar.current.startOfDay(for: Date())
+    /// Single source of "today" (start of day) — refreshed when the calendar day rolls over.
+    @State private var _today: Date?
+    
+    init() {
+        self._today = Calendar.current.startOfDay(for: Date())
+    }
+    
+    /// The current day, refreshing the cached value if the day has changed.
+    private func ensureToday() -> Date {
+        let now = Calendar.current.startOfDay(for: Date())
+        if let stored = _today, !Calendar.current.isDate(stored, inSameDayAs: now) {
+            _today = now
+        }
+        return _today ?? now
+    }
     
     var body: some View {
         NavigationStack {
@@ -42,7 +56,8 @@ struct TasksView: View {
     
     @ViewBuilder
     private var overdueTasksSection: some View {
-        let overdue = tasks.filter { Calendar.current.startOfDay(for: $0.dueDate) < today && !$0.completed }
+        let today = ensureToday()
+        let overdue = tasks.filter { $0.dueDate < today && !$0.completed }
         if !overdue.isEmpty {
         Section("Overdue") {
             ForEach(overdue) { task in
@@ -58,7 +73,8 @@ struct TasksView: View {
     
     @ViewBuilder
     private var todayTasksSection: some View {
-        let todayTasks = tasks.filter { Calendar.current.startOfDay(for: $0.dueDate) == today && !$0.completed }
+        let today = ensureToday()
+        let todayTasks = tasks.filter { Calendar.current.isDate($0.dueDate, inSameDayAs: today) && !$0.completed }
         if !todayTasks.isEmpty {
         Section("Today") {
             ForEach(todayTasks) { task in
@@ -74,7 +90,8 @@ struct TasksView: View {
     
     @ViewBuilder
     private var futureTasksSection: some View {
-        let future = tasks.filter { Calendar.current.startOfDay(for: $0.dueDate) > today && !$0.completed }
+        let today = ensureToday()
+        let future = tasks.filter { $0.dueDate > today && !$0.completed }
         if !future.isEmpty {
         Section("Upcoming") {
             ForEach(future) { task in
@@ -104,11 +121,16 @@ struct TaskRow: View {
     
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: task.completed ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(task.completed ? .green : (Calendar.current.startOfDay(for: task.dueDate) < today ? .red : .gray))
-                .onTapGesture {
-                    task.completed.toggle()
-                }
+            Button {
+                task.completed.toggle()
+            } label: {
+                Image(systemName: task.completed ? "checkmark.circle.fill" : "circle")
+                    .accessibilityLabel(task.completed ? "Task completed" : "Task not completed")
+                    .accessibilityValue(task.completed ? "Completed" : "Not completed")
+                    .foregroundStyle(task.completed ? .green : (Calendar.current.startOfDay(for: task.dueDate) < today ? .red : .gray))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(task.completed ? "Mark task as not completed" : "Mark task as completed")
             
             Text(task.title)
                 .font(.body)
@@ -119,11 +141,13 @@ struct TaskRow: View {
             
             if !task.isManual {
                 Text(task.dueDate, style: .date)
+                    .accessibilityLabel("Due date")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             
             Image(systemName: task.isManual ? "plus.circle.fill" : "calendar.badge.clock")
+                .accessibilityLabel(task.isManual ? "Manual task" : "Calendar-derived task")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

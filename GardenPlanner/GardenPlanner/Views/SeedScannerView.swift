@@ -102,7 +102,9 @@ struct ScannerOverlay: View {
                 .stroke(Color.white.opacity(0.5), lineWidth: 2)
                 .frame(width: 250, height: 150)
                 .cornerRadius(12)
+                .accessibilityHidden(true)
         }
+        .accessibilityLabel("Barcode scanner overlay. Align the barcode in this area.")
     }
 }
 
@@ -141,12 +143,14 @@ struct ResultCard: View {
                 if isRecording {
                     ProgressView()
                         .tint(.white)
+                        .accessibilityLabel("Saving seed record")
                 } else {
                     Text("Save Seed")
                 }
             }
             .buttonStyle(.borderedProminent)
             .disabled(isRecording)
+            .accessibilityLabel("Save this seed to your records")
         }
         .padding()
         .background(.regularMaterial)
@@ -158,10 +162,13 @@ struct ResultCard: View {
         let matcher = BarcodeMatcherService(modelContext: modelContext)
         let record = matcher.recordSeed(barcode: barcode, variety: variety)
         
-        // Simulate delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+        // Simulate delay with async/await instead of GCD
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1))
             isRecording = false
+#if DEBUG
             print("Seed record saved: \(record.barcode)")
+#endif
             // In real app, we'd notify parent. For now, we just finish.
         }
     }

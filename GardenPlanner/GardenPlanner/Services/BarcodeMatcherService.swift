@@ -13,7 +13,7 @@ class BarcodeMatcherService {
     /// Attempts to find a variety that matches the scanned barcode.
     func match(barcode: String) async -> Variety? {
         // In the MVP, we use the plant database for the lookup.
-        return PlantDatabaseService.lookupByBarcode(barcode)
+        return PlantDatabaseService.shared.lookupByBarcode(barcode)
     }
     
     /// Scans and saves a new seed record.
@@ -24,6 +24,13 @@ class BarcodeMatcherService {
             gardenID: gardenID
         )
         modelContext.insert(newRecord)
+        do {
+            try modelContext.save()
+        } catch {
+#if DEBUG
+            print("Failed to save seed record: \(error.localizedDescription)")
+#endif
+        }
         return newRecord
     }
 }

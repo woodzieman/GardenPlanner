@@ -6,20 +6,33 @@ import SwiftUI
 struct PlantListView: View {
     @State private var searchQuery = ""
     @State private var selectedCategory: PlantCategory? = nil
-    @State private var showingDetails = false
-    @State private var selectedVariety: Variety? = nil
     
-    private var filteredVarieties: [Variety] {
-        let all = PlantDatabaseService.loadVarieties()
-        let searched = searchQuery.isEmpty ? all : PlantDatabaseService.search(query: searchQuery)
-        return selectedCategory == nil ? searched : searched.filter { $0.category == selectedCategory }
+    /// Cached varieties loaded asynchronously.
+    @State private var allVarieties: [Variety] = []
+    @State private var isLoading = true
+    
+    /// Memoized filtered result — updated only when search/category changes.
+    @State private var filteredVarieties: [Variety] = []
+    
+    private func updateFiltered() {
+        let searched = searchQuery.isEmpty ? allVarieties : PlantDatabaseService.shared.search(query: searchQuery)
+        filteredVarieties = selectedCategory == nil ? searched : searched.filter { $0.category == selectedCategory }
     }
     
     @State private var isShowingScanner = false
     
     var body: some View {
         NavigationStack {
-            List {
+            if isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .task {
+                        allVarieties = await PlantDatabaseService.shared.loadVarieties()
+                        updateFiltered()
+                        isLoading = false
+                    }
+            } else {
+                List {
                 // Search
                 Section {
                     TextField("Search plants...", text: $searchQuery)
@@ -55,15 +68,21 @@ struct PlantListView: View {
                     } label: {
                         Label("Scan Seed", systemImage: "barcode.viewfinder")
                     }
+                    .accessibilityLabel("Scan a seed packet barcode")
                 }
             }
             .sheet(isPresented: $isShowingScanner) {
                 SeedScannerView { record in
+#if DEBUG
                     print("Seed record saved: \(record.barcode)")
+#endif
                 }
             }
             .badge(filteredVarieties.count)
         }
+        } // else isLoading
+        .onChange(of: searchQuery) { _, _ in updateFiltered() }
+        .onChange(of: selectedCategory) { _, _ in updateFiltered() }
     }
     
     private func varietyRow(_ variety: Variety) -> some View {

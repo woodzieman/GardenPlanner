@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
    LastUpgradeCheck = "2700"
-   version = "1.7">
+   LastUpgradeVersion = "2700"
+   version = "1.8">
    <BuildAction
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES">
@@ -12,13 +13,13 @@
             buildForProfiling = "YES"
             buildForArchiving = "YES"
             buildForAnalyzing = "YES">
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "612b422e139b072eb04dc483"
-            BuildableName = "GardenPlanner.app"
-            BlueprintName = "GardenPlanner"
-            ReferencedContainer = "container:GardenPlanner.xcodeproj">
-         </BuildableReference>
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "612b422e139b072eb04dc483"
+               BuildableName = "GardenPlanner.app"
+               BlueprintName = "GardenPlanner"
+               ReferencedContainer = "container:GardenPlanner.xcodeproj">
+            </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
@@ -41,13 +42,13 @@
       allowLocationSimulation = "YES">
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
-          <BuildableReference
+         <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "612b422e139b072eb04dc483"
             BuildableName = "GardenPlanner.app"
             BlueprintName = "GardenPlanner"
             ReferencedContainer = "container:GardenPlanner.xcodeproj">
-          </BuildableReference>
+         </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
    <ProfileAction
@@ -58,13 +59,13 @@
       debugDocumentVersioning = "YES">
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
-          <BuildableReference
+         <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "612b422e139b072eb04dc483"
             BuildableName = "GardenPlanner.app"
             BlueprintName = "GardenPlanner"
             ReferencedContainer = "container:GardenPlanner.xcodeproj">
-          </BuildableReference>
+         </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
    <AnalyzeAction

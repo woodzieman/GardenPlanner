@@ -24,3 +24,6 @@ DerivedData/
 # Session scratch space
 scratch/
 private_keys/
+
+# asc artifacts
+.asc/

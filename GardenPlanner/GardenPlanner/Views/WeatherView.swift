@@ -69,6 +69,23 @@ struct WeatherView: View {
                 }
             }
             
+            // Watering advice (derived from the forecast above — no extra API;
+            // WeatherKit evaluated & deferred, see HANDOFF_NEXT_SESSION.md)
+            let watering = WeatherService.wateringAdvice(forecast: forecast, plants: garden.plantInstances)
+            if !watering.isEmpty {
+                Section("Watering") {
+                    ForEach(watering) { item in
+                        WateringAdviceRow(item: item)
+                    }
+                }
+            } else if !forecast.isEmpty {
+                Section("Watering") {
+                    Label("No plants in this garden yet — add some to get watering advice.", systemImage: "drop")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            
             // Planting window
             Section("Planting Window") {
                 plantingWindowInfo(garden: garden)
@@ -78,12 +95,14 @@ struct WeatherView: View {
     
     private func forecastRow(_ forecast: WeatherService.Forecast, dayIndex: Int) -> some View {
         let calendar = Calendar.current
-        let forecastDate = calendar.date(byAdding: .day, value: dayIndex, to: Date())!
+        // Calendar date addition for small values (0–6 days ahead) is provably valid;
+        // fallback to current date if something unexpected happens.
+        let forecastDate = calendar.date(byAdding: .day, value: dayIndex, to: Date()) ?? Date()
         let dayName = forecastDate.formatted(date: .abbreviated, time: .omitted)
         
         return HStack(spacing: 12) {
             Text(dayName)
-                .frame(width: 70, alignment: .leading)
+                .frame(minWidth: 60, alignment: .leading)
                 .font(.body)
             
             // Temperature
@@ -91,13 +110,16 @@ struct WeatherView: View {
                 Image(systemName: "thermometer.medium")
                     .foregroundStyle(.orange)
                     .font(.caption)
+                    .accessibilityHidden(true)
                 Text("\(String(format: "%.0f", forecast.temperature))°C")
                     .font(.body)
             }
             .frame(width: 60)
+            .accessibilityLabel("Temperature")
             
             // Precipitation
             Image(systemName: "cloud.rain")
+                .accessibilityLabel("Precipitation")
                 .foregroundStyle(.blue)
                 .font(.caption)
             
@@ -109,6 +131,7 @@ struct WeatherView: View {
             
             // Wind
             Image(systemName: "wind")
+                .accessibilityLabel("Wind speed")
                 .foregroundStyle(.secondary)
                 .font(.caption)
             
@@ -227,6 +250,7 @@ struct AlertRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: alert.severity == .warning ? "exclamationmark.triangle.fill" : "exclamationmark.circle")
+                .accessibilityLabel(alert.severity == .warning ? "Frost warning icon" : "Frost watch icon")
                 .foregroundStyle(alert.severity == .warning ? .red : .orange)
             
             VStack(alignment: .leading, spacing: 2) {
@@ -238,6 +262,38 @@ struct AlertRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+// MARK: - Watering Advice Row
+
+struct WateringAdviceRow: View {
+    let item: WeatherService.WateringAdvice
+    
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "drop.fill")
+                .accessibilityLabel("Watering advice icon")
+                .foregroundStyle(color)
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.target)
+                    .font(.body)
+                    .fontWeight(.medium)
+                Text(item.message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+    }
+    
+    private var color: Color {
+        switch item.level {
+        case .urgent: return .orange
+        case .normal: return .blue
+        case .skip: return .secondary
         }
     }
 }

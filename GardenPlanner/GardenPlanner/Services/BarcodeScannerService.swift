@@ -2,32 +2,27 @@ import Foundation
 import AVFoundation
 import SwiftUI
 
-/// AVCaptureSession is documented thread-safe for start/stop but is not marked
-/// Sendable. This box lets the capture queue hold a reference without warnings.
-private final class SessionBox: @unchecked Sendable {
-    let session: AVCaptureSession
-    init(_ session: AVCaptureSession) { self.session = session }
-}
-
 /// Camera-based 1D barcode scanner for seed packets (EAN, UPC, Code 128/39).
 @MainActor
-class BarcodeScannerService: NSObject, ObservableObject {
+final class BarcodeScannerService: NSObject, ObservableObject {
     @Published var scannedBarcode: String?
     @Published var isScanning = false
 
     let session = AVCaptureSession()
     private let metadataOutput = AVCaptureMetadataOutput()
-
-    override init() {
-        super.init()
-    }
+    
+    /// Actor that owns the capture-session lifecycle so start/stop calls are
+    /// serialized and no `@unchecked Sendable` boxing is needed.
+    private lazy var sessionActor: SessionActor = SessionActor(session: session)
 
     func setupSession() {
         session.beginConfiguration()
         session.sessionPreset = .medium
 
         guard let device = AVCaptureDevice.default(for: .video) else {
+#if DEBUG
             print("Unable to access video capture device.")
+#endif
             return
         }
 
@@ -47,28 +42,39 @@ class BarcodeScannerService: NSObject, ObservableObject {
 
             session.commitConfiguration()
 
-            // startRunning must happen off the main thread; hand the session to
-            // the capture queue through a Sendable box.
-            let box = SessionBox(session)
-            DispatchQueue.global(qos: .userInitiated).async {
-                if !box.session.isRunning {
-                    box.session.startRunning()
-                }
-            }
+            // Start running via the actor — no @unchecked Sendable needed.
+            Task { await sessionActor.startRunning() }
             isScanning = true
         } catch {
+#if DEBUG
             print("Exception during setup of video capture device: \(error)")
+#endif
         }
     }
 
     func stopSession() {
-        let box = SessionBox(session)
-        DispatchQueue.global(qos: .userInitiated).async {
-            if box.session.isRunning {
-                box.session.stopRunning()
+        Task { await sessionActor.stopRunning() }
+        isScanning = false
+    }
+    
+    /// Actor that holds the AVCaptureSession and serializes
+    /// start/stop calls. This replaces the `@unchecked Sendable` SessionBox.
+    private actor SessionActor {
+        let session: AVCaptureSession
+        
+        init(session: AVCaptureSession) { self.session = session }
+        
+        func startRunning() async {
+            if !session.isRunning {
+                session.startRunning()
             }
         }
-        isScanning = false
+        
+        func stopRunning() async {
+            if session.isRunning {
+                session.stopRunning()
+            }
+        }
     }
 }
 

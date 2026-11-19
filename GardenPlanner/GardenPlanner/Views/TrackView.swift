@@ -12,6 +12,7 @@ struct TrackView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "calendar")
+                            .accessibilityLabel("Planting calendar icon")
                             .font(.title3)
                             .foregroundStyle(.blue)
                         
@@ -31,6 +32,7 @@ struct TrackView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "checkmark.circle")
+                            .accessibilityLabel("Tasks icon")
                             .font(.title3)
                             .foregroundStyle(.green)
                         
@@ -50,6 +52,7 @@ struct TrackView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "cloud.sun")
+                            .accessibilityLabel("Weather icon")
                             .font(.title3)
                             .foregroundStyle(.orange)
                         
@@ -69,6 +72,7 @@ struct TrackView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "leaf.fill")
+                            .accessibilityLabel("Harvest icon")
                             .font(.title3)
                             .foregroundStyle(.green)
                         
@@ -88,6 +92,7 @@ struct TrackView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "journal.text")
+                            .accessibilityLabel("Journal icon")
                             .font(.title3)
                             .foregroundStyle(.purple)
                         
