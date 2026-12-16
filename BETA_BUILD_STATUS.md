@@ -1,8 +1,8 @@
 # Garden Planner — Beta Build Status
 
-**Version:** 2.0.0 (build 7)  
-**Status:** ✅ Builds clean — ready for TestFlight  
-**Last updated:** 2026-12-16 (audit fixes committed)
+**Version:** 2.1.0 (build 8 — TestFlight upload pending)  
+**Status:** ✅ 58/58 tests green; 6-feature batch committed (`572becd`)  
+**Last updated:** 2026-12-16 (version bump + signing team + Fastfile hardening)
 **Repo:** https://github.com/woodzieman/GardenPlanner
 
 ---

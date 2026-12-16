@@ -10,7 +10,11 @@ default_platform(:ios)
 # =============================================================================
 
 PLATFORM = :ios
-XCODE_PROJ = "GardenPlanner/GardenPlanner.xcodeproj"
+# Resolve the project path from the Fastfile's own location so lanes work
+# no matter which directory fastlane is invoked from (a relative path here
+# broke the 2026-09-28 archive attempt — see fastlane/output/build.log).
+ROOT_DIR = File.expand_path("..", __dir__)
+XCODE_PROJ = File.join(ROOT_DIR, "GardenPlanner", "GardenPlanner.xcodeproj")
 BUNDLE_ID = "com.josephwoods.GardenPlanner"
 
 platform PLATFORM do
@@ -35,19 +39,23 @@ platform PLATFORM do
       skip_codesigning: false
     )
     
-    # Use the app_store_connect_api_key action to configure the API key from
-    # environment variables (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_filepath),
-    # then pilot picks it up automatically (audit 2026-12-16 §5.2).
-    app_store_connect_api_key(
-      key_id: ENV["ASC_KEY_ID"],
-      issuer_id: ENV["ASC_ISSUER_ID"],
-      key_filepath: ENV["ASC_KEY_filepath"] || "AuthKey.p8"
+    # API key config is self-contained in fastlane/app_store_connect_api_key.json
+    # (gitignored): { "key_id": ..., "issuer_id": ..., "key": "/abs/path/AuthKey_XXXX.p8" }
+    # — no environment variables needed (audit 2026-12-16 §5.2 follow-up).
+    asc = JSON.parse(File.read(File.join(__dir__, "app_store_connect_api_key.json")))
+    api_key = app_store_connect_api_key(
+      key_id: asc["key_id"],
+      issuer_id: asc["issuer_id"],
+      key_filepath: asc["key"]
     )
     
     pilot(
+      api_key: api_key,
       app_identifier: BUNDLE_ID,
       skip_waiting_for_build_processing: true,
-      distribute_external: true
+      # false = internal testing (no Beta Review needed). Flip to true once
+      # external testers + export compliance are configured in App Store Connect.
+      distribute_external: false
     )
     
     UI.message("✅ TestFlight upload complete!")
