@@ -39,12 +39,6 @@ struct PlantListView: View {
                     }
             } else {
                 List {
-                // Search
-                Section {
-                    TextField("Search plants...", text: $searchQuery)
-                        .textInputAutocapitalization(.never)
-                }
-                
                 // Category filter
                 Section("Categories") {
                     Picker("Category", selection: $selectedCategory) {
@@ -72,6 +66,9 @@ struct PlantListView: View {
                 }
             }
             .navigationTitle("Plant Library")
+            // GUI #19: system search field (cancel button, keyboard dismiss,
+            // search-suggestion support) replaces the hand-rolled text field.
+            .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search plants")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
@@ -101,8 +98,10 @@ struct PlantListView: View {
         HStack(spacing: 12) {
             Image(systemName: categoryIcon(variety.category))
                 .font(.title3)
-                .foregroundStyle(.green)
-                .frame(width: 32)
+                .foregroundStyle(Color.gardenPrimary)
+                // GUI #12/#13: token color + minWidth so large Dynamic Type
+                // icons aren't clipped.
+                .frame(minWidth: 32)
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(variety.name)

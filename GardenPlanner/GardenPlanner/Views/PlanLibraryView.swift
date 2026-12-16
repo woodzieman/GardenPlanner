@@ -122,8 +122,9 @@ struct PlanBlockDetailView: View {
                 ForEach(block.items) { item in
                     HStack {
                         Image(systemName: "plant.fill")
-                            .foregroundStyle(.green)
-                            .frame(width: 20)
+                            .foregroundStyle(Color.gardenPrimary)
+                            // GUI #12: minWidth so large Dynamic Type icons aren't clipped.
+                            .frame(minWidth: 20)
                         Text(item.varietyName)
                         Spacer()
                         Text(qtyText(for: item))

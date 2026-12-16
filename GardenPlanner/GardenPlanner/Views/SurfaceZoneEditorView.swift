@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// Editor for a single surface zone.
 /// Allows adjusting: surface type, name, light level, wetness,
@@ -154,6 +155,8 @@ struct SurfaceZoneEditorView: View {
                     Button(isEditing ? "Save" : "Create") {
                         if isEditing {
                             // Model already updated via bindings
+                            // GUI #6: tactile save confirmation.
+                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                             dismiss()
                         } else {
                             // Create new zone from local state
@@ -169,6 +172,8 @@ struct SurfaceZoneEditorView: View {
                             )
                             garden.surfaceZones.append(newZone)
                             modelContext.insert(newZone)
+                            // GUI #6: tactile save confirmation.
+                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                             dismiss()
                         }
                     }

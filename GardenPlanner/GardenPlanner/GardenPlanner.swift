@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import ARKit
+import UIKit
 
 @main
 struct GardenPlannerApp: App {
@@ -36,6 +37,9 @@ extension GardenPlannerApp {
             // Never crash-loop at launch (audit 2026-12-16 §3.2). Degrade to a
             // local-only store: iCloud sync stops working, but the app keeps
             // running and local data is intact for when sync is fixed.
+            // GUI #18: surface the fallback instead of failing silently — the
+            // Gardens tab banner and Settings → Sync read this flag.
+            AppState.cloudKitSyncDegraded = true
             NSLog("GardenPlanner: CloudKit container failed (\(error.localizedDescription)) — falling back to local-only storage")
             do {
                 return try ModelContainer(
@@ -44,8 +48,25 @@ extension GardenPlannerApp {
                     HarvestRecord.self, PlanBlock.self
                 )
             } catch {
-                // A genuinely corrupt/unbuildable local store is unrecoverable.
-                fatalError("Failed to build local ModelContainer: \(error.localizedDescription)")
+                // The failed CloudKit attempt can leave default.store carrying
+                // metadata that re-triggers the same validation on every open
+                // (reproduced 2026-12-16 on a fresh simulator install — the
+                // plain fallback then crashed too). Isolate the fallback in its
+                // own store file so the app always launches. default.store stays
+                // on disk untouched and is reclaimed once the CloudKit schema
+                // issue (HANDOFF top priority) is fixed.
+                NSLog("GardenPlanner: default store unusable (\(error.localizedDescription)) — creating isolated fallback store")
+                do {
+                    return try ModelContainer(
+                        for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                        SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                        HarvestRecord.self, PlanBlock.self,
+                        configurations: ModelConfiguration("LocalFallback", cloudKitDatabase: .none)
+                    )
+                } catch {
+                    // A genuinely corrupt/unbuildable local store is unrecoverable.
+                    fatalError("Failed to build local ModelContainer: \(error.localizedDescription)")
+                }
             }
         }
     }()
@@ -71,6 +92,13 @@ struct RootView: View {
 struct MainTabView: View {
     @AppStorage("selectedTab") private var selectedTab = "garden"
     @Environment(\.modelContext) private var modelContext
+    @Query private var tasks: [TaskItem]
+    
+    /// GUI #3: overdue-task count surfaced on the Track tab icon.
+    private var overdueTaskCount: Int {
+        let today = Calendar.current.startOfDay(for: Date())
+        return tasks.filter { !$0.completed && $0.dueDate < today }.count
+    }
     
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -102,6 +130,7 @@ struct MainTabView: View {
                 .tabItem {
                     Label("Track", systemImage: "calendar.badge.clock")
                 }
+                .badge(overdueTaskCount)
                 .tag("track")
             
             SettingsView()
@@ -125,35 +154,66 @@ struct MainTabView: View {
 struct GardenListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Garden.name) private var gardens: [Garden]
+    @Query private var scans: [Scan]
+    @Query private var plantInstances: [PlantInstance]
+    @Query private var tasks: [TaskItem]
     @State private var showingAddGarden = false
+    @State private var gardenToDelete: Garden?
+    @State private var showDeleteGardenConfirm = false
+    @AppStorage("nextStepsCardDismissed") private var nextStepsCardDismissed = false
+    @AppStorage("selectedTab") private var selectedTab = "garden"
     
     var body: some View {
         NavigationStack {
             List {
                 if gardens.isEmpty {
-                    VStack(spacing: 16) {
-                        Image(systemName: "leaf.fill")
-                            .font(.system(size: 48))
-                            .foregroundStyle(.secondary)
-                        
-                        Text("No gardens yet")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                        
-                        Text("Tap + to create your first garden")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    // GUI #17: standard empty state that teaches the first action.
+                    ContentUnavailableView {
+                        Label("No gardens yet", systemImage: "leaf.fill")
+                    } description: {
+                        Text("Create your first garden to start planning beds, plants, and tasks.")
+                    } actions: {
+                        Button("Create Garden") { showingAddGarden = true }
+                            .buttonStyle(.borderedProminent)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 60)
+                } else {
+                    if !nextStepsCardDismissed {
+                        nextStepsSection
+                    }
+                    
+                    ForEach(gardens) { garden in
+                        NavigationLink {
+                            GardenDetailView(garden: garden)
+                        } label: {
+                            gardenRow(garden)
+                        }
+                        // GUI #7: rows had no long-press actions.
+                        .contextMenu {
+                            Button("Delete Garden…", role: .destructive) {
+                                gardenToDelete = garden
+                                showDeleteGardenConfirm = true
+                            }
+                        }
+                    }
                 }
-                
-                ForEach(gardens) { garden in
-                    NavigationLink {
-                        GardenDetailView(garden: garden)
-                    } label: {
-                        gardenRow(garden)
-                    }
+            }
+            // GUI #8: deleting a garden is irreversible — confirm first.
+            .confirmationDialog(
+                "Delete “\(gardenToDelete?.name ?? "")”?",
+                isPresented: $showDeleteGardenConfirm,
+                presenting: gardenToDelete
+            ) { garden in
+                Button("Delete", role: .destructive) {
+                    modelContext.delete(garden)
+                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                }
+            } message: { _ in
+                Text("This cannot be undone.")
+            }
+            // GUI #18: never hide a sync fallback from the user.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if AppState.cloudKitSyncDegraded {
+                    CloudKitDegradedBanner()
                 }
             }
             .navigationTitle("My Gardens")
@@ -173,12 +233,62 @@ struct GardenListView: View {
         }
     }
     
+    // MARK: - Next steps card (GUI improvement #20)
+
+    @ViewBuilder
+    private var nextStepsSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Next steps")
+                        .font(.subheadline.bold())
+                    Spacer()
+                    Button {
+                        nextStepsCardDismissed = true
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel("Dismiss next steps")
+                    }
+                    .buttonStyle(.plain)
+                }
+                nextStepRow(done: !scans.isEmpty, text: "Scan or draw your first yard")
+                nextStepRow(done: !plantInstances.isEmpty, text: "Place plants in your beds")
+                Button {
+                    selectedTab = "track"
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: tasks.isEmpty ? "circle" : "checkmark.circle.fill")
+                            .foregroundStyle(tasks.isEmpty ? Color.secondary : Color.gardenSuccess)
+                        Text("See what's due this week")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    private func nextStepRow(done: Bool, text: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(done ? Color.gardenSuccess : Color.secondary)
+                .accessibilityLabel(done ? "Done: \(text)" : "To do: \(text)")
+            Text(text)
+            Spacer()
+        }
+    }
+
     private func gardenRow(_ garden: Garden) -> some View {
         HStack(spacing: 12) {
             Image(systemName: garden.surfaceZones.isEmpty ? "square.dashed" : "leaf.fill")
                 .accessibilityLabel(garden.surfaceZones.isEmpty ? "Garden with no zones" : "Garden with \(garden.surfaceZones.count) zones")
                 .font(.title3)
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.gardenPrimary)
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(garden.name)
@@ -215,6 +325,8 @@ struct GardenListView: View {
             }
         }
         .padding(.vertical, 4)
+        // GUI #11: read the whole row as one VoiceOver element.
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -234,11 +346,10 @@ struct AddGardenSheet: View {
                     TextField("Description (optional)", text: $descriptionText)
                 }
                 
-                Section("Location") {
-                    TextField("Address or ZIP code", text: .constant("Auto-detected"))
-                        .disabled(true)
-                    
-                    Text("Location is set during onboarding")
+                // GUI #5: the old "Auto-detected" location field was a dead,
+                // disabled control — location lives in onboarding / Settings.
+                Section {
+                    Text("Set your location in Settings → Edit Profile so weather and watering plans work.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -253,6 +364,9 @@ struct AddGardenSheet: View {
                     Button("Create") {
                         let garden = Garden(name: name, details: descriptionText)
                         modelContext.insert(garden)
+                        // GUI #1: a newly created garden becomes the shared selection.
+                        GardenSelection.save(garden)
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         dismiss()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -266,9 +380,18 @@ struct AddGardenSheet: View {
 
 struct GardenDetailView: View {
     let garden: Garden
+    @Environment(\.modelContext) private var modelContext
+    @AppStorage("selectedTab") private var selectedTab = "garden"
+    @State private var showingScanner = false
+    @State private var showingZoneEditor = false
+    @State private var editingZone: SurfaceZone?
+    @State private var plantToDelete: PlantInstance?
+    @State private var showPlantDeleteConfirm = false
     
     var body: some View {
         List {
+            summarySection
+            
             Section("Info") {
                 Text(garden.name)
                     .font(.headline)
@@ -323,6 +446,13 @@ struct GardenDetailView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        // GUI #4: tap a zone to edit it (same pattern as the Layout tab).
+                        .onTapGesture {
+                            editingZone = zone
+                            showingZoneEditor = true
+                        }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint("Opens the zone editor")
                     }
                 }
             }
@@ -334,6 +464,13 @@ struct GardenDetailView: View {
                 } else {
                     ForEach(garden.plantInstances) { plant in
                         Text(plant.variety?.name ?? "Unknown plant")
+                            // GUI #7/#8: plants previously had no delete path at all.
+                            .contextMenu {
+                                Button("Delete Plant", role: .destructive) {
+                                    plantToDelete = plant
+                                    showPlantDeleteConfirm = true
+                                }
+                            }
                     }
                 }
             }
@@ -363,6 +500,93 @@ struct GardenDetailView: View {
             }
         }
         .navigationTitle(garden.name)
+        .sheet(isPresented: $showingScanner) {
+            ScanCaptureView(garden: garden)
+        }
+        .sheet(isPresented: $showingZoneEditor) {
+            SurfaceZoneEditorView(zone: editingZone, garden: garden)
+        }
+        .confirmationDialog(
+            "Delete this plant?",
+            isPresented: $showPlantDeleteConfirm,
+            presenting: plantToDelete
+        ) { plant in
+            Button("Delete", role: .destructive) {
+                modelContext.delete(plant)
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            }
+        } message: { _ in
+            Text("This cannot be undone.")
+        }
+    }
+    
+    // MARK: - Summary header (GUI improvement #4)
+    
+    @ViewBuilder
+    private var summarySection: some View {
+        let report = GardenHealthService.report(for: garden)
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 18) {
+                    statBlock(value: "\(garden.surfaceZones.count)", label: "zones")
+                    statBlock(value: "\(garden.plantInstances.count)", label: "plants")
+                    statBlock(value: (garden.profile?.units ?? .metric).areaString(garden.totalArea), label: "total area")
+                }
+                
+                HStack(spacing: 8) {
+                    Image(systemName: "heart.shape")
+                        .foregroundStyle(scoreColor(report.score))
+                        .accessibilityHidden(true)
+                    Text("Health score \(report.score)/100 — \(report.grade)")
+                        .font(.subheadline)
+                    Spacer()
+                }
+                Text(report.summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                
+                HStack(spacing: 10) {
+                    Button {
+                        showingScanner = true
+                    } label: {
+                        Label("Scan Yard", systemImage: "scan")
+                    }
+                    Button {
+                        editingZone = nil
+                        showingZoneEditor = true
+                    } label: {
+                        Label("Add Zone", systemImage: "plus.circle")
+                    }
+                    Button {
+                        GardenSelection.save(garden)
+                        selectedTab = "layout"
+                    } label: {
+                        Label("Layout", systemImage: "square.grid.2x2")
+                    }
+                }
+                .buttonStyle(.bordered)
+                .font(.caption)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+    
+    private func statBlock(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.title3.bold())
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+    
+    private func scoreColor(_ score: Int) -> Color {
+        switch score {
+        case 85...: return .gardenSuccess
+        case 60..<85: return .yellow
+        default: return .gardenWarning
+        }
     }
     
     /// Compare the two most recent scans' boundary areas to surface how the
@@ -419,6 +643,11 @@ extension UnitSystem {
 }
 
 struct AppState {
+    /// True when the CloudKit-enabled ModelContainer failed validation and the
+    /// app fell back to local-only storage (GUI #18). Written once during
+    /// container initialization; read by the Gardens banner and Settings → Sync.
+    nonisolated(unsafe) static var cloudKitSyncDegraded = false
+    
     static func checkLiDARCapability() {
         #if os(iOS)
         let arSupported = ARWorldTrackingConfiguration.isSupported

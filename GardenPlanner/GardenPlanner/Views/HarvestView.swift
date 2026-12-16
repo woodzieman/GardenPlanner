@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// Harvest view — yield logs, season-over-season analytics.
 /// Records what was harvested, when, and how much.
@@ -8,6 +9,8 @@ struct HarvestView: View {
     @Query(sort: \HarvestRecord.harvestDate) private var harvests: [HarvestRecord]
     @Query(sort: \Garden.name) private var gardens: [Garden]
     @State private var showingNewHarvest = false
+    @State private var pendingHarvestDeletes: [HarvestRecord] = []
+    @State private var showHarvestDeleteConfirm = false
     
     var body: some View {
         NavigationStack {
@@ -21,11 +24,9 @@ struct HarvestView: View {
                         harvestRow(record)
                     }
                     .onDelete { indexSet in
-                        for index in indexSet {
-                            if let record = harvests[safe: index] {
-                                modelContext.delete(record)
-                            }
-                        }
+                        // GUI #8: confirm before deleting harvest records.
+                        pendingHarvestDeletes = indexSet.compactMap { harvests[safe: $0] }
+                        if !pendingHarvestDeletes.isEmpty { showHarvestDeleteConfirm = true }
                     }
                 }
                 
@@ -45,6 +46,19 @@ struct HarvestView: View {
             }
             .sheet(isPresented: $showingNewHarvest) {
                 NewHarvestSheet()
+            }
+            .confirmationDialog(
+                "Delete \(pendingHarvestDeletes.count) harvest \(pendingHarvestDeletes.count == 1 ? "record" : "records")?",
+                isPresented: $showHarvestDeleteConfirm
+            ) {
+                Button("Delete", role: .destructive) {
+                    for record in pendingHarvestDeletes { modelContext.delete(record) }
+                    pendingHarvestDeletes = []
+                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                }
+                Button("Cancel", role: .cancel) { pendingHarvestDeletes = [] }
+            } message: {
+                Text("This cannot be undone.")
             }
         }
     }
@@ -88,7 +102,7 @@ struct HarvestView: View {
                     Text("\(index + 1). \(plant.name)")
                     Spacer()
                     Text("\(plant.total) units")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.gardenPrimary)
                 }
                 .font(.caption)
             }
@@ -100,7 +114,7 @@ struct HarvestView: View {
         HStack(spacing: 8) {
             Image(systemName: "leaf.fill")
                 .accessibilityLabel("Harvest icon")
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.gardenPrimary)
                 .font(.title3)
             
             VStack(alignment: .leading, spacing: 2) {
@@ -115,7 +129,7 @@ struct HarvestView: View {
                     
                     Text("· \(record.quantity) units")
                         .font(.caption)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.gardenPrimary)
                     
                     if let notes = record.notes, !notes.isEmpty {
                         Text("· \(notes)")
@@ -184,6 +198,8 @@ struct NewHarvestSheet: View {
             notes: notes
         )
         modelContext.insert(record)
+        // GUI #6: tactile save confirmation.
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         
         plantName = ""
         quantity = 1

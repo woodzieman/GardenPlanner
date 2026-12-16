@@ -11,6 +11,8 @@ struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \JournalEntry.date, order: .reverse) private var entries: [JournalEntry]
     @State private var showingNewEntry = false
+    @State private var pendingDeletes: [JournalEntry] = []
+    @State private var showDeleteConfirm = false
     
     var body: some View {
         NavigationStack {
@@ -27,11 +29,10 @@ struct JournalView: View {
                     JournalEntryRow(entry: entry)
                 }
                 .onDelete { indexSet in
-                    for index in indexSet {
-                        if let entry = entries[safe: index] {
-                            modelContext.delete(entry)
-                        }
-                    }
+                    // GUI #8: journal entries used to vanish on swipe with no
+                    // confirmation — notes are irreplaceable.
+                    pendingDeletes = indexSet.compactMap { entries[safe: $0] }
+                    if !pendingDeletes.isEmpty { showDeleteConfirm = true }
                 }
             }
             .navigationTitle("Journal")
@@ -55,6 +56,19 @@ struct JournalView: View {
             }
             .sheet(isPresented: $showingNewEntry) {
                 NewJournalEntrySheet(availablePlants: availablePlants())
+            }
+            .confirmationDialog(
+                "Delete \(pendingDeletes.count) journal \(pendingDeletes.count == 1 ? "entry" : "entries")?",
+                isPresented: $showDeleteConfirm
+            ) {
+                Button("Delete", role: .destructive) {
+                    for entry in pendingDeletes { modelContext.delete(entry) }
+                    pendingDeletes = []
+                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                }
+                Button("Cancel", role: .cancel) { pendingDeletes = [] }
+            } message: {
+                Text("This cannot be undone.")
             }
         }
     }
@@ -95,7 +109,7 @@ struct JournalEntryRow: View {
                     if let plantName = entry.plantName, !plantName.isEmpty {
                         Text("· \(plantName)")
                             .font(.caption)
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Color.gardenPrimary)
                     }
                     
                     Text("· \(entry.date, style: .time)")
@@ -205,6 +219,8 @@ struct NewJournalEntrySheet: View {
             photoData: photoData
         )
         modelContext.insert(entry)
+        // GUI #6: tactile save confirmation.
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         
         note = ""
         selectedPlant = ""

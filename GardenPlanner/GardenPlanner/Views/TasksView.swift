@@ -1,10 +1,12 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// Tasks view — derived from calendar + manual tasks.
 /// Shows "do this now" list with push notification support (Phase 2).
 struct TasksView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \TaskItem.dueDate) private var tasks: [TaskItem]
     @State private var showingNewTask = false
     @State private var newTaskTitle = ""
@@ -123,7 +125,12 @@ struct TasksView: View {
                     }
                 } else {
                     Button {
-                        withAnimation { showCompleted = true }
+                        // GUI #14: honor Reduce Motion.
+                        if reduceMotion {
+                            showCompleted = true
+                        } else {
+                            withAnimation { showCompleted = true }
+                        }
                     } label: {
                         Label("Show \(done.count) completed task\(done.count == 1 ? "" : "s")", systemImage: "checkmark.circle")
                     }
@@ -144,12 +151,15 @@ struct TasksView: View {
 // MARK: - Task Row
 
 struct TaskRow: View {
+    @Environment(\.modelContext) private var modelContext
     let task: TaskItem
     
     var body: some View {
         HStack(spacing: 8) {
             Button {
                 task.completed.toggle()
+                // GUI #6: tactile confirmation for the app's most-tapped control.
+                UIImpactFeedbackGenerator(style: task.completed ? .medium : .light).impactOccurred()
             } label: {
                 Image(systemName: task.completed ? "checkmark.circle.fill" : "circle")
                     .accessibilityLabel(task.completed ? "Task completed" : "Task not completed")
@@ -177,6 +187,16 @@ struct TaskRow: View {
                 .accessibilityLabel(task.isManual ? "Manual task" : "Calendar-derived task")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        // GUI #7: long-press actions on task rows.
+        .contextMenu {
+            Button(task.completed ? "Mark Not Completed" : "Mark Completed") {
+                task.completed.toggle()
+                UINotificationFeedbackGenerator().notificationOccurred(task.completed ? .success : .warning)
+            }
+            Button("Delete", role: .destructive) {
+                modelContext.delete(task)
+            }
         }
     }
     

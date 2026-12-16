@@ -185,7 +185,8 @@ final class FeatureServicesTests: XCTestCase {
             for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
             SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
             HarvestRecord.self, PlanBlock.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            // Tests must never opt into CloudKit (see PlanBlockTests note).
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = container.mainContext
         let photo = Data([0xFF, 0xD8, 0xFF, 0xE0]) // tiny JPEG-ish blob

@@ -16,7 +16,8 @@ struct WeatherView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let garden = gardens.first {
+                // GUI #1: respect the shared garden selection for advice.
+                if let garden = GardenSelection.load(in: gardens) {
                     weatherContent(garden)
                 } else {
                     ContentUnavailableView(
@@ -114,7 +115,9 @@ struct WeatherView: View {
                 Text("\(String(format: "%.0f", forecast.temperature))° / \(String(format: "%.0f", forecast.temperatureMax))°C")
                     .font(.body)
             }
-            .frame(width: 82)
+            // GUI #12: minWidth instead of a fixed width so large Dynamic Type
+            // text can expand the temperature column instead of clipping.
+            .frame(minWidth: 82)
             .accessibilityLabel("Low and high temperature")
             
             // Precipitation

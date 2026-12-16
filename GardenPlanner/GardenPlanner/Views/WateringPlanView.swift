@@ -13,8 +13,13 @@ struct WateringPlanView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
 
+    /// Falls back to the shared garden selection (GUI #1) until the user
+    /// explicitly picks one here.
     private var selectedGarden: Garden? {
-        gardens.first { $0.id == selectedGardenID }
+        if let id = selectedGardenID {
+            return gardens.first { $0.id == id }
+        }
+        return GardenSelection.load(in: gardens)
     }
 
     private var plans: [ZoneWateringPlan] {
@@ -30,7 +35,12 @@ struct WateringPlanView: View {
         NavigationStack {
             List {
                 if gardens.isEmpty {
-                    Text("No gardens yet.").foregroundStyle(.secondary)
+                    // GUI #17: standard empty state.
+                    ContentUnavailableView(
+                        "No gardens yet",
+                        systemImage: "leaf.fill",
+                        description: Text("Create a garden first, then build a watering plan.")
+                    )
                 } else {
                     Picker("Garden", selection: $selectedGardenID) {
                         Text("Select…").tag(nil as UUID?)
@@ -38,9 +48,11 @@ struct WateringPlanView: View {
                             Text(garden.name).tag(garden.id)
                         }
                     }
-                    .onChange(of: selectedGardenID) { _, _ in
+                    .onChange(of: selectedGardenID) { _, newValue in
                         forecast = []
                         errorMessage = nil
+                        // GUI #1: keep the shared selection in sync.
+                        GardenSelection.save(gardens.first { $0.id == newValue })
                     }
 
                     if let garden = selectedGarden {
@@ -86,6 +98,18 @@ struct WateringPlanView: View {
                 }
             }
             .navigationTitle("Watering Plan")
+            .onAppear {
+                // GUI #1: default to the shared garden selection.
+                if selectedGardenID == nil {
+                    selectedGardenID = GardenSelection.load(in: gardens)?.id
+                }
+            }
+            // GUI #9: pull-to-refresh for the forecast-driven plan.
+            .refreshable {
+                if let garden = selectedGarden {
+                    await loadPlan(for: garden)
+                }
+            }
         }
     }
 
@@ -106,6 +130,8 @@ struct WateringPlanView: View {
             HStack {
                 Image(systemName: levelIcon(plan.level))
                     .foregroundStyle(levelColor(plan.level))
+                    // GUI #11: verdicts were color+icon only — give VoiceOver the words.
+                    .accessibilityLabel(verdictLabel(plan.level))
                 Text(plan.zoneName)
                     .font(.body)
                     .fontWeight(.medium)
@@ -145,9 +171,18 @@ struct WateringPlanView: View {
 
     private func levelColor(_ level: WeatherService.WateringAdvice.Level) -> Color {
         switch level {
-        case .skip: return .green
+        case .skip: return .gardenSuccess
         case .normal: return .blue
-        case .urgent: return .orange
+        case .urgent: return .gardenWarning
+        }
+    }
+
+    /// GUI #11: verbal verdicts for assistive tech.
+    private func verdictLabel(_ level: WeatherService.WateringAdvice.Level) -> String {
+        switch level {
+        case .skip: return "No watering needed"
+        case .normal: return "Normal watering"
+        case .urgent: return "Urgent — water today"
         }
     }
 

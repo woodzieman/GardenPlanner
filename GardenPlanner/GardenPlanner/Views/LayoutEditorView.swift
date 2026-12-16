@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// Surface zone editor — paint zones on a map (LiDAR scan or manual).
 /// Supports surface type assignment, light/wetness sliders, SFG grid,
@@ -9,18 +10,27 @@ struct LayoutEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Garden.name) private var gardens: [Garden]
     
-    @State private var selectedGarden: Garden?
+    @AppStorage(GardenSelection.storageKey) private var selectedGardenId = ""
     @State private var editingZone: SurfaceZone?
+    @State private var pendingZoneDeletes: [SurfaceZone] = []
+    @State private var showZoneDeleteConfirm = false
+    @State private var pendingPlantDeletes: [PlantInstance] = []
+    @State private var showPlantDeleteConfirm = false
     @State private var showingZoneEditor = false
     @State private var showingManualEditor = false
     @State private var showingScanner = false
     @State private var shareURL: URL?
     
+    /// Garden currently being edited — follows the shared selection (GUI #1)
+    /// and falls back to the first garden.
+    private var currentGarden: Garden? {
+        gardens.first { $0.id.uuidString == selectedGardenId } ?? gardens.first
+    }
+    
     var body: some View {
         NavigationStack {
-            if let garden = selectedGarden ?? gardens.first {
+            if let garden = currentGarden {
                 gardenEditor(garden)
-                    .onAppear { selectedGarden = garden }
             } else {
                 ContentUnavailableView(
                     "No garden selected",
@@ -47,11 +57,9 @@ struct LayoutEditorView: View {
                             }
                     }
                     .onDelete { indexSet in
-                        for index in indexSet {
-                            if let zone = garden.surfaceZones[safe: index] {
-                                modelContext.delete(zone)
-                            }
-                        }
+                        // GUI #8: zone deletion used to be instant and silent.
+                        pendingZoneDeletes = indexSet.compactMap { garden.surfaceZones[safe: $0] }
+                        if !pendingZoneDeletes.isEmpty { showZoneDeleteConfirm = true }
                     }
                 }
                 
@@ -95,6 +103,13 @@ struct LayoutEditorView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        // GUI #7: planted rows previously had no actions at all.
+                        .contextMenu {
+                            Button("Delete Plant", role: .destructive) {
+                                pendingPlantDeletes = [plant]
+                                showPlantDeleteConfirm = true
+                            }
+                        }
                     }
                 }
             }
@@ -107,7 +122,15 @@ struct LayoutEditorView: View {
             }
         }
         .toolbar {
-            exportToolbar(garden)
+            // GUI #1: the Layout tab used to silently edit `gardens.first`.
+            if !gardens.isEmpty {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    gardenPickerMenu
+                }
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                exportToolbar(garden)
+            }
         }
         .sheet(isPresented: $showingZoneEditor) {
             SurfaceZoneEditorView(zone: editingZone, garden: garden)
@@ -117,6 +140,50 @@ struct LayoutEditorView: View {
         }
         .sheet(isPresented: $showingScanner) {
             ScanCaptureView(garden: garden)
+        }
+        // GUI #8: confirm destructive deletes.
+        .confirmationDialog(
+            "Delete \(pendingZoneDeletes.count) zone\(pendingZoneDeletes.count == 1 ? "" : "s")?",
+            isPresented: $showZoneDeleteConfirm
+        ) {
+            Button("Delete", role: .destructive) {
+                for zone in pendingZoneDeletes { modelContext.delete(zone) }
+                pendingZoneDeletes = []
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            }
+            Button("Cancel", role: .cancel) { pendingZoneDeletes = [] }
+        } message: {
+            Text("This cannot be undone.")
+        }
+        .confirmationDialog(
+            "Delete this plant?",
+            isPresented: $showPlantDeleteConfirm,
+            presenting: pendingPlantDeletes.first
+        ) { plant in
+            Button("Delete", role: .destructive) {
+                modelContext.delete(plant)
+                pendingPlantDeletes = []
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            }
+            Button("Cancel", role: .cancel) { pendingPlantDeletes = [] }
+        } message: { _ in
+            Text("This cannot be undone.")
+        }
+    }
+    
+    /// Garden switcher (GUI #1).
+    private var gardenPickerMenu: some View {
+        Menu {
+            ForEach(gardens) { garden in
+                Button {
+                    selectedGardenId = garden.id.uuidString
+                    GardenSelection.save(garden)
+                } label: {
+                    Label(garden.name, systemImage: garden.id == currentGarden?.id ? "checkmark" : "leaf")
+                }
+            }
+        } label: {
+            Label(currentGarden?.name ?? "Select garden", systemImage: "leaf.fill")
         }
     }
     

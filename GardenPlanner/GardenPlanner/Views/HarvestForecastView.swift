@@ -11,8 +11,13 @@ struct HarvestForecastView: View {
     @Query(sort: \Garden.name) private var gardens: [Garden]
     @State private var selectedGardenID: UUID?
 
+    /// Falls back to the shared garden selection (GUI #1) until the user
+    /// explicitly picks one here.
     private var selectedGarden: Garden? {
-        gardens.first { $0.id == selectedGardenID }
+        if let id = selectedGardenID {
+            return gardens.first { $0.id == id }
+        }
+        return GardenSelection.load(in: gardens)
     }
 
     private struct ForecastItem: Identifiable {
@@ -75,13 +80,22 @@ struct HarvestForecastView: View {
         NavigationStack {
             List {
                 if gardens.isEmpty {
-                    Text("No gardens yet.").foregroundStyle(.secondary)
+                    // GUI #17: standard empty state.
+                    ContentUnavailableView(
+                        "No gardens yet",
+                        systemImage: "leaf.fill",
+                        description: Text("Create a garden to see what's ready to harvest.")
+                    )
                 } else {
                     Picker("Garden", selection: $selectedGardenID) {
                         Text("Select…").tag(nil as UUID?)
                         ForEach(gardens) { garden in
                             Text(garden.name).tag(garden.id)
                         }
+                    }
+                    .onChange(of: selectedGardenID) { _, newValue in
+                        // GUI #1: keep the shared selection in sync.
+                        GardenSelection.save(gardens.first { $0.id == newValue })
                     }
 
                     if let garden = selectedGarden {
@@ -112,6 +126,12 @@ struct HarvestForecastView: View {
                 }
             }
             .navigationTitle("Harvest Forecast")
+            .onAppear {
+                // GUI #1: default to the shared garden selection.
+                if selectedGardenID == nil {
+                    selectedGardenID = GardenSelection.load(in: gardens)?.id
+                }
+            }
         }
     }
 

@@ -17,6 +17,15 @@ struct SettingsView: View {
     @State private var gardenToDelete: Garden? = nil
     @State private var cloudAvailable = false
     
+    /// Real bundle version instead of a hardcoded string (was stale at
+    /// "2.0.0-beta" while the app shipped 2.1.0 build 8).
+    private var appVersionString: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String ?? "—"
+        return "\(short) (\(build))"
+    }
+    
     var body: some View {
         NavigationStack {
             Form {
@@ -100,6 +109,14 @@ struct SettingsView: View {
                         }
                     }
                     .foregroundStyle(cloudAvailable ? .primary : .secondary)
+                    
+                    // GUI #18: distinguish "iCloud is off" from "the sync engine
+                    // fell back to local-only storage" — both are user-visible.
+                    if AppState.cloudKitSyncDegraded {
+                        Label("The sync engine fell back to local-only storage (CloudKit schema issue). Your data is safe on this device and will sync once this is fixed.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                 }
                 .opacity(cloudAvailable ? 1.0 : 0.7)
                 
@@ -108,14 +125,14 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("2.0.0-beta")
+                        Text(appVersionString)
                             .foregroundStyle(.secondary)
                     }
                     
                     HStack {
                         Text("Plant Database")
                         Spacer()
-                        Text("121 plants (v2.0.0-beta)")
+                        Text("121 varieties")
                             .foregroundStyle(.secondary)
                     }
                     

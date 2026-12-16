@@ -10,7 +10,10 @@ final class PlanBlockTests: XCTestCase {
             for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
             SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
             HarvestRecord.self, PlanBlock.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            // Tests must never opt into CloudKit: the app's non-optional
+            // to-many relationships fail CloudKit's validation (HANDOFF top
+            // priority), which would break every container the tests create.
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
     }
 

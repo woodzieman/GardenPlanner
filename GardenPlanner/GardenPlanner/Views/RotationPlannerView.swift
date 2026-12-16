@@ -66,8 +66,9 @@ struct RotationPlannerView: View {
             ForEach(RotationGroup.allCases.filter { $0 != .none }, id: \.self) { group in
                 HStack(spacing: 10) {
                     Image(systemName: cycleIcon(group))
-                        .foregroundStyle(.green)
-                        .frame(width: 24)
+                        .foregroundStyle(Color.gardenPrimary)
+                        // GUI #12: minWidth so large Dynamic Type icons aren't clipped.
+                        .frame(minWidth: 24)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(group.rawValue)
                             .font(.subheadline)

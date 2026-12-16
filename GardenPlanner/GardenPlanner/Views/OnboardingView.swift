@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import ARKit
+import UIKit
 
 /// Multi-step onboarding flow: location → USDA zone → frost dates → units → LiDAR check.
 /// This is the first thing users see. It configures the Profile and Garden defaults.
@@ -148,6 +149,10 @@ struct OnboardingView: View {
         #endif
         
         try? modelContext.save()
+        // GUI #1/#20: the onboarding garden becomes the shared selection, so
+        // every tab opens on it, and a success haptic marks the handoff.
+        GardenSelection.save(garden)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
     
     private func checkLiDARStatus() -> String {

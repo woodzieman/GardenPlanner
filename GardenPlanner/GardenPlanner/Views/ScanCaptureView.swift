@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import ARKit
 import RealityKit
+import UIKit
 
 /// Scan capture UI for LiDAR mapping.
 /// Camera preview is a placeholder (see HANDOFF); the capture pipeline
@@ -167,6 +168,8 @@ struct ScanCaptureView: View {
         target.lastScanDate = scan.capturedDate
         
         try? modelContext.save()
+        // GUI #6: tactile success confirmation when the scan lands.
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         hasSavedScan = true
         saveMessage = "Scan saved to \(target.name) (\((target.profile?.units ?? .metric).areaString(map.approximateArea))). Edit it in the Layout tab."
     }

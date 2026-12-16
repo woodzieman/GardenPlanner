@@ -14,8 +14,13 @@ struct PlantingHealthView: View {
 
     @State private var selectedGardenID: UUID?
 
+    /// Falls back to the shared garden selection (GUI #1) until the user
+    /// explicitly picks one here.
     private var selectedGarden: Garden? {
-        gardens.first { $0.id == selectedGardenID }
+        if let id = selectedGardenID {
+            return gardens.first { $0.id == id }
+        }
+        return GardenSelection.load(in: gardens)
     }
 
     private var selectedNames: [String] {
@@ -39,14 +44,22 @@ struct PlantingHealthView: View {
         NavigationStack {
             Form {
                 if gardens.isEmpty {
-                    Text("No gardens yet.")
-                        .foregroundStyle(.secondary)
+                    // GUI #17: standard empty state.
+                    ContentUnavailableView(
+                        "No gardens yet",
+                        systemImage: "leaf.fill",
+                        description: Text("Create a garden to see its health score and conflicts.")
+                    )
                 } else {
                     Picker("Garden", selection: $selectedGardenID) {
                         Text("Select…").tag(nil as UUID?)
                         ForEach(gardens) { garden in
                             Text(garden.name).tag(garden.id)
                         }
+                    }
+                    .onChange(of: selectedGardenID) { _, newValue in
+                        // GUI #1: keep the shared selection in sync.
+                        GardenSelection.save(gardens.first { $0.id == newValue })
                     }
 
                     if let garden = selectedGarden {
@@ -57,6 +70,12 @@ struct PlantingHealthView: View {
                 }
             }
             .navigationTitle("Planting Health")
+            .onAppear {
+                // GUI #1: default to the shared garden selection.
+                if selectedGardenID == nil {
+                    selectedGardenID = GardenSelection.load(in: gardens)?.id
+                }
+            }
         }
     }
 
@@ -83,6 +102,9 @@ struct PlantingHealthView: View {
                     }
                 }
                 .frame(width: 76, height: 76)
+                // GUI #11: the ring is color-only — give VoiceOver the score.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Garden health score \(report.score) out of 100, grade \(report.grade)")
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(report.summary)
@@ -113,9 +135,9 @@ struct PlantingHealthView: View {
 
     private func scoreColor(_ score: Int) -> Color {
         switch score {
-        case 85...: return .green
+        case 85...: return .gardenSuccess
         case 60..<85: return .yellow
-        default: return .orange
+        default: return .gardenWarning
         }
     }
 
