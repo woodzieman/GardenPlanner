@@ -39,3 +39,5 @@ sdprobe.swift
 
 # fastlane runtime artifacts
 .fastlane/
+fastlane/report.xml
+*.dSYM.zip

@@ -1,34 +1,56 @@
-# Fastlane for Garden Planner Alpha
+fastlane documentation
+----
 
-This folder automates building and TestFlight upload for the Garden Planner app.
+# Installation
 
-## Prerequisites
-- Ruby + Bundler
-- Xcode 15+
-- Apple Developer account
-- App Store Connect API key
+Make sure you have the latest version of the Xcode command line tools installed:
 
-Install dependencies:
-```bash
-bundle install
+```sh
+xcode-select --install
 ```
 
-## Usage
+For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
 
-1. Create App Store Connect API key and save to `fastlane/app_store_connect_api_key.json`
-2. Ensure app record exists in App Store Connect with bundle ID `com.josephwoods.GardenPlanner`
-3. Run beta lane:
-```bash
-bundle exec fastlane beta
+# Available Actions
+
+## iOS
+
+### ios beta
+
+```sh
+[bundle exec] fastlane ios beta
 ```
 
-This will:
-- Increment build number
-- Build archive with `gym`
-- Upload to TestFlight with `pilot`
+Build and upload to TestFlight (requires API key)
 
-## Files
-- Fastfile – lanes
-- Gymfile – build config
-- APP_STORE_CONNECT_API_SETUP.md – API key setup
-- app_store_connect_create_app_payload.json – example API payload for app creation
+### ios export_ipa
+
+```sh
+[bundle exec] fastlane ios export_ipa
+```
+
+Build an .ipa file for manual TestFlight upload (drag-and-drop)
+
+### ios simulator
+
+```sh
+[bundle exec] fastlane ios simulator
+```
+
+Build for simulator (no signing, not for device)
+
+### ios create_app_record
+
+```sh
+[bundle exec] fastlane ios create_app_record
+```
+
+Create the app record in App Store Connect
+
+----
+
+This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
+
+More information about _fastlane_ can be found on [fastlane.tools](https://fastlane.tools).
+
+The documentation of _fastlane_ can be found on [docs.fastlane.tools](https://docs.fastlane.tools).
