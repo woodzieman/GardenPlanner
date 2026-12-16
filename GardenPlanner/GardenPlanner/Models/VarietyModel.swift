@@ -289,6 +289,11 @@ final class Profile: Identifiable {
     var householdSize: Int = 1
     var units: UnitSystem = UnitSystem.metric  // fully qualified: @Model macro rejects shorthand enum defaults
     var hasLiDAR: Bool = false
+
+    /// Inverse of `Garden.profile` — CloudKit requires every relationship to
+    /// have an inverse (audit re-run 2026-12-16: `Garden: profile` failed
+    /// container validation without this).
+    @Relationship(inverse: \Garden.profile) var gardens: [Garden] = []
     
     var isValid: Bool {
         usdaZone != "0" && (lastFrostDate != nil || firstFrostDate != nil)

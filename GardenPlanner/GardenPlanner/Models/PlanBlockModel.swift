@@ -17,12 +17,14 @@ import SwiftData
 @Model
 class PlanBlock: Identifiable {
     var id: UUID = UUID()
-    var name: String
-    var blurb: String
-    var icon: String        // SF Symbol name
-    var difficulty: String  // e.g. "Easy" / "Moderate"
+    // CloudKit requires every non-optional attribute to have a default value
+    // (audit re-run 2026-12-16: the container failed validation without these).
+    var name: String = ""
+    var blurb: String = ""
+    var icon: String = ""        // SF Symbol name
+    var difficulty: String = ""  // e.g. "Easy" / "Moderate"
     // Serialized item list (CloudKit-safe blob).
-    var itemsData: Data
+    var itemsData: Data = Data()
 
     init(id: UUID = UUID(), name: String, blurb: String, icon: String, difficulty: String, items: [PlanBlockItem]) {
         self.id = id
@@ -144,15 +146,13 @@ class PlanBlock: Identifiable {
     /// blocks carry stable UUIDs (see `curatedLibrary`) so even a race
     /// between two first-run devices converges instead of duplicating.
     static func seedIfNeeded(_ context: ModelContext) {
-        let existingIDs: Set<UUID>
-        if let existing = try? context.fetch(FetchDescriptor<PlanBlock>()) {
-            existingIDs = Set(existing.map(\.id))
-        } else {
-            existingIDs = []
-        }
-        let toInsert = curatedLibrary().filter { !existingIDs.contains($0.id) }
-        guard !toInsert.isEmpty else { return }
-        for block in toInsert { context.insert(block) }
+        // Gate on an EMPTY store — not an ID filter — so a store that already
+        // has blocks (received via CloudKit, or user-created) is left alone and
+        // deleted curated blocks are never resurrected (caught by
+        // testSeedIfNeededSkipsWhenStoreAlreadyHasBlocks).
+        guard let existing = try? context.fetch(FetchDescriptor<PlanBlock>()),
+              existing.isEmpty else { return }
+        for block in curatedLibrary() { context.insert(block) }
         try? context.save()
     }
 }

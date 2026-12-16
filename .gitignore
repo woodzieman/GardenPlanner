@@ -32,3 +32,7 @@ private_keys/
 GardenPlanner-Export-*.tar.gz
 sdprobe.swift
 *.mlproj/
+
+# Ruby gem user-install dirs (xcodeproj tooling)
+.cache/
+.local/

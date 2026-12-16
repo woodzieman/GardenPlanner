@@ -12,11 +12,15 @@ class Garden: Identifiable {
     
     // MARK: - Relationships
     
-    @Relationship(deleteRule: .cascade) var surfaceZones: [SurfaceZone]
-    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]
-    @Relationship(deleteRule: .cascade) var scans: [Scan]
+    // CloudKit requires relationships to be optional with defaults + inverses
+    // (audit re-run 2026-12-16: missing these failed container validation).
+    @Relationship(deleteRule: .cascade) var surfaceZones: [SurfaceZone] = []
+    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance] = []
+    @Relationship(deleteRule: .cascade) var scans: [Scan] = []
     // Plain (non-relationship) property; Profile fields are stored inline with the garden.
     // CloudKit does not support unique constraints; UUIDs are already globally unique.
+    // Inverse lives on Profile.gardens (declaring it on both sides creates a
+    // circular @Relationship macro reference).
     var profile: Profile?
     
     // MARK: - Computed

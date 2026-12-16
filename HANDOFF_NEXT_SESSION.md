@@ -1,7 +1,29 @@
 # Handoff — Garden Planner App (Current State)
 
-**Date:** 2026-10-04  
-**Status:** ✅ Main app + Spike both build green · Pushed to GitHub · Ready for TestFlight
+**Date:** 2026-10-04 (updated 2026-12-16 — see top priority below)  
+**Status:** ✅ Main app + Spike both build green · 42 unit tests passing · Pushed to GitHub · Ready for TestFlight
+
+---
+
+## ⚠️ TOP PRIORITY (found 2026-12-16 evening, during test-target work)
+
+**CloudKit sync has never actually worked — schema validation fails on to-many optionality.**
+
+The test-host app's console revealed the real container error (the local-only fallback added per audit §3.2 masks it):
+
+```
+CloudKit integration requires that all relationships be optional, the following are not:
+Garden: plantInstances / Garden: scans / Garden: surfaceZones /
+Profile: gardens / SurfaceZone: plantInstances
+```
+
+Two of three validation errors are NOW FIXED (verified by the host-app log shrinking): missing inverse on `Garden: profile` (added `Profile.gardens`) and PlanBlock's non-optional attributes without defaults (added `= ""` / `= Data()`). What remains: SwiftData marks non-optional `[T]` arrays as required relationships; CloudKit requires ALL relationships optional. Community-confirmed fix (Swift forums #80536, SO 77592493): declare to-many as `[T]?`.
+
+**Probe results (2026-12-16):** making the 5 arrays optional compiles — inverse keypaths (`\Garden.plantInstances` etc.) ACCEPT optional arrays (only 2 model-level errors, both trivial reads). Reverted because the full blast radius is ~56 view/service call sites + 7 mutation sites (`append` on optional arrays needs read-modify-write assignment to stay tracked by SwiftData), and sync can't be verified without two physical iCloud-signed-in devices. That refactor belongs in its own session with device testing, NOT squeezed into a release-prep session.
+
+**When fixing:** (1) make the 5 arrays `[T]?`, (2) convert reads to `?? []`, (3) convert `x.rels.append(y)` → `x.rels = (x.rels ?? []) + [y]`, (4) verify the container builds WITHOUT the fallback NSLog on a simulator, (5) test on two iCloud devices, (6) deploy the CloudKit schema in the dashboard (Production environment) with the upload, (7) consider adding `remote-notification` background mode (NotificationListener warns it's missing).
+
+**Impact until fixed:** app runs local-only on every device (graceful fallback, no crash — same behavior as the last shipped build, which predates CloudKit). No data loss; sync silently absent.
 
 ---
 

@@ -7,47 +7,34 @@ on:
     branches: [ main ]
 
 jobs:
-  build:
+  build-and-test:
     name: Build and Test
-    runs-on: macos-14
-    
+    runs-on: macos-latest
+
     steps:
     - name: Checkout
       uses: actions/checkout@v4
-    
-    - name: Select Xcode
-      run: sudo xcode-select -s /Applications/Xcode_15.2.app
-    
+
+    - name: Select latest available Xcode
+      run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+
     - name: Show Xcode version
       run: xcodebuild -version
-    
-    - name: Build
+
+    - name: Pick an available iPhone simulator
+      id: sim
+      run: |
+        UDID=$(xcrun simctl list devices available \
+          | grep -m1 -Eo 'iPhone [^(]+\([0-9A-F-]{36}\)' \
+          | sed -E 's/.*\(([0-9A-F-]{36})\)/\1/')
+        echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+        echo "Using simulator UDID: $UDID"
+
+    - name: Build and run unit tests
       run: |
         cd GardenPlanner
-        xcodebuild -project GardenPlanner.xcodeproj \
+        xcodebuild test \
+          -project GardenPlanner.xcodeproj \
           -scheme GardenPlanner \
-          -configuration Debug \
-          -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
-          build \
+          -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
           CODE_SIGNING_ALLOWED=NO
-    
-    - name: Run Tests (when available)
-      run: |
-        cd GardenPlanner
-        # Test target not yet created — uncomment when GardenPlannerTests exists
-        # xcodebuild -project GardenPlanner.xcodeproj \
-        #   -scheme GardenPlanner \
-        #   -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
-        #   test \
-        #   CODE_SIGNING_ALLOWED=NO
-        echo "Tests will be added in next session"
-    
-    - name: Upload build artifacts
-      uses: actions/upload-artifact@v4
-      if: success()
-      with:
-        name: GardenPlanner-build
-        path: |
-          GardenPlanner/build
-          !GardenPlanner/build/IntermediateBuildFilesPath
-        retention-days: 7

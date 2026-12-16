@@ -20,7 +20,7 @@ class SurfaceZone: Identifiable {
 
     // MARK: - Relationships
     @Relationship(inverse: \Garden.surfaceZones) var garden: Garden?
-    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]
+    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance] = []
     
     // MARK: - Computed
     
