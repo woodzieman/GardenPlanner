@@ -6,7 +6,7 @@ import SwiftData
 /// shared between devices or with a partner — no server, no backend; works
 /// alongside CloudKit sync.
 struct GardenExport: Codable {
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     var version: Int = GardenExport.currentVersion
     var exportedAt: Date = Date()
@@ -46,11 +46,15 @@ struct GardenExport: Codable {
         var squareColumn: Int?
         var x: Double?
         var y: Double?
+        /// Index into `zones` identifying the plant's zone, so multi-zone
+        /// gardens survive an export/import round trip (audit §4.1).
+        var zoneIndex: Int?
     }
 
     /// Build a snapshot from a live Garden.
     static func make(from garden: Garden) -> GardenExport {
         let profile = garden.profile ?? Profile()
+        let zoneIDs = garden.surfaceZones.map(\.id)
         return GardenExport(
             name: garden.name,
             details: garden.details,
@@ -61,7 +65,9 @@ struct GardenExport: Codable {
             householdSize: profile.householdSize,
             units: profile.units,
             zones: garden.surfaceZones.map(ZoneExport.init(from:)),
-            plants: garden.plantInstances.map(PlantExport.init(from:))
+            plants: garden.plantInstances.map { plant in
+                PlantExport.init(from: plant, zoneIndex: plant.zone.flatMap { z in zoneIDs.firstIndex(of: z.id) })
+            }
         )
     }
 }
@@ -83,7 +89,7 @@ extension GardenExport.ZoneExport {
 }
 
 extension GardenExport.PlantExport {
-    init(from plant: PlantInstance) {
+    init(from plant: PlantInstance, zoneIndex: Int? = nil) {
         self.init(
             varietyName: plant.varietyName,
             quantity: plant.quantity,
@@ -94,7 +100,8 @@ extension GardenExport.PlantExport {
             squareRow: plant.squareRow,
             squareColumn: plant.squareColumn,
             x: plant.x,
-            y: plant.y
+            y: plant.y,
+            zoneIndex: zoneIndex
         )
     }
 }
@@ -163,8 +170,11 @@ enum GardenExportService {
                 x: item.x,
                 y: item.y
             )
-            // Link to the first plantable zone, if any, so placement survives.
-            if let target = zones.first(where: { $0.isPlantable }) {
+            // Relink to the zone recorded in the export; fall back to the first
+            // plantable zone for legacy v1 exports (audit §4.1).
+            if let idx = item.zoneIndex, zones.indices.contains(idx), zones[idx].isPlantable {
+                plant.zone = zones[idx]
+            } else if let target = zones.first(where: { $0.isPlantable }) {
                 plant.zone = target
             }
             garden.plantInstances.append(plant)

@@ -15,7 +15,6 @@
 		238004dd1f2110e47f53abe3 /* ManualMapEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2f428f2594ebcb962c2911dc /* ManualMapEditorView.swift */; };
 		269466f688ad46574e154af4 /* LayoutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99f1b13649cdfc6234b460b7 /* LayoutEditorView.swift */; };
 		2bb6f7b03423e16eec0ca763 /* PlantDatabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = f942309ff0f3901f56030266 /* PlantDatabaseService.swift */; };
-		379c1a5fb170505047dd08e6 /* Geometry2DProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2be9f4af571a31e2f6e7199a /* Geometry2DProjection.swift */; };
 		4260ad09acfbbb71e568a5ff /* VarietyModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4d14d833052e6488b32ce09e /* VarietyModel.swift */; };
 		465e0be491dcaaf7403ff7e5 /* TaskItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = ca62787bd448d325a6b0a01f /* TaskItem.swift */; };
 		4715bf88def8fc3e65177d67 /* FrostDateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8c9abd46056742380318873e /* FrostDateService.swift */; };
@@ -41,7 +40,6 @@
 		bbcf22fe8e988e0ad3c3e323 /* SeedScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = b21d64af78aed08a1f30957a /* SeedScannerView.swift */; };
 		c784acec76a85c25e3fc0e44 /* HarvestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = aa2cc26916b695b8e3c96d47 /* HarvestView.swift */; };
 		ce02a8df36f4b92d528d6799 /* JournalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7369613b28fc1df68daf23af /* JournalEntry.swift */; };
-		d2212eadbd62c99b968cc3bf /* PointCloudProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ac4956e9eeec22aee3dd8327 /* PointCloudProcessor.swift */; };
 		e8eac8771dd82a41ad5d43e5 /* SurfaceZoneEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = b9de0c2703f7b6fa03ee3e85 /* SurfaceZoneEditorView.swift */; };
 		ef4097220487796285c2fcc4 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = f905b7544d5e015e67144319 /* WeatherService.swift */; };
 		f189e1f4c41836cbb0188e60 /* LiDARScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */; };
@@ -57,7 +55,6 @@
 		09045ddc2845449d80592fb9 /* GardenPlanner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GardenPlanner.entitlements; sourceTree = "<group>"; };
 		16053c234bfffd6950c1a64e /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
 		22ac976e321bc8373f4c60de /* GardenPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenPlanner.swift; sourceTree = "<group>"; };
-		2be9f4af571a31e2f6e7199a /* Geometry2DProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Geometry2DProjection.swift; sourceTree = "<group>"; };
 		2c173fba63f06c92ee5e20b3 /* PlantInstanceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlantInstanceModel.swift; sourceTree = "<group>"; };
 		2f428f2594ebcb962c2911dc /* ManualMapEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualMapEditorView.swift; sourceTree = "<group>"; };
 		3089066d9b2127a8a3ac541c /* CompanionPlantService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPlantService.swift; sourceTree = "<group>"; };
@@ -80,7 +77,6 @@
 		a8c3432e5a4d49b592ac5947 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		aa2cc26916b695b8e3c96d47 /* HarvestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarvestView.swift; sourceTree = "<group>"; };
 		aaac99532ba5d57473bee693 /* HarvestRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarvestRecord.swift; sourceTree = "<group>"; };
-		ac4956e9eeec22aee3dd8327 /* PointCloudProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointCloudProcessor.swift; sourceTree = "<group>"; };
 		b21d64af78aed08a1f30957a /* SeedScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedScannerView.swift; sourceTree = "<group>"; };
 		b9de0c2703f7b6fa03ee3e85 /* SurfaceZoneEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfaceZoneEditorView.swift; sourceTree = "<group>"; };
 		c41c39148072fdafa84322dc /* PlantingCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlantingCalendarView.swift; sourceTree = "<group>"; };
@@ -165,9 +161,7 @@
 		93a45a45203c19911ac69f5e /* Scanning */ = {
 			isa = PBXGroup;
 			children = (
-				2be9f4af571a31e2f6e7199a /* Geometry2DProjection.swift */,
 				9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */,
-				ac4956e9eeec22aee3dd8327 /* PointCloudProcessor.swift */,
 			);
 			path = Scanning;
 			sourceTree = "<group>";
@@ -285,9 +279,7 @@
 				4dad58b25e01ede34857ad0c /* SurfaceZoneModel.swift in Sources */,
 				465e0be491dcaaf7403ff7e5 /* TaskItem.swift in Sources */,
 				4260ad09acfbbb71e568a5ff /* VarietyModel.swift in Sources */,
-				379c1a5fb170505047dd08e6 /* Geometry2DProjection.swift in Sources */,
 				f189e1f4c41836cbb0188e60 /* LiDARScanner.swift in Sources */,
-				d2212eadbd62c99b968cc3bf /* PointCloudProcessor.swift in Sources */,
 				fa9c766424214e80693e8a07 /* BarcodeMatcherService.swift in Sources */,
 				b9c9b05427e7f47c63efc058 /* BarcodeScannerService.swift in Sources */,
 				73604af95221365018a61913 /* CompanionPlantService.swift in Sources */,

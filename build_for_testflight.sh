@@ -46,7 +46,7 @@ echo "   Project found."
 # Check 3: Team ID
 echo ""
 echo "🔐 Checking Team ID..."
-TEAM_ID=$(grep -o 'DEVELOPMENT_TEAM = "[^"]*"' "$XCODE_PROJ/project.pbxproj" | head -1 | sed 's/.*"\(.*\)"/\1/')
+TEAM_ID=$(grep -oE 'DEVELOPMENT_TEAM = "?[A-Z0-9]+"?' "$XCODE_PROJ/project.pbxproj" | head -1 | sed -E 's/DEVELOPMENT_TEAM = "?//; s/"$//')
 
 if [ -z "$TEAM_ID" ] || [ "$TEAM_ID" = "" ]; then
     echo "⚠️  DEVELOPMENT_TEAM is empty."

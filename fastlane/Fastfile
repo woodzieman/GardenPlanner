@@ -35,8 +35,16 @@ platform PLATFORM do
       skip_codesigning: false
     )
     
+    # Use the app_store_connect_api_key action to configure the API key from
+    # environment variables (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_filepath),
+    # then pilot picks it up automatically (audit 2026-12-16 §5.2).
+    app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_filepath: ENV["ASC_KEY_filepath"] || "AuthKey.p8"
+    )
+    
     pilot(
-      api_key_path: "app_store_connect_api_key.json",
       app_identifier: BUNDLE_ID,
       skip_waiting_for_build_processing: true,
       distribute_external: true

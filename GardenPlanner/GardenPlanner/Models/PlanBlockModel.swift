@@ -45,9 +45,24 @@ class PlanBlock: Identifiable {
 
     // MARK: - Curated library
 
+    /// Stable, deterministic UUIDs for the curated blocks (audit 2026-12-16 §3.3).
+    /// Same identifiers on every install/device, so a library seeded locally and
+    /// one arriving via CloudKit converge instead of duplicating.
+    private static func curatedID(_ name: String) -> UUID {
+        let table: [String: String] = [
+            "Three Sisters": "dbecac4c-1cc0-5d42-a84e-0b381633413d",
+            "Tomato Garden Block": "255bb813-41e1-518b-a15c-77466609a453",
+            "Spring Lettuce Succession": "1eeb143e-d70c-5bb0-b9cf-16254408ccb4",
+            "Root Cellar Mix": "daf0f015-5447-5d1b-9692-ac0ad5a594f0",
+            "Salad Garden": "7375a07f-c8c0-5b08-915e-59db10041b59",
+        ]
+        return UUID(uuidString: table[name] ?? "") ?? UUID()
+    }
+
     static func curatedLibrary() -> [PlanBlock] {
         [
             PlanBlock(
+                id: curatedID("Three Sisters"),
                 name: "Three Sisters",
                 blurb: "The classic companion succession: corn shelters beans, beans fix nitrogen, squash shades the soil.",
                 icon: "plant.3",
@@ -59,6 +74,7 @@ class PlanBlock: Identifiable {
                 ]
             ),
             PlanBlock(
+                id: curatedID("Tomato Garden Block"),
                 name: "Tomato Garden Block",
                 blurb: "Sun-loving tomatoes with companions that repel pests and improve flavor.",
                 icon: "sun.max.fill",
@@ -71,6 +87,7 @@ class PlanBlock: Identifiable {
                 ]
             ),
             PlanBlock(
+                id: curatedID("Spring Lettuce Succession"),
                 name: "Spring Lettuce Succession",
                 blurb: "Harvest lettuce and greens every few weeks by replanting in staggered batches.",
                 icon: "leaf.fill",
@@ -83,6 +100,7 @@ class PlanBlock: Identifiable {
                 ]
             ),
             PlanBlock(
+                id: curatedID("Root Cellar Mix"),
                 name: "Root Cellar Mix",
                 blurb: "Hardy direct-sow roots that store well through winter.",
                 icon: "carrot",
@@ -96,6 +114,7 @@ class PlanBlock: Identifiable {
                 ]
             ),
             PlanBlock(
+                id: curatedID("Salad Garden"),
                 name: "Salad Garden",
                 blurb: "Continuously harvest leafy greens and chard-family crops.",
                 icon: "saladbowl",
@@ -110,17 +129,31 @@ class PlanBlock: Identifiable {
         ]
     }
 
-    /// Insert the curated library into the store. Callers guard this with an
-    /// @AppStorage flag so it runs only once (see `PlanBlock.seedIfNeeded(_:seeded:)`).
+    /// Insert the curated library into the store.
     static func seed(_ context: ModelContext) {
         for block in curatedLibrary() { context.insert(block) }
+        try? context.save()
     }
 
-    /// Seed the library once: inserts the curated library only if this session
-    /// has not already done so (tracked by the `seeded` flag).
-    static func seedIfNeeded(_ context: ModelContext, seeded: Bool) {
-        guard !seeded else { return }
-        seed(context)
+    /// Seed the library only when the store has no plan blocks at all.
+    ///
+    /// Gating on store contents (instead of a per-device `@AppStorage` flag)
+    /// makes seeding idempotent AND CloudKit-aware (audit 2026-12-16 §3.3):
+    /// a second device that receives the synced library sees a non-empty
+    /// store and seeds nothing, so blocks are never duplicated. Curated
+    /// blocks carry stable UUIDs (see `curatedLibrary`) so even a race
+    /// between two first-run devices converges instead of duplicating.
+    static func seedIfNeeded(_ context: ModelContext) {
+        let existingIDs: Set<UUID>
+        if let existing = try? context.fetch(FetchDescriptor<PlanBlock>()) {
+            existingIDs = Set(existing.map(\.id))
+        } else {
+            existingIDs = []
+        }
+        let toInsert = curatedLibrary().filter { !existingIDs.contains($0.id) }
+        guard !toInsert.isEmpty else { return }
+        for block in toInsert { context.insert(block) }
+        try? context.save()
     }
 }
 

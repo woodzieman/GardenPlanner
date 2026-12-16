@@ -27,3 +27,8 @@ private_keys/
 
 # asc artifacts
 .asc/
+
+# Repo-root junk artifacts (audit 2026-12-16 §5.4)
+GardenPlanner-Export-*.tar.gz
+sdprobe.swift
+*.mlproj/

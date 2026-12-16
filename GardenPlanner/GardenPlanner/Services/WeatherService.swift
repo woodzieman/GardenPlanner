@@ -7,12 +7,11 @@ import Foundation
 struct WeatherService {
     
     struct Forecast {
-        let temperature: Double       // Celsius
+        let temperature: Double       // daily MIN, Celsius
+        let temperatureMax: Double    // daily MAX, Celsius
         let precipitation: Double     // mm
         let windSpeed: Double         // km/h
-        let humidity: Double          // %
-        let sunrise: Date
-        let sunset: Date
+        let humidity: Double          // % (daily minimum)
     }
     
     struct FrostAlert: Identifiable {
@@ -30,8 +29,14 @@ struct WeatherService {
     }
     
     /// Get a 7-day forecast for coordinates.
+    ///
+    /// NOTE: `sunrise`/`sunset` are deliberately NOT requested. Open-Meteo
+    /// returns them as "yyyy-MM-dd'T'HH:mm" (no seconds, no timezone), which
+    /// `ISO8601DateFormatter` cannot parse — the old code `continue`d past
+    /// every day on the parse failure and silently returned an empty forecast
+    /// (audit 2026-12-16 §3.1). Nothing in the UI displayed them.
     static func forecast(latitude: Double, longitude: Double) async throws -> [Forecast] {
-        let query = "daily=temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,relative_humidity_2m_min,sunrise,sunset&timezone=auto&forecast_days=7"
+        let query = "daily=temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,relative_humidity_2m_min&timezone=auto&forecast_days=7"
         guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(latitude)&longitude=\(longitude)&\(query)") else {
             throw WeatherError.invalidResponse
         }
@@ -42,41 +47,37 @@ struct WeatherService {
         guard let daily = json?["daily"] as? [String: Any],
               let dates = daily["time"] as? [String],
               let temps = daily["temperature_2m_min"] as? [Double],
+              let tempMaxes = daily["temperature_2m_max"] as? [Double],
               let precip = daily["precipitation_sum"] as? [Double],
               let winds = daily["wind_speed_10m_max"] as? [Double],
-              let humidities = daily["relative_humidity_2m_min"] as? [Double],
-              let sunrises = daily["sunrise"] as? [String],
-              let sunsets = daily["sunset"] as? [String]
+              let humidities = daily["relative_humidity_2m_min"] as? [Double]
         else {
             throw WeatherError.invalidResponse
         }
         
-        let dateFormatter = ISO8601DateFormatter()
-        
         var results: [Forecast] = []
-        for i in 0..<dates.count
-        where i < temps.count && i < precip.count && i < winds.count
-            && i < humidities.count && i < sunrises.count && i < sunsets.count {
-            guard let sunrise = dateFormatter.date(from: sunrises[i]),
-                  let sunset = dateFormatter.date(from: sunsets[i])
-            else { continue }
-            
+        let count = min(dates.count, temps.count, tempMaxes.count, precip.count, winds.count, humidities.count)
+        for i in 0..<count {
             results.append(Forecast(
                 temperature: temps[i],
+                temperatureMax: tempMaxes[i],
                 precipitation: precip[i],
                 windSpeed: winds[i],
-                humidity: humidities[i],
-                sunrise: sunrise,
-                sunset: sunset
+                humidity: humidities[i]
             ))
         }
         return results
     }
     
-    /// Check for frost risk in the next 3 days.
+    /// Check for frost risk in the next 3 days (fetches its own forecast).
     static func checkFrostRisk(latitude: Double, longitude: Double) async throws -> [FrostAlert] {
         let forecast = try await forecast(latitude: latitude, longitude: longitude)
-        
+        return frostAlerts(from: forecast)
+    }
+    
+    /// Derive frost alerts from an already-fetched forecast — no extra network
+    /// round trip (the old `checkFrostRisk` re-fetched the same 7 days).
+    static func frostAlerts(from forecast: [Forecast]) -> [FrostAlert] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         
@@ -160,7 +161,8 @@ extension WeatherService {
         
         let window = forecast.prefix(3)
         let rain3d = window.reduce(0) { $0 + $1.precipitation }
-        let maxTemp = window.map(\.temperature).max() ?? 0
+        // Heat stress keys off the daily MAX, not the min.
+        let maxTemp = window.map(\.temperatureMax).max() ?? 0
         let minHumidity = window.map(\.humidity).min() ?? 50
         
         let byVariety = Dictionary(grouping: active) { $0.variety?.name ?? $0.varietyName }

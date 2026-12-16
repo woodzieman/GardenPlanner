@@ -111,11 +111,11 @@ struct WeatherView: View {
                     .foregroundStyle(.orange)
                     .font(.caption)
                     .accessibilityHidden(true)
-                Text("\(String(format: "%.0f", forecast.temperature))°C")
+                Text("\(String(format: "%.0f", forecast.temperature))° / \(String(format: "%.0f", forecast.temperatureMax))°C")
                     .font(.body)
             }
-            .frame(width: 60)
-            .accessibilityLabel("Temperature")
+            .frame(width: 82)
+            .accessibilityLabel("Low and high temperature")
             
             // Precipitation
             Image(systemName: "cloud.rain")
@@ -186,21 +186,27 @@ struct WeatherView: View {
             return
         }
         
-        let (lat, lon) = await geocodeLocation(location)
+        guard let (lat, lon) = await geocodeLocation(location) else {
+            error = "Couldn't find \"\(location)\". Check the city or ZIP in Settings → Edit Profile."
+            return
+        }
         
         do {
+            // One fetch; frost alerts are derived from the same forecast
+            // (audit 2026-12-16 §4.6 — the old code fetched twice).
             forecast = try await WeatherService.forecast(latitude: lat, longitude: lon)
-            frostAlerts = try await WeatherService.checkFrostRisk(latitude: lat, longitude: lon)
+            frostAlerts = WeatherService.frostAlerts(from: forecast)
         } catch {
             self.error = "Couldn't load the forecast: \(error.localizedDescription)"
         }
     }
     
     /// Geocode the profile location with CLGeocoder (Apple, keyless) —
-    /// handles city names and US ZIP codes. Falls back to a small city table,
-    /// then a US-center default, so the view never renders empty.
-    
-    private func geocodeLocation(_ location: String) async -> (Double, Double) {
+    /// handles city names and US ZIP codes. Falls back to a small city table.
+    /// Returns nil when nothing matches, so the view can say so instead of
+    /// silently showing weather for the center of the United States
+    /// (audit 2026-12-16 §4.6).
+    private func geocodeLocation(_ location: String) async -> (Double, Double)? {
         // 1. Real geocoding (Apple, keyless) — works for city names and US ZIP codes.
         let placemarks = try? await CLGeocoder().geocodeAddressString(location)
         if let first = placemarks?.first?.location {
@@ -237,8 +243,8 @@ struct WeatherView: View {
             }
         }
         
-        // Default to Kansas (approximate center of US)
-        return (39.0, -98.5)
+        // No match — let the caller surface an explicit error.
+        return nil
     }
 }
 

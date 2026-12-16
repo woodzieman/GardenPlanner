@@ -26,6 +26,8 @@ struct TasksView: View {
         return _today ?? now
     }
     
+    @State private var showCompleted = false
+    
     var body: some View {
         NavigationStack {
             List {
@@ -37,6 +39,8 @@ struct TasksView: View {
                 
                 // Future (manual and calendar-derived tasks both live here)
                 futureTasksSection
+                
+                completedSection
             }
             .navigationTitle("Tasks")
             .toolbar {
@@ -102,6 +106,29 @@ struct TasksView: View {
                 deleteTasks(at: indexSet)
             }
         }
+        }
+    }
+    
+    // Completed tasks used to vanish from the list entirely with no way to
+    // un-complete them (audit §4.6). They now live in a collapsible section.
+    @ViewBuilder
+    private var completedSection: some View {
+        let done = tasks.filter { $0.completed }
+        if !done.isEmpty {
+            Section("Completed") {
+                if showCompleted {
+                    ForEach(done) { task in
+                        TaskRow(task: task)
+                            .listRowSeparator(.hidden)
+                    }
+                } else {
+                    Button {
+                        withAnimation { showCompleted = true }
+                    } label: {
+                        Label("Show \(done.count) completed task\(done.count == 1 ? "" : "s")", systemImage: "checkmark.circle")
+                    }
+                }
+            }
         }
     }
     

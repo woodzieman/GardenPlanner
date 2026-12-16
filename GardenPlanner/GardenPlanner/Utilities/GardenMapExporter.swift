@@ -122,7 +122,7 @@ struct GardenMapContent: View {
         HStack {
             Text("Zones: \(garden.surfaceZones.count)")
             Text("· Plants: \(garden.plantCount)")
-            Text("· Area: \(String(format: "%.0f", garden.totalArea)) m²")
+            Text("· Area: \((garden.profile?.units ?? .metric).areaString(garden.totalArea))")
         }
         .font(.system(size: 11))
         .foregroundStyle(.secondary)

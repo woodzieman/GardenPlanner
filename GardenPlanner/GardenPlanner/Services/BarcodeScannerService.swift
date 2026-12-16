@@ -16,15 +16,18 @@ final class BarcodeScannerService: NSObject, ObservableObject {
     private lazy var sessionActor: SessionActor = SessionActor(session: session)
 
     func setupSession() {
-        session.beginConfiguration()
-        session.sessionPreset = .medium
-
+        // Get the device BEFORE beginConfiguration(): an early return inside
+        // an open configuration block leaves the session locked forever
+        // (audit §4.8).
         guard let device = AVCaptureDevice.default(for: .video) else {
 #if DEBUG
             print("Unable to access video capture device.")
 #endif
             return
         }
+
+        session.beginConfiguration()
+        session.sessionPreset = .medium
 
         do {
             let input = try AVCaptureDeviceInput(device: device)
@@ -46,6 +49,7 @@ final class BarcodeScannerService: NSObject, ObservableObject {
             Task { await sessionActor.startRunning() }
             isScanning = true
         } catch {
+            session.commitConfiguration()
 #if DEBUG
             print("Exception during setup of video capture device: \(error)")
 #endif

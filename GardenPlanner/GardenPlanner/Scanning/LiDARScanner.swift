@@ -501,6 +501,11 @@ enum ScannerStatus: Equatable {
     case error(message: String)
 }
 
+struct Plane {
+    let normal: simd_float3
+    let distance: Float
+}
+
 struct GardenMap {
     let boundary: [[Double]] // convex hull in 2D
     let heightmap: [Float]   // grid of heights (row-major)

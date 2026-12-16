@@ -58,8 +58,8 @@ struct SettingsView: View {
                             HStack {
                                 Text("LiDAR Device")
                                 Spacer()
-                                Text(profile.hasLiDAR ? "Yes" : "No — manual fallback")
-                                    .foregroundStyle(profile.hasLiDAR ? .green : .orange)
+                                Text(Self.isSceneDepthAvailable ? "Yes" : "No — manual fallback")
+                                    .foregroundStyle(Self.isSceneDepthAvailable ? .green : .orange)
                             }
                         }
                     }
@@ -145,12 +145,6 @@ struct SettingsView: View {
             .onAppear {
                 Task {
                     cloudAvailable = await Self.cloudSyncAvailable()
-                    // Keep the stored LiDAR flag in sync with this device (it's a
-                    // device property, not a garden property).
-                    if let profile = gardens.first?.profile, profile.hasLiDAR != Self.isSceneDepthAvailable {
-                        profile.hasLiDAR = Self.isSceneDepthAvailable
-                        try? modelContext.save()
-                    }
                 }
             }
 

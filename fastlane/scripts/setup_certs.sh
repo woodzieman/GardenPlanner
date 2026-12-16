@@ -36,7 +36,7 @@ fi
 # Check 3: Bundle ID
 echo ""
 echo "Checking bundle ID..."
-BUNDLE_ID=$(grep -oP 'PRODUCT_BUNDLE_IDENTIFIER = \K[^;]+' "$XCODE_PROJ/project.pbxproj" | head -1)
+BUNDLE_ID=$(grep -oE 'PRODUCT_BUNDLE_IDENTIFIER = [^;]+' "$XCODE_PROJ/project.pbxproj" | head -1 | sed 's/PRODUCT_BUNDLE_IDENTIFIER = //')
 if [ -n "$BUNDLE_ID" ]; then
     echo "  Bundle ID: $BUNDLE_ID"
 fi
@@ -44,7 +44,7 @@ fi
 # Check 4: Team ID
 echo ""
 echo "Checking development team..."
-TEAM_ID=$(grep -oP 'DEVELOPMENT_TEAM = "\K[^"]+' "$XCODE_PROJ/project.pbxproj" | head -1)
+TEAM_ID=$(grep -oE 'DEVELOPMENT_TEAM = "?[A-Z0-9]+"?' "$XCODE_PROJ/project.pbxproj" | head -1 | sed -E 's/DEVELOPMENT_TEAM = "?//; s/"$//')
 if [ -n "$TEAM_ID" ] && [ "$TEAM_ID" != "TEAM_ID_PLACEHOLDER" ]; then
     echo "  Team ID: $TEAM_ID"
     echo "  Team ID configured successfully!"

@@ -170,8 +170,7 @@ struct PlanApplySheet: View {
 
     @State private var selectedGardenID: UUID?
     @State private var selectedZoneID: UUID?
-    @State private var appliedCount = 0
-    @State private var skippedVarieties: [String] = []
+    @State private var resultAlert: String? = nil
 
     var body: some View {
         NavigationStack {
@@ -228,10 +227,15 @@ struct PlanApplySheet: View {
                 selectedZoneID = nil
                 selectFirstZoneIfNeeded()
             }
-
-            if appliedCount > 0 || !skippedVarieties.isEmpty {
-                resultBanner
+            .alert("Plan applied", isPresented: Binding(
+                get: { resultAlert != nil },
+                set: { if !$0 { resultAlert = nil } }
+            )) {
+                Button("Done") { dismiss() }
+            } message: {
+                Text(resultAlert ?? "")
             }
+
         }
     }
 
@@ -256,27 +260,14 @@ struct PlanApplySheet: View {
         let created = block.apply(to: zone, in: garden, context: modelContext)
         try? modelContext.save()
 
-        // Count how many block items resolved to a real variety.
+        // Report the outcome via an alert — the previous in-sheet banner was
+        // set and then instantly dismissed, so the user never saw it.
+        var message = "Added \(created.count) plant(s) to \(garden.name)."
         let known = Set(created.map { $0.varietyName })
-        skippedVarieties = block.items.filter { !known.contains($0.varietyName) }.map { $0.varietyName }
-        appliedCount = created.count
-
-        dismiss()
-    }
-
-    private var resultBanner: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Added \(appliedCount) plants to \(selectedGarden?.name ?? "garden").")
-                .font(Font.gardenBody)
-                .foregroundStyle(.green)
-            if !skippedVarieties.isEmpty {
-                Text("Couldn't find: \(skippedVarieties.joined(separator: ", "))")
-                    .font(Font.gardenCaption)
-                    .foregroundStyle(.secondary)
-            }
+        let skipped = block.items.filter { !known.contains($0.varietyName) }.map { $0.varietyName }
+        if !skipped.isEmpty {
+            message += "\nCouldn't find in the plant database: \(skipped.joined(separator: ", "))."
         }
-        .padding(12)
-        .background(Color.gardenPrimary.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
-        .padding(.horizontal)
+        resultAlert = message
     }
 }

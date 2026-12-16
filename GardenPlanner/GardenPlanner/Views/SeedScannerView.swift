@@ -37,7 +37,7 @@ struct SeedScannerView: View {
                 Spacer()
                 
                 if showResult {
-                    ResultCard(barcode: lastScannedBarcode, variety: matchedVariety)
+                    ResultCard(barcode: lastScannedBarcode, variety: matchedVariety, onSave: onScanComplete)
                         .padding()
                         .transition(.move(edge: .bottom))
                 }
@@ -111,9 +111,13 @@ struct ScannerOverlay: View {
 struct ResultCard: View {
     let barcode: String
     let variety: Variety?
+    /// Called after a seed record is saved (fulfils SeedScannerView's contract).
+    let onSave: (SeedRecord) -> Void
     
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @State private var isRecording = false
+    @State private var saved = false
     
     var body: some View {
         VStack(spacing: 16) {
@@ -140,7 +144,9 @@ struct ResultCard: View {
             Button {
                 saveSeed()
             } label: {
-                if isRecording {
+                if saved {
+                    Label("Seed saved", systemImage: "checkmark.circle.fill")
+                } else if isRecording {
                     ProgressView()
                         .tint(.white)
                         .accessibilityLabel("Saving seed record")
@@ -149,8 +155,13 @@ struct ResultCard: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(isRecording)
+            .disabled(isRecording || saved)
             .accessibilityLabel("Save this seed to your records")
+            
+            if saved {
+                Button("Done") { dismiss() }
+                    .buttonStyle(.bordered)
+            }
         }
         .padding()
         .background(.regularMaterial)
@@ -161,15 +172,12 @@ struct ResultCard: View {
         isRecording = true
         let matcher = BarcodeMatcherService(modelContext: modelContext)
         let record = matcher.recordSeed(barcode: barcode, variety: variety)
-        
-        // Simulate delay with async/await instead of GCD
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1))
-            isRecording = false
+        saved = true
+        isRecording = false
+        // Notify the parent (the old code faked a 1s delay and never called back).
+        onSave(record)
 #if DEBUG
-            print("Seed record saved: \(record.barcode)")
+        print("Seed record saved: \(record.barcode)")
 #endif
-            // In real app, we'd notify parent. For now, we just finish.
-        }
     }
 }

@@ -19,6 +19,14 @@ struct ScanCaptureView: View {
     
     /// Live AR camera preview used as the LiDAR viewfinder.
     @State private var arView = ARView(frame: CGRect(x: 0, y: 0, width: 0, height: 0))
+
+    /// The garden this scan should be saved to (passed by LayoutEditorView).
+    /// Falls back to the oldest garden when nil (audit §4.9).
+    var garden: Garden? = nil
+
+    init(garden: Garden? = nil) {
+        self.garden = garden
+    }
     
     var body: some View {
         NavigationStack {
@@ -136,6 +144,18 @@ struct ScanCaptureView: View {
     private func saveScan() {
         guard let map = scanner.processedMap else { return }
         
+        // Save into the garden the scan was started from; never insert an
+        // orphan Scan that would be invisible in the UI (audit §4.9).
+        let fallback = try? modelContext.fetch(FetchDescriptor<Garden>(
+            sortBy: [SortDescriptor(\Garden.createdDate)]
+        )).first
+        let target = garden ?? fallback
+        
+        guard let target else {
+            saveMessage = "No garden to save to — create a garden first, then scan again."
+            return
+        }
+        
         let scan = Scan(
             capturedDate: Date(),
             meshURL: nil,
@@ -143,21 +163,12 @@ struct ScanCaptureView: View {
             boundary: map.boundary,
             processed: true
         )
-        
-        let garden = try? modelContext.fetch(FetchDescriptor<Garden>(
-            sortBy: [SortDescriptor(\Garden.createdDate)]
-        )).first
-        
-        if let garden = garden {
-            garden.scans.append(scan)
-            garden.lastScanDate = scan.capturedDate
-        } else {
-            modelContext.insert(scan)
-        }
+        target.scans.append(scan)
+        target.lastScanDate = scan.capturedDate
         
         try? modelContext.save()
         hasSavedScan = true
-        saveMessage = "Scan saved to your garden (\(String(format: "%.1f", map.approximateArea)) m²). Edit it in the Layout tab."
+        saveMessage = "Scan saved to \(target.name) (\((target.profile?.units ?? .metric).areaString(map.approximateArea))). Edit it in the Layout tab."
     }
     
     private var scanButtonTitle: String {

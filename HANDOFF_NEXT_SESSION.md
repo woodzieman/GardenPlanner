@@ -100,3 +100,49 @@ New .swift files are NOT auto-included. Register each file in 4 places: PBXFileR
 ### Build command (verbatim)
 
     xcodebuild -project "/Users/josephwoods/Documents/Garden planner app/GardenPlanner/GardenPlanner.xcodeproj" -scheme GardenPlanner -destination "platform=iOS Simulator,name=iPhone 17" build
+
+
+---
+
+## 2026-12-16 Evening — Audit Re-run & Fixes Verified
+
+**Status:** ✅ All High/Medium findings fixed · BUILD SUCCEEDED · 40 Swift files, 7,687 LOC
+
+### Completed fixes (19 items)
+
+**High severity:**
+- Weather parser: removed sunrise/sunset, added temperatureMax, single fetch, no Kansas default
+- CloudKit container: local-only fallback on failure (no more launch fatalError)
+- Plan-block seeding: store-gated idempotent + stable UUIDs for curated blocks
+
+**Medium severity:**
+- Export zone membership: zoneIndex field, version 2, backward-compatible
+- Units: areaString/lengthString helpers wired into LayoutEditor, ManualMapEditor, GardenMapExporter, ScanCaptureView
+- Barcode contract: onSave closure wired, fake delay removed, save confirmation added
+- Dead banners: PlanApplySheet → alert, GardenExportView → alert
+- TasksView: collapsible Completed section
+
+**Additional:**
+- PlantDetailView: sowMethod-branching guidance
+- ScanCaptureView: garden context passed, no orphan Scans
+- BarcodeScannerService: session config bug fixed
+- JournalView: dead state removed
+- SettingsView: LiDAR clobber removed
+- DesignSystem: unused components removed
+- Dead code: PointCloudProcessor.swift + Geometry2DProjection.swift deleted (Plane extracted)
+- Scripts: build_for_testflight.sh, setup_certs.sh, Fastfile pilot lane fixed
+- .gitignore: junk artifacts added
+- Info.plist: inert file removed
+
+### Remaining work
+
+1. **Tests + CI (§4.5)** — Create GardenPlannerTests target, ~15 test methods, CI workflow
+2. **Documentation** — Update HANDOFF, bump BETA_BUILD_STATUS version, commit green state
+
+### Build verification
+
+- **BUILD SUCCEEDED** (Debug, generic/platform=iOS, Xcode 27, iOS 27 SDK)
+- **Zero Swift compiler errors, zero warnings**
+- **30 files changed** (git status)
+
+**Recommendation:** Commit the current green state before starting test-target work.

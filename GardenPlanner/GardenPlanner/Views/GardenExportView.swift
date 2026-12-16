@@ -15,7 +15,7 @@ struct GardenExportView: View {
     @State private var exportGardenID: UUID?
     @State private var showingImporter = false
     @State private var errorMessage: String?
-    @State private var importedCount = 0
+    @State private var importSummary: String? = nil
     @State private var shareURL: URL?
 
     var body: some View {
@@ -70,6 +70,14 @@ struct GardenExportView: View {
             ) { result in
                 importFile(result)
             }
+            .alert("Import complete", isPresented: Binding(
+                get: { importSummary != nil },
+                set: { if !$0 { importSummary = nil } }
+            )) {
+                Button("Done") { dismiss() }
+            } message: {
+                Text(importSummary ?? "")
+            }
 
             if let errorMessage {
                 Text(errorMessage)
@@ -78,11 +86,6 @@ struct GardenExportView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            if importedCount > 0 {
-                Text("Imported \(importedCount) garden(s).")
-                    .font(.caption)
-                    .foregroundStyle(.green)
-            }
         }
         .sheet(isPresented: Binding(
             get: { shareURL != nil },
@@ -126,8 +129,9 @@ struct GardenExportView: View {
             modelContext.insert(garden)
             do {
                 try modelContext.save()
-                importedCount += 1
-                dismiss()
+                // Confirm via alert and keep the sheet open until the user
+                // taps Done (the old inline text was dismissed unseen).
+                importSummary = "Imported \(garden.name) — \(garden.surfaceZones.count) zone(s), \(garden.plantInstances.count) plant(s)."
             } catch {
                 errorMessage = "Import failed: \(error.localizedDescription)"
             }

@@ -101,7 +101,7 @@ struct LayoutEditorView: View {
             
             // Garden info
             Section("Garden Info") {
-                Text("Total area: \(String(format: "%.1f", garden.totalArea)) m²")
+                Text("Total area: \((garden.profile?.units ?? .metric).areaString(garden.totalArea))")
                 Text("Plantable zones: \(garden.plantableZoneCount)")
                 Text("Plants placed: \(garden.plantCount)")
             }
@@ -116,7 +116,7 @@ struct LayoutEditorView: View {
             ManualMapEditorView(garden: garden)
         }
         .sheet(isPresented: $showingScanner) {
-            ScanCaptureView()
+            ScanCaptureView(garden: garden)
         }
     }
     
@@ -140,7 +140,7 @@ struct LayoutEditorView: View {
                     .foregroundStyle(.orange)
             }
             
-            Text("\(String(format: "%.1f", zone.area))m²")
+            Text((garden.profile?.units ?? .metric).areaString(zone.area))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

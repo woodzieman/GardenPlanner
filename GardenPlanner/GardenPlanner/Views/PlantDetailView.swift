@@ -94,11 +94,20 @@ struct PlantDetailView: View {
             
             // Planting guidance
             Section("Planting Guide") {
-                Text("Sow indoors \(variety.sowOffset) days before last frost")
-                    .font(.caption)
-                
-                Text("Transplant \(variety.transplantOffset) days before harvest")
-                    .font(.caption)
+                // Guidance follows the variety's actual sow method (audit §4.6):
+                // direct-sow crops never get "sow indoors" advice.
+                if variety.sowMethod == .indoorStart {
+                    Text("Sow indoors \(variety.sowOffset) days before last frost")
+                        .font(.caption)
+                    Text("Transplant \(variety.transplantOffset) days before harvest")
+                        .font(.caption)
+                } else if variety.frostTolerance == .hardy {
+                    Text("Direct sow about \(variety.sowOffset) days before last frost (hardy crop)")
+                        .font(.caption)
+                } else {
+                    Text("Direct sow at or after last frost (tender crop)")
+                        .font(.caption)
+                }
                 
                 if let harvestText = variety.harvestWindowText {
                     Text("Harvest window: \(harvestText)")

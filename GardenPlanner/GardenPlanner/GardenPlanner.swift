@@ -33,9 +33,20 @@ extension GardenPlannerApp {
                 configurations: config
             )
         } catch {
-            // A CloudKit-incompatible model crashes every device at launch; fail loudly
-            // so it is fixed before shipping. See CODE_AUDIT §5.6.
-            fatalError("Failed to build CloudKit-enabled ModelContainer: \(error.localizedDescription)")
+            // Never crash-loop at launch (audit 2026-12-16 §3.2). Degrade to a
+            // local-only store: iCloud sync stops working, but the app keeps
+            // running and local data is intact for when sync is fixed.
+            NSLog("GardenPlanner: CloudKit container failed (\(error.localizedDescription)) — falling back to local-only storage")
+            do {
+                return try ModelContainer(
+                    for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                    SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                    HarvestRecord.self, PlanBlock.self
+                )
+            } catch {
+                // A genuinely corrupt/unbuildable local store is unrecoverable.
+                fatalError("Failed to build local ModelContainer: \(error.localizedDescription)")
+            }
         }
     }()
 }
@@ -59,7 +70,6 @@ struct RootView: View {
 
 struct MainTabView: View {
     @AppStorage("selectedTab") private var selectedTab = "garden"
-    @AppStorage("planLibrarySeeded") private var planLibrarySeeded = false
     @Environment(\.modelContext) private var modelContext
     
     var body: some View {
@@ -101,9 +111,11 @@ struct MainTabView: View {
                 .tag("settings")
         }
         .onAppear {
-            // Populate the plan-block library once on first launch.
-            PlanBlock.seedIfNeeded(modelContext, seeded: planLibrarySeeded)
-            planLibrarySeeded = true
+            // Populate the plan-block library once per store. Seeding is
+            // idempotent and CloudKit-aware (audit 2026-12-16 §3.3): it checks
+            // the store contents, not a per-device flag, so a second device
+            // that receives the synced library does not seed duplicates.
+            PlanBlock.seedIfNeeded(modelContext)
         }
     }
 }
@@ -384,6 +396,26 @@ struct GardenDetailView: View {
 enum UnitSystem: String, CaseIterable, Codable {
     case metric = "Metric (m, cm)"
     case imperial = "Imperial (ft, in)"
+}
+
+extension UnitSystem {
+    /// Format an area for display in the user's unit system.
+    /// (Audit 2026-12-16 §4.2: imperial was promised in onboarding but only
+    /// SeasonHistory honored it; garden measurements now follow the profile.)
+    func areaString(_ squareMeters: Double) -> String {
+        switch self {
+        case .imperial: return String(format: "%.0f ft²", squareMeters * 10.7639)
+        case .metric:   return String(format: "%.1f m²", squareMeters)
+        }
+    }
+
+    /// Format a length for display in the user's unit system.
+    func lengthString(_ meters: Double) -> String {
+        switch self {
+        case .imperial: return String(format: "%.0f ft", meters * 3.28084)
+        case .metric:   return String(format: "%.0f m", meters)
+        }
+    }
 }
 
 struct AppState {

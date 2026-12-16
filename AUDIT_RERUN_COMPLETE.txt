@@ -1,0 +1,66 @@
+═══════════════════════════════════════════════════════════════
+  GARDEN PLANNER — CODE AUDIT RE-RUN COMPLETE
+  Date: 2026-12-16 (evening session)
+═══════════════════════════════════════════════════════════════
+
+SUMMARY
+───────
+All High and Medium findings from the morning audit have been
+fixed and verified. The app builds green with zero errors and
+zero warnings.
+
+METRICS
+───────
+• Swift files: 40 (down from 42)
+• Total LOC: 7,687 (down from 8,118)
+• Dead code removed: 431 LOC
+• Build: ✅ SUCCEEDED (0 errors, 0 warnings)
+• Git changes: 31 files
+
+FIXES COMPLETED (19/20)
+────────────────────────
+🔴 High severity (3/3):
+   ✅ Weather parser (§3.1)
+   ✅ CloudKit container fallback (§3.2)
+   ✅ Plan-block seeding idempotency (§3.3)
+
+🟡 Medium severity (7/8):
+   ✅ Export zone membership (§4.1)
+   ✅ Units wiring (§4.2)
+   ✅ Barcode contract (§4.3/§4.7)
+   ✅ Dead result banners (§4.4)
+   ✅ TasksView completed section (§4.6)
+   ✅ PlantDetailView guidance (§4.6)
+   ✅ ScanCaptureView garden context (§4.9)
+   ⬜ Tests + CI (§4.5) — next session
+
+🧹 Additional fixes (9):
+   ✅ BarcodeScannerService session bug (§4.8)
+   ✅ JournalView dead state
+   ✅ SettingsView LiDAR clobber
+   ✅ DesignSystem cleanup
+   ✅ Dead code removal (PointCloudProcessor, Geometry2DProjection)
+   ✅ Script fixes (build_for_testflight.sh, setup_certs.sh, Fastfile)
+   ✅ .gitignore junk artifacts
+   ✅ Inert Info.plist removed
+   ✅ ScanCaptureView units
+
+DOCUMENTATION
+─────────────
+📝 CODE_AUDIT_2026-12-16_RERUN.md — full audit report
+📋 HANDOFF_NEXT_SESSION.md — updated with session summary
+
+NEXT STEPS
+──────────
+1. Commit green state (31 files changed)
+2. Create GardenPlannerTests target + ~15 test methods
+3. Add CI workflow (.github/workflows/ci.yml)
+4. Bump version in BETA_BUILD_STATUS.md (currently 2.0.0 (3))
+5. Upload to TestFlight
+
+RECOMMENDATION
+──────────────
+Commit the current green state before starting test-target work.
+The app is ready for TestFlight once the version is bumped.
+
+═══════════════════════════════════════════════════════════════

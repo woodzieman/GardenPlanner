@@ -6,9 +6,6 @@ struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \JournalEntry.date, order: .reverse) private var entries: [JournalEntry]
     @State private var showingNewEntry = false
-    @State private var newDate = Date()
-    @State private var newNote = ""
-    @State private var selectedPlant = ""
     
     var body: some View {
         NavigationStack {
@@ -54,19 +51,6 @@ struct JournalView: View {
         return garden.plantInstances.map { $0.varietyName }
     }
     
-    private func saveEntry() {
-        let entry = JournalEntry(
-            date: newDate,
-            note: newNote,
-            plantName: selectedPlant
-        )
-        modelContext.insert(entry)
-        
-        newDate = Date()
-        newNote = ""
-        selectedPlant = ""
-        showingNewEntry = false
-    }
 }
 
 // MARK: - Journal Entry Row

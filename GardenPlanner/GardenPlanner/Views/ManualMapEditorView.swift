@@ -41,7 +41,7 @@ struct ManualMapEditorView: View {
                 
                 // Scale control
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Map width: \(String(format: "%.0f", mapWidthMeters)) m")
+                    Text("Map width: \((garden.profile?.units ?? .metric).lengthString(mapWidthMeters))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Slider(value: $mapWidthMeters, in: 3...30, step: 1)
