@@ -36,3 +36,6 @@ sdprobe.swift
 # Ruby gem user-install dirs (xcodeproj tooling)
 .cache/
 .local/
+
+# fastlane runtime artifacts
+.fastlane/
