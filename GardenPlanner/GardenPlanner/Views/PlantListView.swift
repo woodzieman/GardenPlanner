@@ -6,6 +6,9 @@ import SwiftUI
 struct PlantListView: View {
     @State private var searchQuery = ""
     @State private var selectedCategory: PlantCategory? = nil
+    /// Pollinator & wildlife mode (idea #7): filter the library to plants with
+    /// curated pollinator value or a flower/herb category.
+    @State private var pollinatorOnly = false
     
     /// Cached varieties loaded asynchronously.
     @State private var allVarieties: [Variety] = []
@@ -16,7 +19,10 @@ struct PlantListView: View {
     
     private func updateFiltered() {
         let searched = searchQuery.isEmpty ? allVarieties : PlantDatabaseService.shared.search(query: searchQuery)
-        filteredVarieties = selectedCategory == nil ? searched : searched.filter { $0.category == selectedCategory }
+        let byCategory = selectedCategory == nil ? searched : searched.filter { $0.category == selectedCategory }
+        filteredVarieties = pollinatorOnly
+            ? byCategory.filter { PollinatorService.isPollinatorFriendly($0) }
+            : byCategory
     }
     
     @State private var isShowingScanner = false
@@ -49,6 +55,11 @@ struct PlantListView: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
+                    
+                    Toggle(isOn: $pollinatorOnly) {
+                        Label("Pollinator-friendly only", systemImage: "flower")
+                    }
+                    .accessibilityLabel("Show only pollinator-friendly plants")
                 }
                 
                 // Results
@@ -83,6 +94,7 @@ struct PlantListView: View {
         } // else isLoading
         .onChange(of: searchQuery) { _, _ in updateFiltered() }
         .onChange(of: selectedCategory) { _, _ in updateFiltered() }
+        .onChange(of: pollinatorOnly) { _, _ in updateFiltered() }
     }
     
     private func varietyRow(_ variety: Variety) -> some View {
@@ -114,6 +126,19 @@ struct PlantListView: View {
                     
                     sunIcon(variety.sunReq)
                         .foregroundStyle(.yellow)
+                    
+                    if let info = PollinatorService.info(for: variety.name) {
+                        Text("·")
+                            .foregroundStyle(.secondary)
+                        
+                        Label(
+                            PollinatorService.bloomRangeText(info.bloomMonths),
+                            systemImage: "flower"
+                        )
+                        .font(.caption2)
+                        .foregroundStyle(.pink)
+                        .accessibilityLabel("Pollinator value \(info.value) of 3, blooms \(PollinatorService.bloomRangeText(info.bloomMonths))")
+                    }
                 }
             }
             

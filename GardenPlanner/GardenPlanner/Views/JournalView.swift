@@ -1,7 +1,12 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
+import UIKit
+import ImageIO
 
 /// Journal view — per-plant/zone notes, dated entries, season archive.
+/// Entries can carry a photo; the Photo Timeline turns those into a per-plant
+/// season time-lapse (idea #9, 2026-12-16 brainstorm).
 struct JournalView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \JournalEntry.date, order: .reverse) private var entries: [JournalEntry]
@@ -31,6 +36,14 @@ struct JournalView: View {
             }
             .navigationTitle("Journal")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    NavigationLink {
+                        JournalTimelineView()
+                    } label: {
+                        Label("Photo Timeline", systemImage: "clock.arrow.circlepath")
+                    }
+                    .accessibilityLabel("Open the photo time-lapse timeline")
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         showingNewEntry = true
@@ -59,24 +72,36 @@ struct JournalEntryRow: View {
     let entry: JournalEntry
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(entry.note)
-                .font(.body)
+        HStack(alignment: .top, spacing: 10) {
+            if let data = entry.photoData, let uiImage = UIImage(data: data) {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 52, height: 52)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
             
-            HStack(spacing: 6) {
-                Text(entry.date, style: .date)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                
-                if let plantName = entry.plantName, !plantName.isEmpty {
-                    Text("· \(plantName)")
-                        .font(.caption)
-                        .foregroundStyle(.green)
+            VStack(alignment: .leading, spacing: 4) {
+                if !entry.note.isEmpty {
+                    Text(entry.note)
+                        .font(.body)
                 }
                 
-                Text("· \(entry.date, style: .time)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Text(entry.date, style: .date)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    
+                    if let plantName = entry.plantName, !plantName.isEmpty {
+                        Text("· \(plantName)")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                    }
+                    
+                    Text("· \(entry.date, style: .time)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -94,6 +119,8 @@ struct NewJournalEntrySheet: View {
     @State private var note = ""
     @State private var selectedPlant = ""
     @State private var isSaving = false
+    @State private var photoItem: PhotosPickerItem?
+    @State private var photoData: Data?
     
     var body: some View {
         NavigationStack {
@@ -106,6 +133,32 @@ struct NewJournalEntrySheet: View {
                 Section("Note") {
                     TextEditor(text: $note)
                         .frame(minHeight: 100)
+                }
+                
+                Section("Photo (optional)") {
+                    if let photoData,
+                       let uiImage = UIImage(data: photoData) {
+                        HStack {
+                            Image(uiImage: uiImage)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 64, height: 64)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            
+                            Spacer()
+                            
+                            Button("Remove", role: .destructive) {
+                                self.photoData = nil
+                                photoItem = nil
+                            }
+                            .font(.caption)
+                        }
+                    } else {
+                        PhotosPicker(selection: $photoItem, matching: .images) {
+                            Label("Add photo", systemImage: "camera")
+                        }
+                        .accessibilityLabel("Attach a photo to this journal entry")
+                    }
                 }
                 
                 if !availablePlants.isEmpty {
@@ -127,7 +180,18 @@ struct NewJournalEntrySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { saveEntry() }
-                        .disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(
+                            note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                && photoData == nil
+                        )
+                }
+            }
+            .onChange(of: photoItem) { _, newItem in
+                guard let newItem else { return }
+                Task {
+                    if let raw = try? await newItem.loadTransferable(type: Data.self) {
+                        photoData = Self.compressForCloudKit(raw)
+                    }
                 }
             }
         }
@@ -137,14 +201,32 @@ struct NewJournalEntrySheet: View {
         let entry = JournalEntry(
             date: date,
             note: note,
-            plantName: selectedPlant.isEmpty ? nil : selectedPlant
+            plantName: selectedPlant.isEmpty ? nil : selectedPlant,
+            photoData: photoData
         )
         modelContext.insert(entry)
         
         note = ""
         selectedPlant = ""
+        photoData = nil
+        photoItem = nil
         isSaving = false
         dismiss()
+    }
+    
+    /// Downscale to ≤1024px on the long edge and re-encode as JPEG so the
+    /// bytes stay comfortably inside CloudKit's record size limits.
+    static func compressForCloudKit(_ data: Data) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let thumbnail = CGImageSourceCreateThumbnailAtIndex(
+                source, 0,
+                [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                 kCGImageSourceThumbnailMaxPixelSize: 1024,
+                 kCGImageSourceShouldCache: false] as CFDictionary
+              )
+        else { return data }
+        let uiImage = UIImage(cgImage: thumbnail)
+        return uiImage.jpegData(compressionQuality: 0.6) ?? data
     }
 }
 

@@ -46,6 +46,86 @@ struct TrackView: View {
                     }
                 }
 
+                // Harvest Forecast ("Eat It or Preserve It")
+                NavigationLink {
+                    HarvestForecastView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "fork.knife")
+                            .accessibilityLabel("Harvest forecast icon")
+                            .font(.title3)
+                            .foregroundStyle(.red)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Harvest Forecast")
+                                .font(.body)
+                            Text("What's ready now — and what to do with a glut")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                // Watering Plan (per-bed)
+                NavigationLink {
+                    WateringPlanView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "drop.fill")
+                            .accessibilityLabel("Watering plan icon")
+                            .font(.title3)
+                            .foregroundStyle(.cyan)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Watering Plan")
+                                .font(.body)
+                            Text("Per-bed water verdicts from rain + zone wetness")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                // Rotation Planner
+                NavigationLink {
+                    RotationPlannerView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .accessibilityLabel("Rotation planner icon")
+                            .font(.title3)
+                            .foregroundStyle(.teal)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Rotation Planner")
+                                .font(.body)
+                            Text("What to plant in each bed next season")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                // Pollinators & Blooms
+                NavigationLink {
+                    BloomSequenceView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "flower")
+                            .accessibilityLabel("Pollinators and blooms icon")
+                            .font(.title3)
+                            .foregroundStyle(.pink)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Pollinators & Blooms")
+                                .font(.body)
+                            Text("Bloom calendar and pollinator-friendly plants")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
                 // Tasks
                 NavigationLink {
                     TasksView()

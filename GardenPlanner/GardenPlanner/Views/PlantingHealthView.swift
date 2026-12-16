@@ -50,12 +50,72 @@ struct PlantingHealthView: View {
                     }
 
                     if let garden = selectedGarden {
+                        healthScoreSection(for: garden)
                         mismatchesSection(for: garden)
                         conflictsSection
                     }
                 }
             }
             .navigationTitle("Planting Health")
+        }
+    }
+
+    // MARK: - Garden health score
+
+    @ViewBuilder
+    private func healthScoreSection(for garden: Garden) -> some View {
+        let report = GardenHealthService.report(for: garden)
+        Section("Garden health score") {
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 6)
+                    Circle()
+                        .trim(from: 0, to: CGFloat(report.score) / 100)
+                        .stroke(scoreColor(report.score), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 0) {
+                        Text("\(report.score)")
+                            .font(.title2.bold())
+                        Text(report.grade)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(width: 76, height: 76)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(report.summary)
+                        .font(.subheadline)
+                    Text("Placement, companions, spacing, rotation, and harvest timing.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 4)
+
+            ForEach(report.components) { component in
+                HStack(spacing: 10) {
+                    Image(systemName: component.isClean ? "checkmark.circle.fill" : component.systemImage)
+                        .foregroundStyle(component.isClean ? .green : .orange)
+                        .frame(width: 22)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(component.name)
+                            .font(.subheadline)
+                        Text(component.detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+
+    private func scoreColor(_ score: Int) -> Color {
+        switch score {
+        case 85...: return .green
+        case 60..<85: return .yellow
+        default: return .orange
         }
     }
 
