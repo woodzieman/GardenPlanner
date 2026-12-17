@@ -62,6 +62,29 @@ platform PLATFORM do
   end
 
   # =========================================================================
+  # UPLOAD EXISTING IPA LANE (no rebuild — pairs with export_ipa)
+  # =========================================================================
+  desc "Upload an already-built IPA to TestFlight (optional arg: IPA path)"
+  lane :upload_ipa do
+    ipa = (ARGV[0] && !ARGV[0].empty?) ? ARGV[0] : File.join(ROOT_DIR, "output", "GardenPlanner.ipa")
+    raise "IPA not found at #{ipa}" unless File.exist?(ipa)
+    asc = JSON.parse(File.read(File.join(__dir__, "app_store_connect_api_key.json")))
+    api_key = app_store_connect_api_key(
+      key_id: asc["key_id"],
+      issuer_id: asc["issuer_id"],
+      key_filepath: asc["key"]
+    )
+    pilot(
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      ipa: ipa,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+    UI.message("✅ Existing IPA uploaded — verify state: python3 scratch/asc_check.py")
+  end
+
+  # =========================================================================
   # MANUAL IPA EXPORT LANE (No API key needed — for drag-and-drop upload)
   # Builds and exports an .ipa file to fastlane/output/
   # You can then drag-drop this .ipa into Apple's Developer Portal.
@@ -75,14 +98,14 @@ platform PLATFORM do
       project: XCODE_PROJ,
       export_method: "app-store",
       include_bitcode: false,
-      output_directory: "output",
+      output_directory: File.join(ROOT_DIR, "output"),
       output_name: "GardenPlanner.ipa",
       configuration: "Release",
       clean: true,
       skip_codesigning: false
     )
     
-    ipa_path = "output/GardenPlanner.ipa"
+    ipa_path = File.join(ROOT_DIR, "output", "GardenPlanner.ipa")
     
     if File.exist?(ipa_path)
       file_size = File.size(ipa_path)

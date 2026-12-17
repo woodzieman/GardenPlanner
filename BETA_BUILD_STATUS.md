@@ -1,8 +1,8 @@
 # Garden Planner — Beta Build Status
 
-**Version:** 2.1.0 (build 8)  
-**Status:** ✅ Uploaded to TestFlight — ASC state VALID (internal testing)  
-**Last updated:** 2026-12-16 (`fastlane beta`: build 8 uploaded via pilot; ASC issuer ID fixed in gitignored JSON)
+**Version:** 2.2.0 (build 9)  
+**Status:** 🟡 Built + signed, Transporter-ready IPA at `output/GardenPlanner.ipa`; TestFlight upload **blocked** — every local ASC API key (incl. QN34L3674Y, which authenticated fine at 17:15 for build 8) now returns HTTP 401 NOT_AUTHORIZED. Keys appear revoked/deleted server-side; awaiting regeneration.  
+**Last updated:** 2026-12-16 19:10 (2.2.0 release: 58/58 tests green, clean Release archive + valid Apple Distribution signature, GitHub pushed; upload lane `fastlane upload_ipa` ready for the new key)
 **Repo:** https://github.com/woodzieman/GardenPlanner
 
 ---

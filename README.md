@@ -7,7 +7,7 @@ harvest forecast, garden health score).
 
 - **Stack:** SwiftUI + SwiftData + CloudKit (private DB), ARKit scene depth
 - **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 17+**
-- **Current release:** 2.1.0 (build 8) — on TestFlight (internal testing)
+- **Current release:** 2.2.0 (build 9) — built, signed, TestFlight-ready; upload pending a fresh App Store Connect API key (see BETA_BUILD_STATUS.md)
 - **Tests:** 58 in `GardenPlannerTests` (`xcodebuild test` on iPhone simulator, all green)
 
 ## Build
