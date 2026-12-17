@@ -155,3 +155,16 @@ Top items, in priority order:
 ---
 
 *Method: static scan of all 35 view files (annotations, previews, gestures, fixed sizes, raw colors) plus targeted line-level reads for each finding. Items marked "per 12-16 session" were verified in the prior audit pass and not re-checked line-by-line here.*
+
+---
+
+## 6. Resolution status (appended 2026-12-17, session 4)
+
+Every finding in this audit was remediated on 2026-12-16/17 except two, which
+are scoped and tracked in `TODO.md` (*Scoped engineering tasks*):
+
+| Status | Items |
+|---|---|
+| ✅ Closed | All items except G-10 and G-14 — per-item evidence in the session-3 TODO (`git show cf62a86:TODO.md`) and commit `cf62a86` |
+| 🔧 Open, scoped | **G-10** localization — String Catalog + wrap pass (~600 strings, 35 views); dedicated session once copy is frozen |
+| 🔧 Open, scoped | **G-14** `RemindersView` split — extract permission guidance + per-garden list (pairs with the §9.4 file splits) |

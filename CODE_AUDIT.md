@@ -302,3 +302,17 @@ Spot-check pattern: open Xcode, command-click the `path:line` reference in this 
 - **§9.1** — open `Services/WateringPlanService.swift:139-163` and `Views/WeatherView.swift:212-253` side by side: the same 19-entry `cityMap` literal appears in both files.
 
 If any finding doesn't reproduce when you visit the line, ping me with the specific reference and I'll re-investigate.
+---
+
+## Resolution status (appended 2026-12-17, session 4)
+
+This audit's findings were remediated across the 2026-12-16/17 sessions:
+security fixes (§6), quick wins (§2), notification/Task/badge fixes (§3, §7),
+fail-loud banners (§5), geocode/URL dedup (§9.1–9.2), test-suite build-out
+(§9.5 — 102 → 153 tests), and spike removal (§9.3, session 4).
+
+Still open, scoped in `TODO.md`: §3.2 (LiDAR serial collector — ships with the
+LiDAR-device pass), §4.2/§8.1 (`@Observable` migration), §8.3 remainder
+(canvas/scan-preview semantics + VoiceOver pass), §9.4 (file splits).
+Accepted as-is with documented rationale: §3.3 remainder (`nonisolated(unsafe)`
+— revisit with Swift 6), §7.3 (launch-time sync), §7.4 (badge scan).

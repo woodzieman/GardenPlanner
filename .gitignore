@@ -47,3 +47,6 @@ sdprobe.swift
 .fastlane/
 fastlane/report.xml
 *.dSYM.zip
+
+# Tool-run caches that landed in the repo root (session 4 cleanup)
+Library/
