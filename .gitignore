@@ -25,6 +25,12 @@ DerivedData/
 scratch/
 private_keys/
 
+# Build output staging (audit §9.6 — explicit, not just wildcard coverage)
+output/
+
+# Private signing keys live outside the repo now (~/.private/keys, audit §6.1)
+.private/
+
 # asc artifacts
 .asc/
 

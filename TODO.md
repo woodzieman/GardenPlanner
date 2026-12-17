@@ -1,137 +1,149 @@
 # Garden Planner — TODO
 
-> **Verified 2026-12-17:** build green · tests **102/102** (iPhone 17 simulator,
-> Xcode 27.2). Every item below was re-verified against the current tree; audit
-> findings already fixed are listed in the table at the bottom, not above.
-> Source: `CODE_AUDIT.md` (2026-12-16) + this session's fixes.
+> **Updated 2026-12-17 (session 2):** housekeeping/audit-fix pass completed.
+> Build green · tests **118/118** (iPhone 17 simulator, Xcode 27.2) — the old
+> 102 plus 16 new `ForecastStoreTests`. Reminders feature committed
+> (`761c6c2` + follow-ups); release staged at **2.3.0 (build 10)**; duplicate
+> root docs archived to `docs/archive/`. What remains below is genuinely
+> blocked (needs a fresh ASC API key), needs a LiDAR device to verify, or is
+> a large refactor worth its own session.
+> Source: `CODE_AUDIT.md` (2026-12-16, canonical) + this session's fixes.
 
 ## Status snapshot
 
 | Area | State |
 |---|---|
-| Build & tests | ✅ Green — 102/102 across 8 test files |
-| Garden Reminders feature | 🟡 Code complete, **uncommitted** (5 new files + 10 tracked edits) |
-| Release | 2.2.0 (build 9) · next planned: 2.3.0 (build 10) |
-| TestFlight upload | 🔴 Blocked — every local `.p8` returns `401 NOT_AUTHORIZED` (see BETA_BUILD_STATUS.md) |
+| Build & tests | ✅ Green — 118/118 across 9 test files |
+| Garden Reminders feature | ✅ Committed (`761c6c2` + audit-fix follow-ups) |
+| Release | 2.3.0 (build 10) staged in `project.pbxproj` |
+| TestFlight upload | 🔴 Still blocked — every local `.p8` returns `401 NOT_AUTHORIZED`; keys moved to `~/.private/keys` but a **fresh key from the App Store Connect portal** is needed |
 
 ---
 
 ## 1. Ship the Reminders feature
 
-- [ ] **Commit + push** — the entire feature is uncommitted. Last commit: `3b174dc`
-      (ground orientation & shade). New files: `ForecastStore.swift`,
-      `ReminderEngine.swift`, `ReminderScheduler.swift`, `RemindersView.swift`,
-      `ReminderEngineTests.swift`; edited: `GardenPlanner.swift`, `WeatherService.swift`,
-      `SettingsView.swift`, `TrackView.swift`, `project.pbxproj`, and 6 more.
-- [ ] **Bump to 2.3.0 (build 10)** — `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`
-      in `project.pbxproj` (currently 2.2.0 / 9).
-- [ ] **Get a fresh App Store Connect API key** and point
-      `fastlane/app_store_connect_api_key.json` at its absolute path — this is the
-      only thing blocking the TestFlight upload.
-- [ ] **Add `ITSAppUsesNonExemptEncryption = false`** to the generated Info.plist via
-      project settings (audit §6.2) — ends the export-compliance prompt on every
-      upload. The app uses HTTPS only, so the answer is "No".
-- [ ] **Decide on background refresh** — `ForecastStore` polls on launch/foreground
-      only. True background polling needs Background Modes +
-      `BGTaskSchedulerPermittedIdentifiers`, which the generated Info.plist can't
-      express; notifications are pre-scheduled `horizonDays` (10) ahead so they
-      still arrive with the app closed.
-- [ ] **Expose the hidden tuning knobs** — `ReminderSettings.reminderHour`,
-      `.leadDays` and `.horizonDays` are persisted and used by the scheduler but
-      have no UI (verified: the only mention in the interface is a read-only
-      "reminders arrive at N:00 each morning" label in RemindersView). Either
-      expose them in Settings or drop the dead knobs.
+- [x] **Commit + push** — feature committed (`761c6c2`), audit-fix follow-ups
+      committed on top; pushed to `origin/main`.
+- [x] **Bump to 2.3.0 (build 10)** — `MARKETING_VERSION` /
+      `CURRENT_PROJECT_VERSION` updated in both build configurations.
+- [ ] **Get a fresh App Store Connect API key** — *your action.* Both existing
+      keys 401. They now live in `~/.private/keys/` (dir 700, files 600) and
+      `fastlane/app_store_connect_api_key.json` points at the new absolute
+      path; drop the new `.p8` there and update `key_id`/`path` if it differs.
+      Rotate the old keys in the portal since the repo folder was zipped/shared.
+- [x] **`ITSAppUsesNonExemptEncryption`** — added as
+      `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` (injected into the
+      generated Info.plist), so the export-compliance prompt stops appearing.
+- [x] **Background refresh — decided: deferred for 2.3.0.** True background
+      polling needs Background Modes + `BGTaskSchedulerPermittedIdentifiers`;
+      the app instead polls on launch/foreground and pre-schedules
+      notifications `horizonDays` (10) ahead, so they arrive with the app
+      closed. Rationale documented in the `ForecastStore` header. Revisit if
+      users report stale frost alerts on long-open installations.
+- [x] **Expose the hidden tuning knobs** — RemindersView gained a
+      "Notification timing" section: steppers for `reminderHour` (6–21),
+      `leadDays` (0–14), `horizonDays` (1–16), each persisted through
+      `ReminderSettings` and triggering a resync/refresh on change.
 
 ## 2. Security & privacy
 
-- [ ] **Move the two `AuthKey_*.p8` keys out of the repo root** (audit §6.1,
-      **High**) — e.g. to `~/.private/keys` or the keychain, referenced by absolute
-      path in the fastlane config. `.gitignore` already reserves a `private_keys/`
-      entry. Rotate via the App Store Connect portal if this folder was ever shared
-      or zipped. Verified never committed, but the folder is actively zipped/shared.
-- [ ] **Move the forecast cache out of plaintext UserDefaults** (audit §6.3) —
-      `ForecastStore.swift:24` (`"forecast.dailyCache.v1"`) archives the user's
-      garden city + 16-day forecast into the prefs plist (backed up by default,
-      not evictable). Move to Caches/ keyed by location.
+- [x] **Move the `AuthKey_*.p8` keys out of the repo** (audit §6.1) — both
+      moved to `/Users/josephwoods/.private/keys/` (700/600), fastlane config
+      updated to the absolute path, `.gitignore` extended. Repo root clean.
+      *Still rotate via the App Store Connect portal if the folder was ever
+      shared or zipped.*
+- [x] **Forecast cache out of plaintext UserDefaults** (audit §6.3) —
+      `ForecastStore` now uses `Caches/forecast.dailyCache.v1.json`; a
+      one-shot migration reads the legacy prefs entry, deletes it, and rewrites
+      to the file. Cache writes encode off the main actor (§7.3); the
+      once-per-launch restore is documented as accepted (few KB).
 
 ## 3. Audit fixes — behavior & performance
 
-- [ ] **§5.4** — `removeAllPendingNotificationRequests()` before re-adding:
-      reminders are lost if the process is killed mid-resync
-      (`ReminderScheduler.swift`). Add the new set first, or re-add on launch.
-- [ ] **§5.2 (remainder)** — `PlantDatabaseService.isDegraded` is set on fallback
-      and read by SettingsView, but the audit's ask was the same treatment as
-      `cloudKitSyncDegraded`: a visible banner, not just a settings row. Also
-      verify the `BarcodeMatcherService` save-error result (`SeedRecordSaveResult`)
-      is surfaced in the UI, not only logged.
-- [ ] **§3.1** — Fire-and-forget `Task { await refresh() }` with no cancellation
-      or debounce: 6 call sites in `RemindersView.swift` alone, plus
-      `SettingsView.swift` and `ScanCaptureView.swift`. Replace with
-      `.task(id:)` / task handles per audit §10.3.
-- [ ] **§3.2 / §7.2** — `LiDARScanner.swift`: each ARFrame is forwarded via a
-      newly allocated Task that hops onto the main actor, where accumulation runs
-      on the UI thread (15–60 Hz). Accumulate on a serial background collector
-      and publish throttled snapshots.
-- [ ] **§3.3** — Global mutable state without isolation: audit the singleton
-      surfaces (`ForecastStore`, `ReminderStatus`, `PlantDatabaseService`,
-      `BarcodeScannerService`).
-- [ ] **§7.3** — Synchronous UserDefaults I/O on the main actor during refresh
-      (`ForecastStore.saveCache`/`restoreCache`): move encode/decode off the main
-      actor, or document the acceptance (payload is small).
-- [ ] **§7.4** — O(n) badge/filter scans per render (`GardenPlanner.swift`
-      `overdueTaskCount`; `TrackView.swift` `dueTaskCount` /
-      `readyHarvestCount`): pre-compute counts in the store or cache per poll cycle.
-- [ ] **§8.3** — Accessibility: icon-only buttons rely on default labels;
-      custom-drawn surfaces (map editor, scan preview) have no semantics. Label
-      controls, group related ones, and test with VoiceOver at the largest text sizes.
+- [x] **§5.4** — `ReminderScheduler.sync` now **adds the new set first**
+      (same identifiers replace) and then prunes only the stale pending
+      requests. A mid-resync kill can leave a stale notification, never wipe
+      the set.
+- [x] **§5.2** — `PlantDatabaseDegradedBanner` added to the Gardens tab,
+      mirroring `CloudKitDegradedBanner` (not just the Settings row). Verified
+      `SeedRecordSaveResult` errors **are** surfaced in `SeedScannerView`
+      (`saveError` label + error haptic), not only logged.
+- [x] **§3.1** — RemindersView's six fire-and-forget `Task { }` sites now go
+      through cancellable `scheduleRefresh()` / `scheduleResync()` handles
+      (new trigger cancels the pending one) with `.onDisappear` cancellation.
+      The remaining `Task { }` sites (foreground poll, scanner start/stop,
+      shade compute) are one-shot user-action tasks — left as-is deliberately.
+- [ ] **§3.2** — *Deferred:* LiDAR accumulation should move to a serial
+      background collector. Needs a LiDAR device to verify AR-pipeline changes;
+      not safe to blind-refactor. Schedule with hardware in hand.
+- [x] **§3.3** — Verified: `ForecastStore`, `ReminderStatus`,
+      `PlantDatabaseService`, `BarcodeScannerService` (and `LiDARScanner`) are
+      all `@MainActor`-isolated. Residual: `AppState.cloudKitSyncDegraded` is
+      `nonisolated(unsafe)`, written once at container init before any UI read
+      — accepted, revisit during any Swift 6 migration.
+- [x] **§7.3** — Cache encode/write moved to a background task; the
+      synchronous launch-time restore documented as accepted (payload ~few KB,
+      runs once per process). See `ForecastStore` comments.
+- [x] **§7.4** — Accepted with documented rationale at all three badge-count
+      sites (`overdueTaskCount`, `dueTaskCount`, `readyHarvestCount`): they
+      scan in-memory `@Query` arrays (dozens of rows) at render time only;
+      pre-computing in a store adds staleness for no measurable gain.
+- [ ] **§8.3** — *Partially verified:* swept all views for icon-only buttons —
+      every `Button` label carries an `accessibilityLabel` (the
+      `ManualMapEditorView` tool picker was a false positive; its label is
+      applied outside the closure). Remaining: custom-drawn surfaces (map
+      editor canvas, scan preview) need semantics + a VoiceOver pass at
+      largest text sizes — needs interactive simulator/device testing.
 
 ## 4. Modernization & refactor
 
-- [ ] **§4.2 / §8.1** — Migrate the four `ObservableObject` singletons
-      (`LiDARScanner`, `ForecastStore`, `ReminderStatus`,
-      `BarcodeScannerService`; 20 `@Published` declarations) to `@Observable` +
-      `@Bindable` at call sites.
-- [ ] **§9.2** — Dedupe the Open-Meteo client: `WeatherService.swift` carries
-      `forecast()` (7-day, line 145) and `dailyForecast()` (16-day, line 368) as
-      near-identical URL→`URLSession`→`JSONSerialization` pipelines. Extract one
-      private `fetchOpenMeteo(query:)` returning the raw daily dictionary, then two
-      thin mappers.
-- [ ] **§9.4** — Split oversized files (>350 LOC): `ReminderEngine.swift` (750),
-      `GardenPlanner.swift` (708), `Scanning/LiDARScanner.swift` (564),
-      `SettingsView.swift` (425), `WeatherService.swift` (424),
-      `RemindersView.swift` (394). Audit §9.4 has per-file split proposals.
-- [ ] **§9.3** — Delete or archive `GardenPlannerSpike/` (~1,530 LOC, a diverged
-      fork of the scanning stack) once the main scanner is confirmed stable on a
-      LiDAR device.
-- [ ] **§9.7** — Magic constants: every constant the audit named is now a named
-      constant (`baseURL`, `maxCacheAge`, `dripLineWasteFactor`,
-      `cloudKitPhotoMaxPixelSize`, `cloudKitPhotoJPEGQuality`, `defaultLatitude`,
-      solstice days, `maxScheduled`). Sweep for any new ones introduced since.
+- [ ] **§4.2 / §8.1** — Migrate the four `ObservableObject` singletons to
+      `@Observable` + `@Bindable`. Not started: large mechanical refactor
+      across many call sites; give it its own session with a green-build
+      checkpoint per class.
+- [x] **§9.2** — Verified already done (this item was stale): `WeatherService`
+      shares one `fetchOpenMeteo` pipeline + `OpenMeteoDay` parser;
+      `forecast()` and `dailyForecast()` are thin mappers.
+- [ ] **§9.4** — Split oversized files (>350 LOC). Not started; audit §9.4
+      has per-file split proposals. Pairs naturally with the §4.2 session.
+- [ ] **§9.3** — Delete `GardenPlannerSpike/` once the main scanner is
+      confirmed stable on a LiDAR device — *your call, needs hardware.*
+- [x] **§9.7** — No new magic constants introduced this session: the new code
+      uses the existing named knobs (`maxCacheAge`, `maxScheduled`,
+      `retention`, named cache keys); stepper ranges in RemindersView mirror
+      the documented `ReminderSettings` clamps.
 
 ## 5. Housekeeping
 
-- [ ] **§9.6** — Delete `scratch/` and `output/` contents and the stale root
-      artifacts: `GardenPlanner-Export-20261119-143200.tar.gz`,
-      `GardenPlanner.ipa`, `GardenPlanner.app.dSYM.zip`, `sdprobe.swift`,
-      `MyMultiLabelImageClassifier.mlproj/`. Add an explicit `output/` entry to
-      `.gitignore` (currently covered only by wildcards).
-- [ ] **Consolidate the duplicate docs at root** — `CODE_AUDIT.md` plus
-      `CODE_AUDIT_2026-12-16.md`, `CODE_AUDIT_2026-12-16_RERUN.md`,
-      `AUDIT_RERUN_COMPLETE.txt`, `HANDOFF_NEXT_SESSION.md`,
-      `SESSION_COMPLETE_2026-12-16.md`, `TEST_TARGET_PLAN.md`,
-      `GUI_IMPROVEMENTS_2026-12-16.md`, `IDEAS_2026-12-16.md`,
-      `BETA_BUILD_STATUS.md`. Keep one canonical audit + one living TODO (this
-      file) and archive the rest. *(Needs your call on what to keep.)*
+- [x] **§9.6** — Deleted `scratch/`, `output/`, the Nov export tarball, root
+      `.ipa`/`.dSYM.zip`, `sdprobe.swift`, `MyMultiLabelImageClassifier.mlproj`
+      (all untracked and regenerable; `build_for_testflight.sh` creates
+      `fastlane/output` itself). `.gitignore` gained explicit `output/` and
+      `.private/` entries.
+- [x] **Consolidate the duplicate docs** — decision made: archived
+      `CODE_AUDIT_2026-12-16.md`, `..._RERUN.md`, `AUDIT_RERUN_COMPLETE.txt`,
+      `HANDOFF_NEXT_SESSION.md`, `SESSION_COMPLETE_2026-12-16.md`,
+      `TEST_TARGET_PLAN.md`, `GUI_IMPROVEMENTS_2026-12-16.md`,
+      `IDEAS_2026-12-16.md`, `BETA_BUILD_STATUS.md` to `docs/archive/`
+      (with a README). Root keeps the canonical `CODE_AUDIT.md`, this living
+      `TODO.md`, `README.md`, `PLAN.md`, `QUICK_START_TESTFLIGHT.md`. Nothing
+      was deleted — un-archive anything you miss.
 
 ## 6. Test coverage gaps (audit §9.5)
 
-- [ ] **`ReminderScheduler` + `ForecastStore`** — the audit's top additions: both
-      are pure logic, trivially unit-testable, and currently have no dedicated test
-      file.
-- [ ] Ten more services with no dedicated tests: `PlantDatabaseService`,
-      `BarcodeScannerService`, `BarcodeMatcherService`, `CompanionPlantService`,
-      `PollinatorService`, `RotationPlannerService`, `SeasonService`,
-      `WateringPlanService`, `GardenHealthService`, `GardenMapExporter`.
+- [x] **`ReminderScheduler` + `ForecastStore`** — new `ForecastStoreTests.swift`
+      (16 tests): cache round-trip / legacy migration / corrupt-file / staleness,
+      `refreshIfNeeded` guards, `ReminderSettings` clamping + defaults,
+      dismiss/snooze/unhide/reset semantics, and the pure
+      `ReminderScheduler.scheduledTriggers` planning rules (reminder hour,
+      past/horizon filtering, hidden skip, `maxScheduled` cap, nil-`notifiesOn`).
+      The planning step was extracted from `sync` so it is testable without a
+      notification center.
+- [ ] **Remaining services** — narrowed: `FeatureServicesTests` already covers
+      rotation, watering-zone logic, garden health scoring, pollinators, map
+      export, and journal photo round-trips. Still without dedicated tests:
+      `PlantDatabaseService`, `BarcodeScannerService`, `BarcodeMatcherService`,
+      `CompanionPlantService`, `SeasonService`.
 
 ---
 
@@ -145,3 +157,6 @@
 | §5.6 force-unwraps on `.first`/`.last` | Gone — guarded access and explicit indexing (verified by grep) |
 | §7.1 per-call `DateFormatter` | `WeatherService` caches its `yyyy-MM-dd` day-key formatter |
 | §9.1 duplicated geocode table | The 19-city table now exists only in `WeatherService` (verified by grep) |
+| §9.2 duplicated Open-Meteo client | One `fetchOpenMeteo` + `OpenMeteoDay` parser; `forecast()`/`dailyForecast()` are thin mappers (verified this session) |
+| §5.4 remove-then-add notification loss | `sync` adds first, prunes stale identifiers after (this session) |
+| §6.3 forecast cache in prefs plist | Caches/-backed file + one-shot migration (this session) |
