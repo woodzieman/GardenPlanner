@@ -250,6 +250,13 @@ struct DrawingCanvas: View {
     }
     
     /// G-7: the drawing surface with the zoom/pan draw transform applied.
+    ///
+    /// §8.3 (code side): a SwiftUI `Canvas` is custom-drawn — VoiceOver sees
+    /// one opaque surface with no children. Expose it as a single accessibility
+    /// element with a state summary (active tool, points placed, zoom, pan
+    /// mode) so screen-reader users know what the canvas holds and how it is
+    /// transformed. The toolbar buttons around it remain individually
+    /// accessible; this covers the drawing surface itself.
     @ViewBuilder
     private var canvas: some View {
         Canvas { context, size in
@@ -271,6 +278,26 @@ struct DrawingCanvas: View {
                 drawFreehand(context, rect)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Map drawing canvas"))
+        .accessibilityValue(canvasAccessibilitySummary)
+        .accessibilityHint(Text("Tap to place points. In freehand mode, drag to draw. Pinch to zoom."))
+    }
+    
+    /// VoiceOver summary of the current drawing state (audit §8.3).
+    private var canvasAccessibilitySummary: Text {
+        let modeName: String
+        switch mode {
+        case .rectangle: modeName = String(localized: "Rectangle")
+        case .polygon: modeName = String(localized: "Polygon")
+        case .freehand: modeName = String(localized: "Freehand")
+        }
+        let placed = points.count
+        let zoomPercent = Int((zoom * 100).rounded())
+        if panMode {
+            return Text("\(modeName) tool. \(placed) points placed. Zoom \(zoomPercent) percent. Panning: one finger moves the map.")
+        }
+        return Text("\(modeName) tool. \(placed) points placed. Zoom \(zoomPercent) percent.")
     }
     
     /// G-7: screen location → untransformed canvas location (inverse of the draw transform).

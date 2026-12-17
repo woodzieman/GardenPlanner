@@ -56,6 +56,14 @@ struct ScanCaptureView: View {
                                 .background(.ultraThinMaterial, in: Capsule())
                         }
                     }
+                    // §8.3 (code side): the ARView preview is a live camera
+                    // surface — opaque to VoiceOver. Expose the capture state
+                    // as one accessibility element (the battery-saver badge is
+                    // folded into the summary since children are ignored).
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("Garden scan camera preview"))
+                    .accessibilityValue(previewAccessibilityValue)
+                    .accessibilityHint(Text("Use the buttons below to start, stop, or resume scanning."))
 
                 // Status
                 statusLabel
@@ -274,10 +282,37 @@ struct ScanCaptureView: View {
 
     private var scanButtonTitle: String {
         switch scanner.status {
-        case .capturing: return "Stop Scan"
-        case .paused: return "Resume Scan"
-        default: return "Start Scan"
+        case .capturing: return String(localized: "Stop Scan")
+        case .paused: return String(localized: "Resume Scan")
+        default: return String(localized: "Start Scan")
         }
+    }
+
+    /// VoiceOver summary of the live capture state (audit §8.3). Mirrors the
+    /// visible status label so a screen-reader user gets the same information
+    /// from the preview itself.
+    private var previewAccessibilityValue: Text {
+        var summary: Text
+        switch scanner.status {
+        case .idle:
+            summary = Text("Ready. No scan in progress.")
+        case .capturing:
+            summary = Text("Scanning. \(Int((scanner.progress * 100).rounded())) percent of the point cloud captured.")
+        case .paused:
+            summary = Text("Scan paused. Return to the app to continue.")
+        case .pointCloudFull:
+            summary = Text("Point cloud full. Finishing the scan.")
+        case .processing:
+            summary = Text("Processing the scan into a map.")
+        case .ready:
+            summary = Text("Scan complete. \(scanner.pointCloud.count) points captured.")
+        case .error(let message):
+            summary = Text("Scan error. \(message)")
+        }
+        if batterySaver {
+            summary = summary + Text(" Battery saver on.")
+        }
+        return summary
     }
 
     @ViewBuilder
