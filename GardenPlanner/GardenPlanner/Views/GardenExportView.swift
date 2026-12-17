@@ -131,7 +131,7 @@ struct GardenExportView: View {
                 try modelContext.save()
                 // Confirm via alert and keep the sheet open until the user
                 // taps Done (the old inline text was dismissed unseen).
-                importSummary = "Imported \(garden.name) — \(garden.surfaceZones.count) zone(s), \(garden.plantInstances.count) plant(s)."
+                importSummary = "Imported \(garden.name) — \(garden.surfaceZones?.count ?? 0) zone(s), \(garden.plantInstances?.count ?? 0) plant(s)."
             } catch {
                 errorMessage = "Import failed: \(error.localizedDescription)"
             }
@@ -142,7 +142,7 @@ struct GardenExportView: View {
 
     /// Best-effort: give imported plants a resolved `variety` via the DB.
     private func assignVarieties(in garden: Garden) {
-        for plant in garden.plantInstances {
+        for plant in (garden.plantInstances ?? []) {
             if let variety = PlantDatabaseService.shared.search(query: plant.varietyName).first {
                 plant.variety = variety
             }

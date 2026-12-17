@@ -52,7 +52,7 @@ struct HarvestForecastView: View {
 
     private func allItems(_ garden: Garden) -> [ForecastItem] {
         let db = PlantDatabaseService.shared.loadVarietiesSync()
-        return garden.plantInstances
+        return (garden.plantInstances ?? [])
             .filter { $0.status != .dead && $0.status != .harvested }
             .map { plant in
                 let variety = plant.variety ?? db.first { $0.name == plant.varietyName }

@@ -19,7 +19,7 @@ struct TrackView: View {
     private var readyHarvestCount: Int {
         let now = Date()
         return gardens.reduce(0) { partial, garden in
-            partial + garden.plantInstances.filter { plant in
+            partial + (garden.plantInstances ?? []).filter { plant in
                 guard let harvest = plant.harvestDate, harvest <= now else { return false }
                 return plant.status != .dead && plant.status != .harvested
             }.count

@@ -127,7 +127,7 @@ struct GardenHealthService {
     /// to fill gaps when an instance has no linked variety.
     static func report(for garden: Garden) -> Report {
         var inputs = Inputs()
-        let active = garden.plantInstances.filter { $0.status != .dead && $0.status != .harvested }
+        let active = (garden.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
         let db = PlantDatabaseService.shared.loadVarietiesSync()
 
         func variety(for plant: PlantInstance) -> Variety? {
@@ -154,8 +154,8 @@ struct GardenHealthService {
         inputs.companionConflicts = CompanionPlantService.conflicts(among: names)
 
         // 3. Density: required footprint (quantity × spacing²) vs zone area.
-        for zone in garden.surfaceZones where zone.isPlantable && zone.area > 0 {
-            let plants = zone.plantInstances.filter { $0.status != .dead && $0.status != .harvested }
+        for zone in (garden.surfaceZones ?? []) where zone.isPlantable && zone.area > 0 {
+            let plants = (zone.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
             guard !plants.isEmpty else { continue }
             let requiredCM2 = plants.reduce(0.0) { sum, plant in
                 let spacing = variety(for: plant)?.spacing ?? 15.0

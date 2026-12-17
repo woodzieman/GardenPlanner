@@ -33,7 +33,7 @@ struct RotationPlannerView: View {
                     if selectedGarden != nil && selectedGardenID == nil {
                         Text("Pick a garden to plan its rotation.")
                             .foregroundStyle(.secondary)
-                    } else if let garden = selectedGarden {
+                    } else if selectedGarden != nil {
                         rotationCycleSection
 
                         if plans.isEmpty {

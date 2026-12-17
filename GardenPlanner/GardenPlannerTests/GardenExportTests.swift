@@ -13,14 +13,14 @@ final class GardenExportTests: XCTestCase {
         let bed = SurfaceZone(name: "Bed", surfaceType: .gardenBed, polygonPoints: [[0, 0], [1, 0], [1, 1], [0, 1]])
         let path = SurfaceZone(name: "Path", surfaceType: .path)
         let raised = SurfaceZone(name: "Raised", surfaceType: .raisedBed)
-        garden.surfaceZones.append(contentsOf: [bed, path, raised])
+        garden.surfaceZones = [bed, path, raised]
 
         let tomato = PlantInstance(varietyName: "Tomatoes", quantity: 3)
         tomato.zone = raised   // index 2 — the case v1 flattened to the first zone
         let basil = PlantInstance(varietyName: "Basil", quantity: 2)
         basil.zone = bed       // index 0
         let loose = PlantInstance(varietyName: "Dandelion", quantity: 1)  // no zone
-        garden.plantInstances.append(contentsOf: [tomato, basil, loose])
+        garden.plantInstances = [tomato, basil, loose]
         return garden
     }
 
@@ -55,9 +55,9 @@ final class GardenExportTests: XCTestCase {
 
         // Re-import preserves zone membership instead of flattening (audit §4.1).
         let imported = GardenExportService.makeGarden(from: export)
-        let importedTomato = try XCTUnwrap(imported.plantInstances.first { $0.varietyName == "Tomatoes" })
-        let importedBasil = try XCTUnwrap(imported.plantInstances.first { $0.varietyName == "Basil" })
-        let importedLoose = try XCTUnwrap(imported.plantInstances.first { $0.varietyName == "Dandelion" })
+        let importedTomato = try XCTUnwrap((imported.plantInstances ?? []).first { $0.varietyName == "Tomatoes" })
+        let importedBasil = try XCTUnwrap((imported.plantInstances ?? []).first { $0.varietyName == "Basil" })
+        let importedLoose = try XCTUnwrap((imported.plantInstances ?? []).first { $0.varietyName == "Dandelion" })
         XCTAssertEqual(importedTomato.zone?.name, "Raised")
         XCTAssertEqual(importedBasil.zone?.name, "Bed")
         // Zone-less plant falls back to the first *plantable* zone.
@@ -81,7 +81,7 @@ final class GardenExportTests: XCTestCase {
         XCTAssertNil(export.plants.first?.zoneIndex)
 
         let imported = GardenExportService.makeGarden(from: export)
-        XCTAssertEqual(imported.plantInstances.first?.zone?.name, "Bed")
+        XCTAssertEqual((imported.plantInstances ?? []).first?.zone?.name, "Bed")
     }
 
     func testDecodeGarbageReturnsNil() {

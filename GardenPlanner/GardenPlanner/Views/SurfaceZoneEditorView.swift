@@ -170,7 +170,7 @@ struct SurfaceZoneEditorView: View {
                                 windExposure: windExposure,
                                 notes: notes
                             )
-                            garden.surfaceZones.append(newZone)
+                            garden.surfaceZones = (garden.surfaceZones ?? []) + [newZone]
                             modelContext.insert(newZone)
                             // GUI #6: tactile save confirmation.
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()

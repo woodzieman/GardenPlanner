@@ -141,7 +141,7 @@ struct ManualMapEditorView: View {
             wetness: .moderate
         )
         
-        garden.surfaceZones.append(newZone)
+        garden.surfaceZones = (garden.surfaceZones ?? []) + [newZone]
         modelContext.insert(newZone)
         dismiss()
     }

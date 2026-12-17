@@ -104,11 +104,11 @@ enum WateringPlanService {
         let minHumidity = window.map(\.humidity).min() ?? 50
         let db = PlantDatabaseService.shared.loadVarietiesSync()
 
-        return garden.surfaceZones
+        return (garden.surfaceZones ?? [])
             .filter { $0.isPlantable }
             .sorted { ($0.name ?? "") < ($1.name ?? "") }
             .compactMap { zone -> ZoneWateringPlan? in
-                let active = zone.plantInstances.filter { $0.status != .dead && $0.status != .harvested }
+                let active = (zone.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
                 guard !active.isEmpty else { return nil }
 
                 let needs = active.compactMap { plant -> WaterNeed? in

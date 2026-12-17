@@ -45,11 +45,11 @@ struct LayoutEditorView: View {
         List {
             // Surface zones section
             Section("Surface Zones") {
-                if garden.surfaceZones.isEmpty {
+                if (garden.surfaceZones ?? []).isEmpty {
                     Text("No zones yet. Start with a scan or add manually.")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(garden.surfaceZones) { zone in
+                    ForEach(garden.surfaceZones ?? []) { zone in
                         zoneRow(zone, in: garden)
                             .onTapGesture {
                                 editingZone = zone
@@ -58,7 +58,7 @@ struct LayoutEditorView: View {
                     }
                     .onDelete { indexSet in
                         // GUI #8: zone deletion used to be instant and silent.
-                        pendingZoneDeletes = indexSet.compactMap { garden.surfaceZones[safe: $0] }
+                        pendingZoneDeletes = indexSet.compactMap { (garden.surfaceZones ?? [])[safe: $0] }
                         if !pendingZoneDeletes.isEmpty { showZoneDeleteConfirm = true }
                     }
                 }
@@ -84,11 +84,11 @@ struct LayoutEditorView: View {
             
             // Plant instances section
             Section("Planted") {
-                if garden.plantInstances.isEmpty {
+                if (garden.plantInstances ?? []).isEmpty {
                     Text("No plants placed yet. Tap a zone to plant.")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(garden.plantInstances) { plant in
+                    ForEach(garden.plantInstances ?? []) { plant in
                         HStack {
                             Text(plant.variety?.name ?? plant.varietyName)
                             Spacer()
@@ -200,7 +200,7 @@ struct LayoutEditorView: View {
             Spacer()
             
             // Show a warning badge if any plant in this zone has light/wetness issues.
-            let warnings = garden.plantInstances.filter { $0.zone?.id == zone.id && $0.isWarning }.count
+            let warnings = (garden.plantInstances ?? []).filter { $0.zone?.id == zone.id && $0.isWarning }.count
             if warnings > 0 {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .accessibilityLabel("\(warnings) plant warning(s)")

@@ -25,7 +25,7 @@ struct PlantingHealthView: View {
 
     private var selectedNames: [String] {
         guard let garden = selectedGarden else { return [] }
-        let names = garden.plantInstances
+        let names = (garden.plantInstances ?? [])
             .map { $0.variety?.name ?? $0.varietyName }
             .filter { !$0.isEmpty }
         return Array(Set(names))

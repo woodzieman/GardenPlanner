@@ -120,7 +120,7 @@ struct GardenMapContent: View {
 
     private var footer: some View {
         HStack {
-            Text("Zones: \(garden.surfaceZones.count)")
+            Text("Zones: \(garden.surfaceZones?.count ?? 0)")
             Text("· Plants: \(garden.plantCount)")
             Text("· Area: \((garden.profile?.units ?? .metric).areaString(garden.totalArea))")
         }
@@ -152,13 +152,13 @@ struct GardenMapContent: View {
         var minY = CGFloat(inf)
         var maxY = CGFloat(-inf)
 
-        for zone in garden.surfaceZones {
+        for zone in (garden.surfaceZones ?? []) {
             for p in zone.polygonPoints where p.count >= 2 {
                 minX = min(minX, CGFloat(p[0])); maxX = max(maxX, CGFloat(p[0]))
                 minY = min(minY, CGFloat(p[1])); maxY = max(maxY, CGFloat(p[1]))
             }
         }
-        for plant in garden.plantInstances {
+        for plant in (garden.plantInstances ?? []) {
             if let x = plant.x, let y = plant.y {
                 minX = min(minX, CGFloat(x)); maxX = max(maxX, CGFloat(x))
                 minY = min(minY, CGFloat(y)); maxY = max(maxY, CGFloat(y))
@@ -178,7 +178,7 @@ struct GardenMapContent: View {
 
         return Canvas { context, _ in
             // Zones: filled + stroked polygons, named at their centroid.
-            for zone in garden.surfaceZones where zone.polygonPoints.count >= 3 {
+            for zone in (garden.surfaceZones ?? []) where zone.polygonPoints.count >= 3 {
                 var path = Path()
                 for (i, p) in zone.polygonPoints.enumerated() where p.count >= 2 {
                     let pt = world(p[0], p[1])
@@ -198,7 +198,7 @@ struct GardenMapContent: View {
 
             // Plants: colored dot (orange when the placement has a light/wetness warning)
             // with the variety name beside it.
-            for plant in garden.plantInstances {
+            for plant in (garden.plantInstances ?? []) {
                 guard let x = plant.x, let y = plant.y else { continue }
                 let p = world(x, y)
                 context.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)),

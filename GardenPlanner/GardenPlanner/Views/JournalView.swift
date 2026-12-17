@@ -75,7 +75,7 @@ struct JournalView: View {
     
     private func availablePlants() -> [String] {
         guard let garden = try? modelContext.fetch(FetchDescriptor<Garden>()).first else { return [] }
-        return garden.plantInstances.map { $0.varietyName }
+        return (garden.plantInstances ?? []).map { $0.varietyName }
     }
     
 }

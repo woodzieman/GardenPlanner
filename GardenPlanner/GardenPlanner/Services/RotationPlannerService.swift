@@ -117,11 +117,11 @@ enum RotationPlannerService {
             plant.variety ?? db.first { $0.name == plant.varietyName }
         }
 
-        return garden.surfaceZones
-            .filter { $0.isPlantable && !$0.plantInstances.isEmpty }
+        return (garden.surfaceZones ?? [])
+            .filter { $0.isPlantable && !($0.plantInstances ?? []).isEmpty }
             .sorted { ($0.name ?? "") < ($1.name ?? "") }
             .map { zone in
-                let active = zone.plantInstances.filter { $0.status != .dead && $0.status != .harvested }
+                let active = (zone.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
                 var groups: [RotationGroup] = []
                 var repeats: [String] = []
                 var notes: [String] = []

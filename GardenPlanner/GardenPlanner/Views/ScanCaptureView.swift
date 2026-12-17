@@ -164,7 +164,7 @@ struct ScanCaptureView: View {
             boundary: map.boundary,
             processed: true
         )
-        target.scans.append(scan)
+        target.scans = (target.scans ?? []) + [scan]
         target.lastScanDate = scan.capturedDate
         
         try? modelContext.save()

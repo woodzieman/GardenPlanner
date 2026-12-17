@@ -112,7 +112,7 @@ final class PlanBlockTests: XCTestCase {
 
         let garden = Garden(name: "Test Garden")
         let zone = SurfaceZone(name: "Bed", surfaceType: .gardenBed)
-        garden.surfaceZones.append(zone)
+        garden.surfaceZones = (garden.surfaceZones ?? []) + [zone]
         context.insert(garden)
 
         let block = PlanBlock(
@@ -124,6 +124,6 @@ final class PlanBlockTests: XCTestCase {
         XCTAssertEqual(created.count, 1)
         XCTAssertEqual(created.first?.varietyName, variety.name)
         XCTAssertEqual(created.first?.zone?.id, zone.id)
-        XCTAssertEqual(garden.plantInstances.count, 1)
+        XCTAssertEqual((garden.plantInstances ?? []).count, 1)
     }
 }

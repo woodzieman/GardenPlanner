@@ -72,7 +72,7 @@ struct WeatherView: View {
             
             // Watering advice (derived from the forecast above — no extra API;
             // WeatherKit evaluated & deferred, see HANDOFF_NEXT_SESSION.md)
-            let watering = WeatherService.wateringAdvice(forecast: forecast, plants: garden.plantInstances)
+            let watering = WeatherService.wateringAdvice(forecast: forecast, plants: garden.plantInstances ?? [])
             if !watering.isEmpty {
                 Section("Watering") {
                     ForEach(watering) { item in

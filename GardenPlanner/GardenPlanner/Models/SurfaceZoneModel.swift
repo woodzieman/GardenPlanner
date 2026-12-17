@@ -20,7 +20,8 @@ class SurfaceZone: Identifiable {
 
     // MARK: - Relationships
     @Relationship(inverse: \Garden.surfaceZones) var garden: Garden?
-    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance] = []
+    // CloudKit requires all relationships optional — see Garden.surfaceZones note.
+    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]? = []
     
     // MARK: - Computed
     

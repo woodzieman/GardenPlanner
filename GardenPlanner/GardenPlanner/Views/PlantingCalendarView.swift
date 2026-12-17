@@ -57,12 +57,12 @@ struct PlantingCalendarView: View {
             }
             
             Section("My Planted Crops") {
-                if garden.plantInstances.isEmpty {
+                if (garden.plantInstances ?? []).isEmpty {
                     Text("Nothing planted yet. Add plants in the Layout tab to see their schedule here.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(garden.plantInstances) { plant in
+                    ForEach(garden.plantInstances ?? []) { plant in
                         plantedCropRow(plant)
                     }
                 }

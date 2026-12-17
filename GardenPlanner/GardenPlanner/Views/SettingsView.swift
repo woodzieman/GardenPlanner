@@ -316,7 +316,7 @@ struct ManageGardensSheet: View {
                         
                         Spacer()
                         
-                        Text("\(garden.surfaceZones.count) zones · \(garden.plantInstances.count) plants")
+                        Text("\(garden.surfaceZones?.count ?? 0) zones · \(garden.plantInstances?.count ?? 0) plants")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

@@ -192,14 +192,14 @@ struct PlanApplySheet: View {
 
                 if let garden = selectedGarden {
                     Section("Zone") {
-                        if garden.surfaceZones.filter({ $0.isPlantable }).isEmpty {
+                        if (garden.surfaceZones ?? []).filter({ $0.isPlantable }).isEmpty {
                             Text("No plantable zones yet. Add a garden bed or raised bed in the Layout tab.")
                                 .font(Font.gardenCaption)
                                 .foregroundStyle(.secondary)
                         } else {
                             Picker("Zone", selection: $selectedZoneID) {
                                 Text("Select").tag(nil as UUID?)
-                                ForEach(garden.surfaceZones.filter({ $0.isPlantable })) { zone in
+                                ForEach((garden.surfaceZones ?? []).filter({ $0.isPlantable })) { zone in
                                     Text(zone.name ?? zone.surfaceType.rawValue).tag(zone.id)
                                 }
                             }
@@ -242,7 +242,7 @@ struct PlanApplySheet: View {
 
     private var canApply: Bool {
         guard let garden = selectedGarden, selectedZoneID != nil else { return false }
-        return garden.surfaceZones.contains { $0.isPlantable && $0.id == selectedZoneID }
+        return (garden.surfaceZones ?? []).contains { $0.isPlantable && $0.id == selectedZoneID }
     }
 
     private var selectedGarden: Garden? {
@@ -251,12 +251,12 @@ struct PlanApplySheet: View {
 
     private func selectFirstZoneIfNeeded() {
         guard selectedZoneID == nil, let garden = selectedGarden,
-              let firstPlantable = garden.surfaceZones.first(where: { $0.isPlantable }) else { return }
+              let firstPlantable = (garden.surfaceZones ?? []).first(where: { $0.isPlantable }) else { return }
         selectedZoneID = firstPlantable.id
     }
 
     private func apply() {
-        guard let garden = selectedGarden, let zone = garden.surfaceZones.first(where: { $0.id == selectedZoneID }) else { return }
+        guard let garden = selectedGarden, let zone = (garden.surfaceZones ?? []).first(where: { $0.id == selectedZoneID }) else { return }
 
         let created = block.apply(to: zone, in: garden, context: modelContext)
         try? modelContext.save()

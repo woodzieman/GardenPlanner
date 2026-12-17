@@ -21,15 +21,15 @@ enum SeasonService {
         var id: Int { year }
         var seasonTitle: String { "\(year)" }
 
-        var scanCount: Int { gardens.reduce(0) { $0 + $1.scans.count } }
-        var plantCount: Int { gardens.reduce(0) { $0 + $1.plantInstances.count } }
+        var scanCount: Int { gardens.reduce(0) { $0 + ($1.scans ?? []).count } }
+        var plantCount: Int { gardens.reduce(0) { $0 + ($1.plantInstances ?? []).count } }
         var plantableZoneCount: Int { gardens.reduce(0) { $0 + $1.plantableZoneCount } }
         var totalArea: Double { gardens.reduce(0) { $0 + $1.totalArea } }
 
         /// Latest activity across all gardens in the season.
         var latestDate: Date? {
             let dates = gardens.flatMap { garden in
-                [garden.createdDate] + garden.scans.map(\.capturedDate)
+                [garden.createdDate] + (garden.scans ?? []).map(\.capturedDate)
             }
             return dates.max()
         }
@@ -64,15 +64,15 @@ enum SeasonService {
     @discardableResult
     static func restore(from season: SeasonSnapshot, into target: Garden, context: ModelContext) -> Int {
         // Provenance ids already present in target -> skip (idempotent restore).
-        let existingZoneOrigins = Set(target.surfaceZones.compactMap(\.restoredFromGardenID))
-        let existingPlantOrigins = Set(target.plantInstances.compactMap(\.restoredFromGardenID))
+        let existingZoneOrigins = Set((target.surfaceZones ?? []).compactMap(\.restoredFromGardenID))
+        let existingPlantOrigins = Set((target.plantInstances ?? []).compactMap(\.restoredFromGardenID))
 
         // Map source-zone id -> new zone copy in target, to re-link restored plants.
         var zoneCopyByID: [UUID: SurfaceZone] = [:]
 
         var restoredCount = 0
         for source in season.gardens where source.id != target.id {
-            for zone in source.surfaceZones where !existingZoneOrigins.contains(zone.id) {
+            for zone in (source.surfaceZones ?? []) where !existingZoneOrigins.contains(zone.id) {
                 let copy = SurfaceZone(
                     name: zone.name,
                     surfaceType: zone.surfaceType,
@@ -86,11 +86,11 @@ enum SeasonService {
                     id: UUID()
                 )
                 copy.restoredFromGardenID = zone.id
-                target.surfaceZones.append(copy)
+                target.surfaceZones = (target.surfaceZones ?? []) + [copy]
                 zoneCopyByID[zone.id] = copy
                 restoredCount += 1
             }
-            for plant in source.plantInstances where !existingPlantOrigins.contains(plant.id) {
+            for plant in (source.plantInstances ?? []) where !existingPlantOrigins.contains(plant.id) {
                 let copy = PlantInstance(
                     varietyName: plant.varietyName,
                     quantity: plant.quantity,
@@ -109,7 +109,7 @@ enum SeasonService {
                 if let sourceZone = plant.zone, let copyOfZone = zoneCopyByID[sourceZone.id] {
                     copy.zone = copyOfZone
                 }
-                target.plantInstances.append(copy)
+                target.plantInstances = (target.plantInstances ?? []) + [copy]
                 restoredCount += 1
             }
         }
@@ -123,14 +123,14 @@ enum SeasonService {
     /// Number of zones + plants that a restore would ADD (i.e. not already restored).
     /// Used to preview the action before the user confirms.
     static func restoreCount(for season: SeasonSnapshot, into target: Garden) -> Int {
-        let existingZoneOrigins = Set(target.surfaceZones.compactMap(\.restoredFromGardenID))
-        let existingPlantOrigins = Set(target.plantInstances.compactMap(\.restoredFromGardenID))
+        let existingZoneOrigins = Set((target.surfaceZones ?? []).compactMap(\.restoredFromGardenID))
+        let existingPlantOrigins = Set((target.plantInstances ?? []).compactMap(\.restoredFromGardenID))
         var count = 0
         for source in season.gardens where source.id != target.id {
-            for zone in source.surfaceZones where !existingZoneOrigins.contains(zone.id) {
+            for zone in (source.surfaceZones ?? []) where !existingZoneOrigins.contains(zone.id) {
                 count += 1
             }
-            for plant in source.plantInstances where !existingPlantOrigins.contains(plant.id) {
+            for plant in (source.plantInstances ?? []) where !existingPlantOrigins.contains(plant.id) {
                 count += 1
             }
         }

@@ -12,11 +12,15 @@ class Garden: Identifiable {
     
     // MARK: - Relationships
     
-    // CloudKit requires relationships to be optional with defaults + inverses
-    // (audit re-run 2026-12-16: missing these failed container validation).
-    @Relationship(deleteRule: .cascade) var surfaceZones: [SurfaceZone] = []
-    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance] = []
-    @Relationship(deleteRule: .cascade) var scans: [Scan] = []
+    // CloudKit requires ALL relationships to be optional (HANDOFF top priority,
+    // fixed 2026-12-16): a non-optional [T] fails container validation with
+    // "CloudKit integration requires that all relationships be optional".
+    // To-many arrays are therefore declared [T]? with an empty-array default;
+    // every reader must coalesce (`?? []`) and every mutation must use
+    // read-modify-write assignment (in-place `?.append` is not reliably tracked).
+    @Relationship(deleteRule: .cascade) var surfaceZones: [SurfaceZone]? = []
+    @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]? = []
+    @Relationship(deleteRule: .cascade) var scans: [Scan]? = []
     // Plain (non-relationship) property; Profile fields are stored inline with the garden.
     // CloudKit does not support unique constraints; UUIDs are already globally unique.
     // Inverse lives on Profile.gardens (declaring it on both sides creates a
@@ -26,15 +30,15 @@ class Garden: Identifiable {
     // MARK: - Computed
     
     var totalArea: Double {
-        surfaceZones.reduce(0) { $0 + $1.area }
+        (surfaceZones ?? []).reduce(0) { $0 + $1.area }
     }
     
     var plantableZoneCount: Int {
-        surfaceZones.filter { $0.isPlantable }.count
+        (surfaceZones ?? []).filter { $0.isPlantable }.count
     }
     
     var plantCount: Int {
-        plantInstances.count
+        (plantInstances ?? []).count
     }
     
     // MARK: - Initialization
@@ -73,7 +77,7 @@ extension Garden {
     /// (Zone-based: a plant is flagged when its variety's sun or moisture
     /// requirement doesn't match the zone's environment.)
     var flaggedPlants: [PlantInstance] {
-        return plantInstances.filter { plant in
+        return (plantInstances ?? []).filter { plant in
             guard let zone = plant.zone, let variety = plant.variety else { return false }
             return !isValid(variety: variety, in: zone)
         }

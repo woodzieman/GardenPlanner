@@ -208,7 +208,7 @@ extension PlanBlock {
             )
             plant.variety = variety
             plant.zone = zone
-            garden.plantInstances.append(plant)
+            garden.plantInstances = (garden.plantInstances ?? []) + [plant]
             context.insert(plant)
             created.append(plant)
         }
@@ -256,7 +256,7 @@ extension Scan {
     // when there aren't two scans with boundaries to compare.
     var areaDeltaSincePrevious: Double? {
         guard let area = boundaryArea else { return nil }
-        guard let previous = garden?.scans
+        guard let previous = (garden?.scans ?? [])
                     .filter({ $0.capturedDate < capturedDate && $0.boundaryArea != nil })
                     .max(by: { $0.capturedDate < $1.capturedDate }) else { return nil }
         return abs(area - (previous.boundaryArea ?? 0))

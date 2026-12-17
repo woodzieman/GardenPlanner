@@ -292,8 +292,9 @@ final class Profile: Identifiable {
 
     /// Inverse of `Garden.profile` — CloudKit requires every relationship to
     /// have an inverse (audit re-run 2026-12-16: `Garden: profile` failed
-    /// container validation without this).
-    @Relationship(inverse: \Garden.profile) var gardens: [Garden] = []
+    /// container validation without this) AND every relationship to be optional
+    /// (to-many optionality fixed 2026-12-16 — HANDOFF top priority).
+    @Relationship(inverse: \Garden.profile) var gardens: [Garden]? = []
     
     var isValid: Bool {
         usdaZone != "0" && (lastFrostDate != nil || firstFrostDate != nil)

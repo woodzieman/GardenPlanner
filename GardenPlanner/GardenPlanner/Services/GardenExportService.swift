@@ -54,7 +54,7 @@ struct GardenExport: Codable {
     /// Build a snapshot from a live Garden.
     static func make(from garden: Garden) -> GardenExport {
         let profile = garden.profile ?? Profile()
-        let zoneIDs = garden.surfaceZones.map(\.id)
+        let zoneIDs = (garden.surfaceZones ?? []).map(\.id)
         return GardenExport(
             name: garden.name,
             details: garden.details,
@@ -64,8 +64,8 @@ struct GardenExport: Codable {
             firstFrostDate: profile.firstFrostDate,
             householdSize: profile.householdSize,
             units: profile.units,
-            zones: garden.surfaceZones.map(ZoneExport.init(from:)),
-            plants: garden.plantInstances.map { plant in
+            zones: (garden.surfaceZones ?? []).map(ZoneExport.init(from:)),
+            plants: (garden.plantInstances ?? []).map { plant in
                 PlantExport.init(from: plant, zoneIndex: plant.zone.flatMap { z in zoneIDs.firstIndex(of: z.id) })
             }
         )
@@ -155,7 +155,7 @@ enum GardenExportService {
                 notes: zone.notes
             )
         }
-        for zone in zones { garden.surfaceZones.append(zone) }
+        garden.surfaceZones = (garden.surfaceZones ?? []) + zones
 
         for item in export.plants {
             let plant = PlantInstance(
@@ -177,7 +177,7 @@ enum GardenExportService {
             } else if let target = zones.first(where: { $0.isPlantable }) {
                 plant.zone = target
             }
-            garden.plantInstances.append(plant)
+            garden.plantInstances = (garden.plantInstances ?? []) + [plant]
         }
 
         return garden

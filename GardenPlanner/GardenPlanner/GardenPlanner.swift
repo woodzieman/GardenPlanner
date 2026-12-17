@@ -285,8 +285,8 @@ struct GardenListView: View {
 
     private func gardenRow(_ garden: Garden) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: garden.surfaceZones.isEmpty ? "square.dashed" : "leaf.fill")
-                .accessibilityLabel(garden.surfaceZones.isEmpty ? "Garden with no zones" : "Garden with \(garden.surfaceZones.count) zones")
+            Image(systemName: (garden.surfaceZones ?? []).isEmpty ? "square.dashed" : "leaf.fill")
+                .accessibilityLabel((garden.surfaceZones ?? []).isEmpty ? "Garden with no zones" : "Garden with \(garden.surfaceZones?.count ?? 0) zones")
                 .font(.title3)
                 .foregroundStyle(Color.gardenPrimary)
             
@@ -303,7 +303,7 @@ struct GardenListView: View {
                 }
                 
                 HStack(spacing: 8) {
-                    Text("\(garden.surfaceZones.count) zones")
+                    Text("\(garden.surfaceZones?.count ?? 0) zones")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     
@@ -433,11 +433,11 @@ struct GardenDetailView: View {
             }
             
             Section("Zones") {
-                if garden.surfaceZones.isEmpty {
+                if (garden.surfaceZones ?? []).isEmpty {
                     Text("No zones yet. Create a scan or add manually.")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(garden.surfaceZones) { zone in
+                    ForEach(garden.surfaceZones ?? []) { zone in
                         HStack {
                             zoneTypeIcon(zone.surfaceType)
                             Text(zone.name ?? "Unnamed")
@@ -458,11 +458,11 @@ struct GardenDetailView: View {
             }
             
             Section("Plants") {
-                if garden.plantInstances.isEmpty {
+                if (garden.plantInstances ?? []).isEmpty {
                     Text("No plants placed yet.")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(garden.plantInstances) { plant in
+                    ForEach(garden.plantInstances ?? []) { plant in
                         Text(plant.variety?.name ?? "Unknown plant")
                             // GUI #7/#8: plants previously had no delete path at all.
                             .contextMenu {
@@ -476,11 +476,11 @@ struct GardenDetailView: View {
             }
             
             Section("Scans") {
-                if garden.scans.isEmpty {
+                if (garden.scans ?? []).isEmpty {
                     Text("No scans yet.")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(garden.scans) { scan in
+                    ForEach(garden.scans ?? []) { scan in
                         Text(scan.capturedDate, style: .date)
                     }
                 }
@@ -493,7 +493,7 @@ struct GardenDetailView: View {
                             .foregroundStyle(diff.grew ? .green : .orange)
                         Text("Yard boundary \(diff.grew ? "grew" : "shrank") by \(diff.text) since last scan")
                     }
-                    Text("\(garden.plantInstances.count) plants in this garden")
+                    Text("\(garden.plantInstances?.count ?? 0) plants in this garden")
                         .font(Font.gardenCaption)
                         .foregroundStyle(.secondary)
                 }
@@ -528,8 +528,8 @@ struct GardenDetailView: View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 18) {
-                    statBlock(value: "\(garden.surfaceZones.count)", label: "zones")
-                    statBlock(value: "\(garden.plantInstances.count)", label: "plants")
+                    statBlock(value: "\(garden.surfaceZones?.count ?? 0)", label: "zones")
+                    statBlock(value: "\(garden.plantInstances?.count ?? 0)", label: "plants")
                     statBlock(value: (garden.profile?.units ?? .metric).areaString(garden.totalArea), label: "total area")
                 }
                 
@@ -593,7 +593,7 @@ struct GardenDetailView: View {
     // yard changed since the last scan (nil unless two boundary-carrying scans
     // differ by at least 1 m²).
     private var seasonDiff: (text: String, grew: Bool)? {
-        let scans = garden.scans
+        let scans = garden.scans ?? []
         guard scans.count >= 2 else { return nil }
         let sorted = scans.sorted { $0.capturedDate < $1.capturedDate }
         let newer = sorted.last!

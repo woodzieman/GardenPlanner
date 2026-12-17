@@ -30,7 +30,7 @@ struct BloomSequenceView: View {
         case .garden:
             guard let garden = selectedGarden else { return [] }
             let db = PlantDatabaseService.shared.loadVarietiesSync()
-            let active = garden.plantInstances.filter { $0.status != .dead && $0.status != .harvested }
+            let active = (garden.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
             return active.compactMap { plant in plant.variety ?? db.first { $0.name == plant.varietyName } }
         }
     }
@@ -83,7 +83,7 @@ struct BloomSequenceView: View {
                         }
                     }
 
-                    if let garden = selectedGarden, mode == .garden, selectedGardenID == nil {
+                    if selectedGarden != nil, mode == .garden, selectedGardenID == nil {
                         Text("Pick a garden to see its bloom calendar.")
                             .foregroundStyle(.secondary)
                     } else {
