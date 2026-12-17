@@ -373,6 +373,13 @@ struct AddGardenSheet: View {
     @Environment(\.modelContext) private var modelContext
     @State private var name = ""
     @State private var descriptionText = ""
+    /// TestFlight report 2026-12-17: "when I make a garden it isn't saved".
+    /// The old flow inserted the garden and relied on silent autosave — a save
+    /// that failed (or never flushed) lost it with no signal. Save explicitly
+    /// and surface any failure instead of dismissing into a garden that doesn't
+    /// exist on disk.
+    @State private var showSaveError = false
+    @State private var saveErrorMessage = ""
     
     var body: some View {
         NavigationStack {
@@ -398,16 +405,36 @@ struct AddGardenSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") {
-                        let garden = Garden(name: name, details: descriptionText)
-                        modelContext.insert(garden)
-                        // GUI #1: a newly created garden becomes the shared selection.
-                        GardenSelection.save(garden)
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                        dismiss()
+                        createGarden()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            .alert("Couldn't save garden", isPresented: $showSaveError) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(saveErrorMessage)
+            }
+        }
+    }
+    
+    /// Insert → save → select, with the save made explicit and its failure made
+    /// visible. On failure the unpersisted garden is removed from the context so
+    /// "Create" can be retried cleanly.
+    private func createGarden() {
+        let garden = Garden(name: name, details: descriptionText)
+        modelContext.insert(garden)
+        do {
+            try modelContext.save()
+            // GUI #1: a newly created garden becomes the shared selection.
+            GardenSelection.save(garden)
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            dismiss()
+        } catch {
+            modelContext.delete(garden)
+            saveErrorMessage = error.localizedDescription
+            showSaveError = true
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
         }
     }
 }

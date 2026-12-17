@@ -19,6 +19,10 @@ struct ScanCaptureView: View {
 
     @State private var hasSavedScan = false
     @State private var saveMessage: String?
+    /// True when `saveMessage` describes a failed persist (rendered red).
+    /// TestFlight report 2026-12-17: a scan save that silently failed used to
+    /// report success — same class of bug as the garden-save one.
+    @State private var saveMessageIsError = false
     @State private var shadeProfile: ShadeProfile? = nil
     @State private var scanTarget: Garden? = nil
     @State private var batterySaver = false
@@ -62,7 +66,7 @@ struct ScanCaptureView: View {
                 if let message = saveMessage {
                     Text(message)
                         .font(.caption)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(saveMessageIsError ? .red : .green)
                         .multilineTextAlignment(.center)
                 }
 
@@ -177,15 +181,30 @@ struct ScanCaptureView: View {
             orientation: map.orientation,
             processed: true
         )
+        // Remember the pre-scan state so a failed save can be rolled back exactly.
+        let previousScans = target.scans
+        let previousScanDate = target.lastScanDate
         target.scans = (target.scans ?? []) + [scan]
         target.lastScanDate = scan.capturedDate
         scanTarget = target
 
-        try? modelContext.save()
-        // GUI #6: tactile success confirmation when the scan lands.
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        hasSavedScan = true
-        saveMessage = "Scan saved to \(target.name) (\((target.profile?.units ?? .metric).areaString(map.approximateArea))). Edit it in the Layout tab."
+        do {
+            try modelContext.save()
+            // GUI #6: tactile success confirmation when the scan lands.
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            hasSavedScan = true
+            saveMessageIsError = false
+            saveMessage = "Scan saved to \(target.name) (\((target.profile?.units ?? .metric).areaString(map.approximateArea))). Edit it in the Layout tab."
+        } catch {
+            // A scan that never reached the store must not claim success.
+            target.scans = previousScans
+            target.lastScanDate = previousScanDate
+            modelContext.delete(scan)
+            hasSavedScan = false
+            saveMessageIsError = true
+            saveMessage = "Scan could not be saved: \(error.localizedDescription)"
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+        }
     }
 
     /// Shade characteristics for the scanned ground: resolve the garden's

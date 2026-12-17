@@ -18,6 +18,12 @@ struct OnboardingView: View {
     @State private var firstFrostDate = "Oct 15"
     @State private var units: UnitSystem = .metric
     @State private var gardenName = ""
+    /// TestFlight report 2026-12-17: "Get Started" used to mark onboarding
+    /// complete even when the garden/profile save silently failed (`try?`),
+    /// leaving the user in an app with no garden — and no way to scan.
+    /// Surface the failure instead of advancing.
+    @State private var showOnboardingError = false
+    @State private var onboardingErrorMessage = ""
     
     private let steps = ["Location", "Frost Dates", "Preferences", "Garden"]
     
@@ -41,14 +47,24 @@ struct OnboardingView: View {
             }
             .navigationTitle("Welcome")
             .navigationBarTitleDisplayMode(.inline)
+            .alert("Couldn't finish setup", isPresented: $showOnboardingError) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(onboardingErrorMessage)
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     if step < steps.count - 1 {
                         Button("Next") { step += 1 }
                     } else {
                         Button("Get Started") {
-                            completeOnboarding()
-                            hasCompletedOnboarding = true
+                            do {
+                                try completeOnboarding()
+                                hasCompletedOnboarding = true
+                            } catch {
+                                onboardingErrorMessage = error.localizedDescription
+                                showOnboardingError = true
+                            }
                         }
                         .bold()
                     }
@@ -124,20 +140,30 @@ struct OnboardingView: View {
         }
     }
     
-    private func completeOnboarding() {
+    /// Configures the profile + first garden and persists them. Throws if the
+    /// store rejects the save — the caller must not mark onboarding complete on
+    /// a garden that never reached disk (TestFlight report 2026-12-17).
+    private func completeOnboarding() throws {
         // Reuse an existing garden if there is one (e.g. onboarding re-run after
         // a data reset edge case); otherwise create the default garden.
         let garden: Garden
+        let createdNew: Bool
         if let existing = try? modelContext.fetch(FetchDescriptor<Garden>(
             sortBy: [SortDescriptor(\Garden.createdDate)]
         )).first {
             garden = existing
+            createdNew = false
         } else {
             garden = Garden(name: gardenName.isEmpty ? "My Garden" : gardenName)
             modelContext.insert(garden)
+            createdNew = true
         }
         
-        guard let profile = garden.profile else { return }
+        // A garden written by an older build can have a nil profile; attach one
+        // so the onboarding answers are stored and an early return can never
+        // leave the garden inserted-but-unsaved.
+        let profile = garden.profile ?? Profile()
+        garden.profile = profile
         profile.location = zipCode.isEmpty ? "Auto" : zipCode
         profile.usdaZone = usdaZone
         profile.lastFrostDate = lastFrostDate
@@ -148,7 +174,13 @@ struct OnboardingView: View {
             && ARWorldTrackingConfiguration.supportsFrameSemantics([.sceneDepth])
         #endif
         
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            // Never leave a half-created garden behind in the context.
+            if createdNew { modelContext.delete(garden) }
+            throw error
+        }
         // GUI #1/#20: the onboarding garden becomes the shared selection, so
         // every tab opens on it, and a success haptic marks the handoff.
         GardenSelection.save(garden)

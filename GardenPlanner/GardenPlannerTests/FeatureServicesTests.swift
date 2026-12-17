@@ -198,4 +198,39 @@ final class FeatureServicesTests: XCTestCase {
         XCTAssertEqual(fetched.count, 1)
         XCTAssertEqual(fetched.first?.photoData, photo)
     }
+
+    // MARK: - Garden persistence (TestFlight report 2026-12-17)
+
+    /// "When I make a garden it isn't saved." Mirrors the AddGardenSheet flow —
+    /// insert → explicit save → a fresh container over the same on-disk store →
+    /// the garden and its profile must still be there. Disk-backed on purpose:
+    /// an in-memory container cannot lose data, which is the bug class here.
+    @MainActor
+    func testGardenCreationPersistsToDisk() throws {
+        let config = ModelConfiguration("gp-persistence-\(UUID().uuidString)", cloudKitDatabase: .none)
+
+        // First "launch": create the garden exactly like AddGardenSheet does.
+        let container = try ModelContainer(
+            for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+            SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+            HarvestRecord.self, PlanBlock.self,
+            configurations: config
+        )
+        let garden = Garden(name: "TestFlight Garden", details: "saved via the explicit-save path")
+        container.mainContext.insert(garden)
+        try container.mainContext.save()
+
+        // Second "launch": reopen the store and confirm the garden survived.
+        let reopened = try ModelContainer(
+            for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+            SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+            HarvestRecord.self, PlanBlock.self,
+            configurations: config
+        )
+        let fetched = try reopened.mainContext.fetch(FetchDescriptor<Garden>())
+        XCTAssertEqual(fetched.count, 1)
+        XCTAssertEqual(fetched.first?.name, "TestFlight Garden")
+        XCTAssertNotNil(fetched.first?.profile, "Garden.init attaches a profile; it must survive the save")
+        XCTAssertEqual(fetched.first?.surfaceZones?.count ?? -1, 0)
+    }
 }
