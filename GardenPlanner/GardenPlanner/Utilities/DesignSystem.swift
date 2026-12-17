@@ -17,6 +17,12 @@ extension Color {
     static let gardenWarning = Color("WarningOrange")
     static let gardenError = Color("ErrorRed")
     static let gardenSuccess = Color("SuccessGreen")
+    // G-4 (GUI audit 2026-12-17): the missing pair in the semantic set — views
+    // reached for raw .blue/.yellow instead. No asset-catalog entries yet, so
+    // these alias system colors; still one source of truth, and swappable for
+    // catalog colors later without touching call sites.
+    static let gardenInfo = Color.blue
+    static let gardenCaution = Color.yellow
     
     // Convenience
     static func gardenGradient() -> LinearGradient {
@@ -133,18 +139,153 @@ struct HubRow: View {
 /// Persistent warning shown when the CloudKit container failed validation and
 /// the app is running local-only. Surfaces the fallback instead of hiding it.
 struct CloudKitDegradedBanner: View {
+    // G-12: the banner previously had no way out — sync could never be
+    // re-checked without relaunching. Re-run the container validation in place.
+    @State private var isRetrying = false
+    @State private var retryResult: String?
+
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "cloud.slash.fill")
                 .accessibilityHidden(true)
-            Text("iCloud sync is off — changes stay on this device only.")
-                .font(.caption)
+            if let retryResult {
+                Text(retryResult)
+                    .font(.caption)
+            } else {
+                Text("iCloud sync is off — changes stay on this device only.")
+                    .font(.caption)
+            }
             Spacer()
+            Button(isRetrying ? "Checking…" : "Try again") {
+                retry()
+            }
+            .font(.caption.weight(.medium))
+            .disabled(isRetrying)
         }
         .padding(.horizontal)
         .padding(.vertical, 6)
         .background(Color.gardenWarning.opacity(0.15))
-        .accessibilityElement(children: .combine)
+        // G-3: no children:.combine here — the Try again button must stay a
+        // separate actionable element for VoiceOver.
+    }
+
+    private func retry() {
+        isRetrying = true
+        retryResult = nil
+        Task {
+            let error = await AppState.retryCloudKitSync()
+            isRetrying = false
+            if error == nil {
+                retryResult = "iCloud is reachable again — restart the app to resume syncing."
+            } else {
+                retryResult = "Still unavailable: \(error ?? "unknown error")"
+            }
+        }
+    }
+}
+
+// MARK: - Preview support (G-9, GUI audit 2026-12-17)
+
+/// Seeded, in-memory stores for `#Preview` blocks. Mirrors the graceful
+/// multi-tier fallback the app uses at launch (`AppState.modelContainer`):
+/// returns nil rather than force-trying, so a preview that can't build its
+/// store degrades to an empty state instead of crashing the debug session.
+///
+/// Deliberately NOT `@MainActor`: everything here (ModelContainer, ModelContext,
+/// model inits, seedIfNeeded) is isolation-free, so both MainActor-isolated
+/// `#Preview` closures and nonisolated helpers like `previewEnvironment()`
+/// can call it without dance-floor isolation errors.
+enum PreviewData {
+    static func container(seed: Bool = true) -> ModelContainer? {
+        let config = ModelConfiguration("Preview-\(UUID().uuidString)", cloudKitDatabase: .none)
+        guard let container = try? ModelContainer(
+            for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+            SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+            HarvestRecord.self, PlanBlock.self,
+            configurations: config
+        ) else { return nil }
+        if seed { insertSampleData(into: container) }
+        return container
+    }
+
+    /// A small but representative garden: two zones, a few plants (one with a
+    /// placement warning), tasks, journal notes, a harvest log, and the seeded
+    /// plan blocks — enough for every list/chart view to render populated.
+    static func insertSampleData(into container: ModelContainer) {
+        let context = ModelContext(container)
+        let garden = Garden(name: "Sample Backyard Garden", details: "Preview sample data")
+        garden.profile?.usdaZone = "5b"
+        context.insert(garden)
+
+        let bed = SurfaceZone(name: "Raised Bed A", surfaceType: .raisedBed,
+                              polygonPoints: [[0, 0], [4, 0], [4, 2], [0, 2]],
+                              elevation: 0, lightLevel: 80, wetness: .moderate)
+        let path = SurfaceZone(name: "Walkway", surfaceType: .path,
+                               polygonPoints: [[5, 0], [6, 0], [6, 6], [5, 6]],
+                               elevation: 0, lightLevel: 90, wetness: .dry)
+        context.insert(bed)
+        context.insert(path)
+        garden.surfaceZones = [bed, path]
+
+        let tomatoes = PlantInstance(varietyName: "Tomatoes", quantity: 4,
+                                     plantedDate: Date().addingTimeInterval(-40 * 86_400),
+                                     x: 1, y: 1)
+        tomatoes.zone = bed
+        tomatoes.garden = garden
+        let beans = PlantInstance(varietyName: "Bush Bean", quantity: 6,
+                                  plantedDate: Date().addingTimeInterval(-20 * 86_400),
+                                  x: 3, y: 0.5)
+        beans.zone = bed
+        beans.garden = garden
+        // Deliberately misplaced: low light on a walkway → warning badge.
+        let lettuce = PlantInstance(varietyName: "Lettuce", quantity: 8,
+                                    plantedDate: Date().addingTimeInterval(-10 * 86_400),
+                                    x: 5.5, y: 3)
+        lettuce.zone = path
+        lettuce.garden = garden
+        context.insert(tomatoes)
+        context.insert(beans)
+        context.insert(lettuce)
+        garden.plantInstances = [tomatoes, beans, lettuce]
+
+        let task = TaskItem(title: "Start tomatoes indoors", isManual: true)
+        context.insert(task)
+        context.insert(JournalEntry(date: Date().addingTimeInterval(-5 * 86_400),
+                                    note: "Transplanted the beans — they look happy.",
+                                    plantName: "Bush Bean"))
+        context.insert(HarvestRecord(plantName: "Tomatoes", quantity: 12))
+        PlanBlock.seedIfNeeded(context)
+        try? context.save()
+    }
+
+    /// The seeded sample garden, for previews of views that take a `Garden`
+    /// parameter (ManualMapEditorView, SurfaceZoneEditorView, …).
+    static func firstGarden(in container: ModelContainer) -> Garden? {
+        // Local ModelContext — `container.mainContext` is MainActor-isolated
+        // and this helper must stay callable from nonisolated preview code.
+        let context = ModelContext(container)
+        return (try? context.fetch(FetchDescriptor<Garden>()))?.first
+    }
+}
+
+extension View {
+    /// Attach a seeded in-memory container when one can be built; otherwise
+    /// render the view's empty state instead of crashing the debug session.
+    @ViewBuilder
+    func previewEnvironment() -> some View {
+        previewEnvironment(PreviewData.container())
+    }
+
+    /// Same, but for previews that already built the container (so the view
+    /// and any `Garden`/`SurfaceZone` parameters come from the *same* store —
+    /// mixing containers across contexts would fault relationships).
+    @ViewBuilder
+    func previewEnvironment(_ container: ModelContainer?) -> some View {
+        if let container {
+            modelContainer(container)
+        } else {
+            self
+        }
     }
 }
 

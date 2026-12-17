@@ -22,6 +22,15 @@ struct HarvestView: View {
                 Section("Harvest Records (\(harvests.count))") {
                     ForEach(harvests) { record in
                         harvestRow(record)
+                            // G-13: match Tasks/Reminders/Layout — long-press
+                            // Delete routes through the same confirmation
+                            // dialog as swipe, instead of swipe-only.
+                            .contextMenu {
+                                Button("Delete", role: .destructive) {
+                                    pendingHarvestDeletes = [record]
+                                    showHarvestDeleteConfirm = true
+                                }
+                            }
                     }
                     .onDelete { indexSet in
                         // GUI #8: confirm before deleting harvest records.
@@ -208,3 +217,9 @@ struct NewHarvestSheet: View {
     }
 }
 
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    HarvestView()
+        .previewEnvironment()
+}

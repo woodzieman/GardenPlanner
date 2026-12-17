@@ -45,6 +45,11 @@ struct TasksView: View {
                 completedSection
             }
             .navigationTitle("Tasks")
+            // G-5: pull-to-refresh re-checks the day rollover, so a list left
+            // open overnight re-sorts into Overdue/Today without relaunching.
+            .refreshable {
+                _today = Calendar.current.startOfDay(for: Date())
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -250,3 +255,9 @@ struct NewTaskSheet: View {
     }
 }
 
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    TasksView()
+        .previewEnvironment()
+}

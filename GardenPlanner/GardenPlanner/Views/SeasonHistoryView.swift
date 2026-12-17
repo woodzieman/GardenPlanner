@@ -184,7 +184,16 @@ struct SeasonHistoryView: View {
         let up = d.plantDelta > 0
         let down = d.plantDelta < 0
         let icon = up ? "arrow.up.right" : (down ? "arrow.down.right" : "equal")
-        let color: Color = up ? .green : (down ? .red : .secondary)
+        // G-4: semantic tokens instead of the raw palette (the audit flagged
+        // these as green/red-only signals).
+        let color: Color = up ? .gardenSuccess : (down ? .gardenError : .secondary)
+        // G-3: the arrow glyph + signed number are visual-only; VoiceOver now
+        // hears the direction and magnitude.
+        let spoken: String = {
+            if up { return "Up \(d.plantDelta) plants versus last season" }
+            if down { return "Down \(-d.plantDelta) plants versus last season" }
+            return "No change in plant count versus last season"
+        }()
 
         return Label("\(d.plantDelta > 0 ? "+" : "")\(d.plantDelta) plants",
                      systemImage: icon)
@@ -193,31 +202,15 @@ struct SeasonHistoryView: View {
             .padding(.vertical, 3)
             .background(color.opacity(0.15), in: Capsule())
             .foregroundStyle(color)
+            .accessibilityLabel(spoken)
     }
 }
 
-/// An isolated, in-memory store for previews. Mirrors the graceful multi-tier
-/// fallback the app uses at launch (`AppState.modelContainer`, audit §5.5):
-/// return nil rather than force-try, so a preview that can't build its store
-/// degrades to an empty state instead of crashing the debug session.
-private func previewContainer() -> ModelContainer? {
-    try? ModelContainer(for: Garden.self, configurations: ModelConfiguration("SeasonHistoryPreview", cloudKitDatabase: .none))
-}
-
-private extension View {
-    /// Attach `container` only when one could be built; otherwise the view runs
-    /// without an injected store and renders its empty state.
-    @ViewBuilder
-    func modelContainer(_ container: ModelContainer?) -> some View {
-        if let container {
-            modelContainer(container)
-        } else {
-            self
-        }
-    }
-}
+// G-9: the private preview container + optional-attach extension moved to
+// DesignSystem.swift as `PreviewData` / `.previewEnvironment()` so every view
+// shares one seeded pattern (and the signature can't collide app-wide).
 
 #Preview {
     SeasonHistoryView()
-        .modelContainer(previewContainer())
+        .previewEnvironment()
 }

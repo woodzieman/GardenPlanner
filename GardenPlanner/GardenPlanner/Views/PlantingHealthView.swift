@@ -14,6 +14,11 @@ struct PlantingHealthView: View {
 
     @State private var selectedGardenID: UUID?
 
+    // G-2 (GUI audit): the 76 pt score ring and 22 pt icons were fixed, so
+    // they stopped scaling at accessibility text sizes.
+    @ScaledMetric(relativeTo: .title) private var ringSide: CGFloat = 76
+    @ScaledMetric(relativeTo: .body) private var componentIconWidth: CGFloat = 22
+
     /// Falls back to the shared garden selection (GUI #1) until the user
     /// explicitly picks one here.
     private var selectedGarden: Garden? {
@@ -101,7 +106,7 @@ struct PlantingHealthView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .frame(width: 76, height: 76)
+                .frame(width: ringSide, height: ringSide)
                 // GUI #11: the ring is color-only — give VoiceOver the score.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Garden health score \(report.score) out of 100, grade \(report.grade)")
@@ -118,9 +123,14 @@ struct PlantingHealthView: View {
 
             ForEach(report.components) { component in
                 HStack(spacing: 10) {
-                    Image(systemName: component.isClean ? "checkmark.circle.fill" : component.systemImage)
-                        .foregroundStyle(component.isClean ? .green : .orange)
-                        .frame(width: 22)
+                    // G-4: the issue state used a per-component icon tinted
+                    // orange — color was the only "something's wrong" cue.
+                    // Now it's a checkmark vs. a warning triangle, and the
+                    // status word is spoken by VoiceOver.
+                    Image(systemName: component.isClean ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .accessibilityHidden(true)
+                        .foregroundStyle(component.isClean ? Color.gardenSuccess : Color.gardenWarning)
+                        .frame(minWidth: componentIconWidth)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(component.name)
                             .font(.subheadline)
@@ -129,6 +139,8 @@ struct PlantingHealthView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(component.isClean ? "\(component.name): OK" : "\(component.name): needs attention — \(component.detail)")
             }
         }
     }
@@ -136,7 +148,7 @@ struct PlantingHealthView: View {
     private func scoreColor(_ score: Int) -> Color {
         switch score {
         case 85...: return .gardenSuccess
-        case 60..<85: return .yellow
+        case 60..<85: return .gardenCaution
         default: return .gardenWarning
         }
     }
@@ -207,4 +219,5 @@ struct PlantingHealthView: View {
 
 #Preview {
     PlantingHealthView()
+        .previewEnvironment()
 }

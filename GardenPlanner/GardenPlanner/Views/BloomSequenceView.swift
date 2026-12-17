@@ -11,6 +11,11 @@ struct BloomSequenceView: View {
     @State private var selectedGardenID: UUID?
     @State private var mode: Mode = .garden
 
+    // G-2 (GUI audit): the chart's fixed 170 pt frame clipped labels at
+    // accessibility text sizes. ScaledMetric grows the frame with the user's
+    // text size; bar heights scale against it so proportions hold.
+    @ScaledMetric(relativeTo: .caption) private var chartHeight: CGFloat = 170
+
     enum Mode: String, CaseIterable, Identifiable {
         case garden = "My Garden"
         case library = "Full Library"
@@ -63,7 +68,14 @@ struct BloomSequenceView: View {
         NavigationStack {
             List {
                 if mode == .garden && gardens.isEmpty {
-                    Text("No gardens yet.").foregroundStyle(.secondary)
+                    // Old-list #17 (unified actionable empty states): the last
+                    // whole-view plain-Text leftover; matches PlanLibrary /
+                    // RotationPlanner treatments.
+                    ContentUnavailableView(
+                        "No gardens yet",
+                        systemImage: "leaf.fill",
+                        description: Text("Create a garden on the Gardens tab, then track its bloom sequence here.")
+                    )
                 } else {
                     Section {
                         Picker("Show blooms for", selection: $mode) {
@@ -130,12 +142,14 @@ struct BloomSequenceView: View {
     private var chartSection: some View {
         Section("Bloom calendar") {
             let monthNames = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
+            let monthFullNames = ["January", "February", "March", "April", "May", "June",
+                                  "July", "August", "September", "October", "November", "December"]
             let currentMonth = Calendar.current.component(.month, from: Date())
 
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(1...12, id: \.self) { month in
                     let count = chart[month]?.count ?? 0
-                    let height = max(4, CGFloat(count) / CGFloat(maxCount) * 120)
+                    let height = max(4, CGFloat(count) / CGFloat(maxCount) * (chartHeight - 50))
                     VStack(spacing: 4) {
                         Text(count > 0 ? "\(count)" : "")
                             .font(.caption2)
@@ -146,12 +160,25 @@ struct BloomSequenceView: View {
                         Text(monthNames[month - 1])
                             .font(.caption2)
                             .fontWeight(month == currentMonth ? .bold : .regular)
-                            .foregroundStyle(month == currentMonth ? .green : .secondary)
+                            .foregroundStyle(month == currentMonth ? Color.gardenSuccess : Color.secondary)
+                        // G-4: the current-month cue was bold + green (weight and
+                        // color only). The dot is a shape cue that survives
+                        // color-blindness and high-contrast modes.
+                        Circle()
+                            .fill(month == currentMonth ? Color.gardenPrimary : Color.clear)
+                            .frame(width: 4, height: 4)
                     }
                     .frame(maxWidth: .infinity)
+                    // G-3: chart columns exposed nothing to VoiceOver.
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(monthFullNames[month - 1])")
+                    .accessibilityValue(count > 0
+                                        ? "\(count) variet\(count == 1 ? "y" : "ies") in bloom"
+                                        : "no bloom data")
+                    .accessibilityHint(month == currentMonth ? "Current month" : "")
                 }
             }
-            .frame(height: 170)
+            .frame(height: chartHeight)
             .padding(.vertical, 8)
 
             Text("Plants blooming per month (curated bloom data). Tap a month below for details.")
@@ -246,4 +273,5 @@ struct BloomSequenceView: View {
 
 #Preview {
     BloomSequenceView()
+        .previewEnvironment()
 }

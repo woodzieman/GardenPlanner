@@ -687,6 +687,30 @@ struct AppState {
     /// container initialization; read by the Gardens banner and Settings → Sync.
     nonisolated(unsafe) static var cloudKitSyncDegraded = false
     
+    /// G-12: re-validate the CloudKit container without relaunching. Builds a
+    /// throwaway in-memory container against the same private database — the
+    /// same validation that failed at launch runs again, so "fixed" and
+    /// "still broken" are both real answers. Returns nil on success or the
+    /// error description on failure.
+    @MainActor
+    static func retryCloudKitSync() async -> String? {
+        do {
+            let schema = Schema([Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                                 SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                                 HarvestRecord.self, PlanBlock.self])
+            let config = ModelConfiguration(
+                "ck-validate-\(UUID().uuidString)",
+                schema: schema,
+                isStoredInMemoryOnly: true,
+                cloudKitDatabase: .private("iCloud.com.josephwoods.GardenPlanner")
+            )
+            _ = try ModelContainer(for: schema, configurations: config)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+    
     static func checkLiDARCapability() {
         #if os(iOS)
         let arSupported = ARWorldTrackingConfiguration.isSupported

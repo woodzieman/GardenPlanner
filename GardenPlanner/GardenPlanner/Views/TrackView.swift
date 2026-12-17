@@ -133,3 +133,9 @@ struct TrackView: View {
         }
     }
 }
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    TrackView()
+        .previewEnvironment()
+}

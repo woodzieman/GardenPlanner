@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import CloudKit
 import ARKit
+import UIKit
 
 /// Settings view — profile management, garden management, sync, about.
 struct SettingsView: View {
@@ -16,6 +17,9 @@ struct SettingsView: View {
     @State private var showingDeleteConfirmation = false
     @State private var gardenToDelete: Garden? = nil
     @State private var cloudAvailable = false
+    // G-12: in-app re-validation of the CloudKit container.
+    @State private var isRetryingSync = false
+    @State private var syncRetryResult: String?
     /// Whether the bundled plant database fell back to demo data (audit §5.2).
     @State private var plantDatabaseDegraded = false
 
@@ -161,9 +165,31 @@ struct SettingsView: View {
                     // GUI #18: distinguish "iCloud is off" from "the sync engine
                     // fell back to local-only storage" — both are user-visible.
                     if AppState.cloudKitSyncDegraded {
-                        Label("The sync engine fell back to local-only storage (CloudKit schema issue). Your data is safe on this device and will sync once this is fixed.", systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("The sync engine fell back to local-only storage (CloudKit schema issue). Your data is safe on this device and will sync once this is fixed.", systemImage: "exclamationmark.triangle.fill")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                            // G-12: retry path — re-run the container validation
+                            // without relaunching; the Gardens-tab banner has
+                            // the same action.
+                            Button(isRetryingSync ? "Checking…" : "Try again") {
+                                isRetryingSync = true
+                                syncRetryResult = nil
+                                Task {
+                                    let error = await AppState.retryCloudKitSync()
+                                    isRetryingSync = false
+                                    syncRetryResult = error == nil
+                                        ? "iCloud is reachable again — restart the app to resume syncing."
+                                        : "Still unavailable: \(error ?? "unknown error")"
+                                }
+                            }
+                            .font(.caption.weight(.medium))
+                            if let syncRetryResult {
+                                Text(syncRetryResult)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                     }
                 }
                 .opacity(cloudAvailable ? 1.0 : 0.7)
@@ -370,8 +396,11 @@ struct ManageGardensSheet: View {
     @Environment(\.modelContext) private var modelContext
     
     let gardens: [Garden]
-    @State private var gardenToDelete: Garden? = nil
-    @State private var showingDelete = false
+    // G-1 (High): deletion now has exactly one path — swipe or context-menu
+    // Delete → confirmation alert. Rows are inert: the old tap-to-delete made
+    // a "look at this garden" tap present a delete prompt, and the swipe path
+    // deleted with no confirmation at all.
+    @State private var gardensToDelete: [Garden] = []
     
     var body: some View {
         NavigationStack {
@@ -387,16 +416,16 @@ struct ManageGardensSheet: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    .onTapGesture {
-                        gardenToDelete = garden
+                    // G-3: the delete affordance is discoverable (swipe or
+                    // long-press), not hidden in a bare tap gesture.
+                    .contextMenu {
+                        Button("Delete", role: .destructive) {
+                            gardensToDelete = [garden]
+                        }
                     }
                 }
                 .onDelete { indexSet in
-                    for index in indexSet {
-                        if let garden = gardens[safe: index] {
-                            modelContext.delete(garden)
-                        }
-                    }
+                    gardensToDelete = indexSet.compactMap { gardens[safe: $0] }
                 }
             }
             .navigationTitle("Manage Gardens")
@@ -404,22 +433,38 @@ struct ManageGardensSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                 }
-            }
-        }
-        .alert("Delete Garden?", isPresented: Binding(
-            get: { gardenToDelete != nil },
-            set: { if !$0 { gardenToDelete = nil } }
-        )) {
-            Button("Delete", role: .destructive) {
-                if let garden = gardenToDelete {
-                    modelContext.delete(garden)
-                    gardenToDelete = nil
+                // G-1: make the swipe/edit affordance discoverable.
+                ToolbarItem(placement: .primaryAction) {
+                    EditButton()
                 }
             }
-            Button("Cancel", role: .cancel) {
-                gardenToDelete = nil
+        }
+        .alert(gardensToDelete.count > 1
+               ? "Delete \(gardensToDelete.count) gardens?"
+               : "Delete Garden?",
+               isPresented: Binding(
+                    get: { !gardensToDelete.isEmpty },
+                    set: { if !$0 { gardensToDelete = [] } }
+               )) {
+            Button("Delete", role: .destructive) {
+                for garden in gardensToDelete {
+                    modelContext.delete(garden)
+                }
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                gardensToDelete = []
             }
+            Button("Cancel", role: .cancel) {
+                gardensToDelete = []
+            }
+        } message: {
+            Text("This removes its zones, plants, tasks, and history. This cannot be undone.")
         }
     }
 }
 
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    SettingsView()
+        .previewEnvironment()
+}

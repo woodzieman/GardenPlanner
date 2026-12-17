@@ -43,6 +43,19 @@ struct LayoutEditorView: View {
     
     private func gardenEditor(_ garden: Garden) -> some View {
         List {
+            // G-6 (GUI audit): the Layout tab listed zones/plants with no visual
+            // of the garden itself. Lightweight Canvas thumbnail up top, sharing
+            // the exporter's world-space mapping.
+            Section("Map Preview") {
+                GardenMapThumbnail(garden: garden)
+                    .frame(height: 150)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
+                Text("Zones are drawn to scale. Warnings on plant dots mean a light/wetness mismatch — tap the zone row to adjust.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+            }
+
             // Surface zones section
             Section("Surface Zones") {
                 if (garden.surfaceZones ?? []).isEmpty {
@@ -50,11 +63,24 @@ struct LayoutEditorView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(garden.surfaceZones ?? []) { zone in
-                        zoneRow(zone, in: garden)
-                            .onTapGesture {
-                                editingZone = zone
-                                showingZoneEditor = true
+                        // G-3: a bare .onTapGesture row is invisible to VoiceOver
+                        // as actionable — a Button gets the trait and double-tap
+                        // activation for free.
+                        Button {
+                            editingZone = zone
+                            showingZoneEditor = true
+                        } label: {
+                            zoneRow(zone, in: garden)
+                        }
+                        .buttonStyle(.plain)
+                        // G-13: match Tasks/Reminders — long-press Delete routes
+                        // through the same confirmation dialog as swipe.
+                        .contextMenu {
+                            Button("Delete Zone", role: .destructive) {
+                                pendingZoneDeletes = [zone]
+                                showZoneDeleteConfirm = true
                             }
+                        }
                     }
                     .onDelete { indexSet in
                         // GUI #8: zone deletion used to be instant and silent.
@@ -95,7 +121,8 @@ struct LayoutEditorView: View {
                             
                             if plant.isWarning {
                                 Image(systemName: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(.orange)
+                                    .accessibilityLabel("Needs attention")
+                                    .foregroundStyle(Color.gardenWarning)
                                     .font(.caption)
                             }
                             
@@ -204,7 +231,7 @@ struct LayoutEditorView: View {
             if warnings > 0 {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .accessibilityLabel("\(warnings) plant warning(s)")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.gardenWarning)
             }
             
             Text((garden.profile?.units ?? .metric).areaString(zone.area))
@@ -254,3 +281,9 @@ struct LayoutEditorView: View {
     }
 }
 
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    LayoutEditorView()
+        .previewEnvironment()
+}

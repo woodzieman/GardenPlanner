@@ -34,18 +34,15 @@ struct PlanLibraryView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "stack.3d")
-                .font(.system(size: 48))
-                .foregroundStyle(.secondary)
-            Text("No plans yet")
-                .font(Font.gardenHeadline)
-            Text("Curated succession plans appear here.")
-                .font(Font.gardenCaption)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 60)
+        // G-2 + G-17: the hand-rolled 48 pt glyph didn't scale with Dynamic
+        // Type; ContentUnavailableView is system-standard, scales, and matches
+        // the app-wide empty-state pattern. Plans are seeded at launch, so the
+        // description tells the user what would fix an empty library.
+        ContentUnavailableView(
+            "No plans yet",
+            systemImage: "stack.3d",
+            description: Text("Curated succession plans appear here. If this stays empty, restart the app to reseed the plan library.")
+        )
     }
 
     private func planCard(_ block: PlanBlock) -> some View {
@@ -53,7 +50,7 @@ struct PlanLibraryView: View {
             HStack {
                 Image(systemName: block.icon)
                     .font(.title2)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Color.gardenSuccess)
                 Text(block.name)
                     .font(Font.gardenHeadline)
                 Spacer()
@@ -271,4 +268,10 @@ struct PlanApplySheet: View {
         }
         resultAlert = message
     }
+}
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    PlanLibraryView()
+        .previewEnvironment()
 }

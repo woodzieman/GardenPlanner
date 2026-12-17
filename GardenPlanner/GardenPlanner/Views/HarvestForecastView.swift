@@ -112,9 +112,10 @@ struct HarvestForecastView: View {
                             .foregroundStyle(count > 0 ? .green : .secondary)
                         }
 
-                        forecastSection("Ready now — eat it!", items: readyNow, icon: "exclamationmark.arrow.circlepath", tint: .orange)
-                        forecastSection("This week", items: thisWeek, icon: "calendar.day.timeline.left", tint: .green)
-                        forecastSection("Next 2 weeks", items: twoWeeks, icon: "calendar", tint: .blue)
+                        // G-4: status tints via design tokens, not raw palette.
+                        forecastSection("Ready now — eat it!", items: readyNow, icon: "exclamationmark.arrow.circlepath", tint: .gardenWarning)
+                        forecastSection("This week", items: thisWeek, icon: "calendar.day.timeline.left", tint: .gardenSuccess)
+                        forecastSection("Next 2 weeks", items: twoWeeks, icon: "calendar", tint: .gardenInfo)
                         forecastSection("Later this season", items: later, icon: "clock", tint: .secondary)
 
                         Section {
@@ -131,6 +132,12 @@ struct HarvestForecastView: View {
                 if selectedGardenID == nil {
                     selectedGardenID = GardenSelection.load(in: gardens)?.id
                 }
+            }
+            // G-5: pull-to-refresh reloads the variety database and recomputes
+            // days-out from the current date, so the buckets can't go stale
+            // while the app stays open across days.
+            .refreshable {
+                _ = await PlantDatabaseService.shared.loadVarieties()
             }
         }
     }
@@ -165,7 +172,10 @@ struct HarvestForecastView: View {
                             Text(days <= 0 ? "now" : "\(days)d")
                                 .font(.caption)
                                 .fontWeight(.semibold)
-                                .foregroundStyle(days <= 0 ? .orange : .secondary)
+                                .foregroundStyle(days <= 0 ? Color.gardenWarning : Color.secondary)
+                                // G-3/G-4: "now" vs "3d" plus a spoken label — the
+                                // orange tint is no longer the only urgency cue.
+                                .accessibilityLabel(days <= 0 ? "Ready now" : "\(days) days out")
                         }
                     }
                     .padding(.vertical, 2)
@@ -228,4 +238,5 @@ struct HarvestForecastView: View {
 
 #Preview {
     HarvestForecastView()
+        .previewEnvironment()
 }

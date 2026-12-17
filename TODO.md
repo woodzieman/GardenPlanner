@@ -1,19 +1,25 @@
 # Garden Planner — TODO
 
-> **Updated 2026-12-17 (session 2):** housekeeping/audit-fix pass completed.
-> Build green · tests **118/118** (iPhone 17 simulator, Xcode 27.2) — the old
-> 102 plus 16 new `ForecastStoreTests`. Reminders feature committed
+> **Updated 2026-12-17 (session 3):** GUI-audit remediation complete — every
+> `GUI_AUDIT.md` item is closed except **G-10** (localization) and **G-14**
+> (RemindersView split), both deferred on purpose with rationale recorded.
+> Map editor gained pinch-zoom/pan (G-7), the plant list a Library/My-Plants
+> scope + sort (G-8), export a preview-before-share (G-11), and all 35 views
+> now carry seeded `#Preview`s (G-9). The §6 test gap is closed too: new
+> `RemainingServicesTests` (35 tests). Build green · tests **153/153**
+> (iPhone 17 simulator).
+>
+> *Session 2:* housekeeping/audit-fix pass. Reminders feature committed
 > (`761c6c2` + follow-ups); release staged at **2.3.0 (build 10)**; duplicate
-> root docs archived to `docs/archive/`. What remains below is genuinely
-> blocked (needs a fresh ASC API key), needs a LiDAR device to verify, or is
-> a large refactor worth its own session.
-> Source: `CODE_AUDIT.md` (2026-12-16, canonical) + this session's fixes.
+> root docs archived to `docs/archive/`.
+> Source: `CODE_AUDIT.md` (2026-12-16, canonical) + `GUI_AUDIT.md`
+> (2026-12-17) + this session's fixes.
 
 ## Status snapshot
 
 | Area | State |
 |---|---|
-| Build & tests | ✅ Green — 118/118 across 9 test files |
+| Build & tests | ✅ Green — 153/153 across 10 test files |
 | Garden Reminders feature | ✅ Committed (`761c6c2` + audit-fix follow-ups) |
 | Release | 2.3.0 (build 10) staged in `project.pbxproj` |
 | TestFlight upload | 🔴 Still blocked — every local `.p8` returns `401 NOT_AUTHORIZED`; keys moved to `~/.private/keys` but a **fresh key from the App Store Connect portal** is needed |
@@ -139,11 +145,20 @@
       past/horizon filtering, hidden skip, `maxScheduled` cap, nil-`notifiesOn`).
       The planning step was extracted from `sync` so it is testable without a
       notification center.
-- [ ] **Remaining services** — narrowed: `FeatureServicesTests` already covers
-      rotation, watering-zone logic, garden health scoring, pollinators, map
-      export, and journal photo round-trips. Still without dedicated tests:
-      `PlantDatabaseService`, `BarcodeScannerService`, `BarcodeMatcherService`,
-      `CompanionPlantService`, `SeasonService`.
+- [x] **Remaining services** — new `RemainingServicesTests.swift` (**35 tests**, suite now 153/153):
+      `PlantDatabaseService` (11 — case-insensitive/family/empty/nonsense search,
+      category filter, companion self+antagonist exclusion, barcode round-trip &
+      unknown-miss), `BarcodeMatcherService` (5 — match hit/miss, seed save
+      success + variety/garden links, `succeeded ⇔ error == nil` contract),
+      `CompanionPlantService` (10 — compatibility mirroring, conflict pairs,
+      compatible/conflicting filters, suggestion invariants incl. `excluding`),
+      `SeasonService` (7 — year grouping newest-first, `lastScanDate` override,
+      snapshot aggregation, delta nil/computation, restore count incl. same-garden
+      skip, restore provenance + zone re-link + idempotency),
+      `BarcodeScannerService` (2 — initial state, no-setup `stopSession` safety;
+      the session lifecycle itself needs camera hardware — its decision logic is
+      the matcher, covered above). All dataset-agnostic: they pass against both
+      the bundled `plants.json` and the demo fallback.
 
 ---
 
@@ -160,3 +175,24 @@
 | §9.2 duplicated Open-Meteo client | One `fetchOpenMeteo` + `OpenMeteoDay` parser; `forecast()`/`dailyForecast()` are thin mappers (verified this session) |
 | §5.4 remove-then-add notification loss | `sync` adds first, prunes stale identifiers after (this session) |
 | §6.3 forecast cache in prefs plist | Caches/-backed file + one-shot migration (this session) |
+
+## GUI audit — 2026-12-17 — ✅ REMEDIATED (session 3)
+
+Full audit in **GUI_AUDIT.md** (supersedes docs/archive/GUI_IMPROVEMENTS_2026-12-16.md);
+per-item resolution evidence in that file's §6. Summary:
+
+- [x] **G-1 [High]** ManageGardensSheet — tap-row no longer starts the delete alert; swipe-delete goes through a confirmation (SettingsView, session 2)
+- [x] **G-2 [Med]** Dynamic Type — `@ScaledMetric` replaced the fixed frames (BloomSequence, JournalTimeline, PlantingHealth, JournalView ×2); the fixed 48pt font became a CUV. No fixed sizes ≥52pt remain (only safe `minWidth` constraints)
+- [x] **G-3 [Med]** VoiceOver — annotation pass over the flagged surfaces (map tools, delta badges, zoom toolbar, export preview, map thumbnail, sync retry)
+- [x] **G-4 [Med]** Palette — semantic tokens replace raw colors in status displays (SeasonHistory deltas, PlantDetail rows + sun badge, ManualMapEditor canvas strokes/fills)
+- [x] **G-5 [Med]** Refresh & freshness — `.refreshable` on Tasks + HarvestForecast; Weather shows "Updated …" with a staleness hint (session 2)
+- [x] **G-6 [Low]** Map preview — `GardenMapThumbnail` rendered in LayoutEditor's "Map Preview" section (session 2)
+- [x] **G-7 [Low]** Map editor zoom/pan — **this session**: 1×–5× center-anchored pinch, hand/pan mode, zoom toolbar (−/%/+/reset). Implemented as a draw transform + inverse-transformed gestures, so stored points and the pixels→meters math are untouched. Worth a quick device pass for gesture feel
+- [x] **G-8 [Low]** Plant list — Library/My-Plants segmented scope + sort picker (name / days-to-maturity / category); My-Plants lists placed instances with zone/status and navigates via resolved variety
+- [x] **G-9 [Low]** Previews — all 35 view files carry `#Preview`; shared seeded `PreviewData` + `.previewEnvironment()` in DesignSystem.swift (18 added, 7 upgraded from bare)
+- [ ] **G-10 [Low]** Localization — *deferred on purpose*: ~600 strings across 35 files is high-regression-risk with zero user-visible gain for an English-only release; revisit when copy settles or a localized build is planned
+- [x] **G-11 [Low]** Export preview — export now opens a preview sheet (summary, file, size, truncated JSON with text selection) with `ShareLink` inside; dead `ShareSheet` wrapper removed
+- [x] **G-12 [Info]** Sync retry — `AppState.retryCloudKitSync()` + Settings "Try again" (session 2)
+- [x] **G-13 [Low]** Delete affordances — Harvest + Journal rows gain context-menu Delete routing through the same confirmation as swipe (Layout zones/plants, Tasks, Reminders were already consistent)
+- [ ] **G-14 [Info]** RemindersView split — *deferred by design*: pairs with the §9.4 file-splitting refactor session
+- [x] **Old #17** Unified empty states — RotationPlannerView + BloomSequenceView converted to `ContentUnavailableView` (PlanLibrary was session 2)

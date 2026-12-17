@@ -21,7 +21,14 @@ struct RotationPlannerView: View {
         NavigationStack {
             List {
                 if gardens.isEmpty {
-                    Text("No gardens yet.").foregroundStyle(.secondary)
+                    // G-17: plain Text empty state → the app-wide
+                    // ContentUnavailableView pattern; points the user at where
+                    // gardens actually get created.
+                    ContentUnavailableView(
+                        "No gardens yet",
+                        systemImage: "leaf.fill",
+                        description: Text("Create a garden on the Gardens tab, then come back to plan its rotation.")
+                    )
                 } else {
                     Picker("Garden", selection: $selectedGardenID) {
                         Text("Select…").tag(nil as UUID?)
@@ -138,4 +145,5 @@ struct RotationPlannerView: View {
 
 #Preview {
     RotationPlannerView()
+        .previewEnvironment()
 }

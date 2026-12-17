@@ -12,6 +12,9 @@ struct WeatherView: View {
     @State private var frostAlerts: [WeatherService.FrostAlert] = []
     @State private var loading = false
     @State private var error: String?
+    // G-5: the forecast was never timestamped, so users couldn't tell how old
+    // a safety-critical frost alert was.
+    @State private var lastUpdated: Date?
     
     var body: some View {
         NavigationStack {
@@ -46,6 +49,24 @@ struct WeatherView: View {
     
     private func weatherContent(_ garden: Garden) -> some View {
         List {
+            // G-5: freshness — "Updated h:mm" plus a stale warning past an
+            // hour, so a frozen forecast is never mistaken for a live one.
+            if let lastUpdated {
+                Section {
+                    HStack(spacing: 6) {
+                        Image(systemName: "clock")
+                            .accessibilityHidden(true)
+                        Text("Updated \(lastUpdated.formatted(date: .omitted, time: .shortened))")
+                        if Date.now.timeIntervalSince(lastUpdated) > 3600 {
+                            Label("over an hour old — pull to refresh", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
+
             // Frost alerts
             if !frostAlerts.isEmpty {
                 Section("Frost Alerts") {
@@ -199,6 +220,7 @@ struct WeatherView: View {
             // (audit 2026-12-16 §4.6 — the old code fetched twice).
             forecast = try await WeatherService.forecast(latitude: lat, longitude: lon)
             frostAlerts = WeatherService.frostAlerts(from: forecast)
+            lastUpdated = .now
         } catch {
             self.error = "Couldn't load the forecast: \(error.localizedDescription)"
         }
@@ -259,4 +281,10 @@ struct WateringAdviceRow: View {
         case .skip: return .secondary
         }
     }
+}
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    WeatherView()
+        .previewEnvironment()
 }

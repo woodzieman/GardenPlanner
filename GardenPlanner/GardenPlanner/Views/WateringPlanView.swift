@@ -216,4 +216,5 @@ struct WateringPlanView: View {
 
 #Preview {
     WateringPlanView()
+        .previewEnvironment()
 }

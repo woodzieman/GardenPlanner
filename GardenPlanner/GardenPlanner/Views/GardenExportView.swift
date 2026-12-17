@@ -16,7 +16,10 @@ struct GardenExportView: View {
     @State private var showingImporter = false
     @State private var errorMessage: String?
     @State private var importSummary: String? = nil
-    @State private var shareURL: URL?
+    // G-11: the export used to jump straight from the button to the share
+    // sheet. Now it lands on a preview (summary + JSON sample + size) with the
+    // share action inside it.
+    @State private var exportPreview: ExportPreview?
 
     var body: some View {
         NavigationStack {
@@ -35,13 +38,9 @@ struct GardenExportView: View {
 
                         if let garden = selectedExportGarden {
                             Button("Export garden to JSON") {
-                                let fileURL = URL.temporaryDirectory
-                                    .appendingPathComponent(exportFileName(for: garden))
-                                if let payload = GardenExportService.encode(garden) {
-                                    try? payload.write(to: fileURL)
-                                    shareURL = fileURL
-                                }
+                                buildExport(for: garden)
                             }
+                            .accessibilityLabel("Create a JSON export of this garden and preview it")
                         }
                     }
                 }
@@ -87,16 +86,79 @@ struct GardenExportView: View {
             }
 
         }
-        .sheet(isPresented: Binding(
-            get: { shareURL != nil },
-            set: { if !$0 { shareURL = nil } }
-        )) {
-            if let shareURL {
-                ShareSheet(item: shareURL)
-            } else {
-                EmptyView()
+        // G-11: preview before sharing — contents, size, and the share action
+        // all live in one sheet, so nothing leaves the device unreviewed.
+        .sheet(item: $exportPreview) { preview in
+            NavigationStack {
+                List {
+                    Section("Export preview") {
+                        Text(preview.summary)
+                            .font(.subheadline)
+                            .accessibilityLabel("Export contents: \(preview.summary)")
+                        LabeledContent("File", value: preview.fileName)
+                        LabeledContent("Size", value: ByteCountFormatter.string(
+                            fromByteCount: Int64(preview.byteCount), countStyle: .file))
+                    }
+                    Section {
+                        ScrollView {
+                            Text(preview.jsonSample)
+                                .font(.system(.caption2, design: .monospaced))
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(maxHeight: 260)
+                    } header: {
+                        Text("JSON contents (truncated)")
+                    }
+                }
+                .navigationTitle("Preview export")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") { exportPreview = nil }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        ShareLink(item: preview.url) {
+                            Label("Share", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel("Share this export file")
+                    }
+                }
             }
         }
+    }
+
+    /// G-11: build the export file, then present the preview sheet.
+    private func buildExport(for garden: Garden) {
+        let fileURL = URL.temporaryDirectory.appendingPathComponent(exportFileName(for: garden))
+        guard let payload = GardenExportService.encode(garden) else {
+            errorMessage = "Could not encode this garden for export."
+            return
+        }
+        do {
+            try payload.write(to: fileURL)
+        } catch {
+            errorMessage = "Could not create the export file: \(error.localizedDescription)"
+            return
+        }
+        let sample = String(data: payload.prefix(1500), encoding: .utf8) ?? ""
+        exportPreview = ExportPreview(
+            url: fileURL,
+            fileName: exportFileName(for: garden),
+            byteCount: payload.count,
+            jsonSample: sample + (payload.count > 1500 ? "\n…" : ""),
+            summary: "\(garden.name): \(garden.surfaceZones?.count ?? 0) zone(s), \(garden.plantCount) plant(s)"
+        )
+    }
+
+    /// Identifiable wrapper so the preview can drive `.sheet(item:)`.
+    private struct ExportPreview: Identifiable {
+        let id = UUID()
+        let url: URL
+        let fileName: String
+        let byteCount: Int
+        let jsonSample: String
+        let summary: String
     }
 
     private var selectedExportGarden: Garden? {
@@ -150,21 +212,12 @@ struct GardenExportView: View {
     }
 }
 
-/// On-device share sheet (file URL) — a stable, version-independent wrapper
-/// around `UIActivityViewController`.
-struct ShareSheet: UIViewControllerRepresentable {
-    let item: URL
+// G-11: the hand-rolled ShareSheet wrapper is gone — the export preview sheet
+// uses SwiftUI's ShareLink directly (it presents the same system share sheet
+// and handles iPad popover anchoring).
 
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(
-            activityItems: [item],
-            applicationActivities: nil
-        )
-        if let anchor = controller.popoverPresentationController {
-            anchor.sourceView = nil
-        }
-        return controller
-    }
-
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    GardenExportView()
+        .previewEnvironment()
 }

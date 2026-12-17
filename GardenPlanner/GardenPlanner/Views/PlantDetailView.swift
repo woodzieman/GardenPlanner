@@ -53,25 +53,27 @@ struct PlantDetailView: View {
                     sunRequirementBadge
                 }
                 
+                // G-4: semantic tokens instead of raw .blue/.orange — the audit
+                // flagged this status display as palette drift.
                 HStack {
                     Text("Moisture")
                     Spacer()
                     Text(variety.moistureReq.rawValue)
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(Color.gardenInfo)
                 }
                 
                 HStack {
                     Text("Frost Tolerance")
                     Spacer()
                     Text(variety.frostTolerance.rawValue.capitalized)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.gardenWarning)
                 }
                 
                 HStack {
                     Text("Water Needs")
                     Spacer()
                     Text(variety.waterNeed.displayValue)
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(Color.gardenInfo)
                 }
             }
             
@@ -81,14 +83,14 @@ struct PlantDetailView: View {
                     showCompanions = true
                 } label: {
                     Text("Good Neighbors (\(companionCount))")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.gardenSuccess)
                 }
                 
                 Button {
                     showAntagonists = true
                 } label: {
                     Text("Bad Neighbors (\(antagonistCount))")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Color.gardenError)
                 }
             }
             
@@ -171,13 +173,15 @@ struct PlantDetailView: View {
             .background(
                 RoundedRectangle(cornerRadius: 4)
                     .fill(
-                        variety.sunReq == .fullSun ? Color.yellow.opacity(0.2) :
-                        variety.sunReq == .partialSun ? Color.orange.opacity(0.2) :
+                        // G-4: tokens; the sun-requirement scale keeps its
+                        // yellow→orange→gray semantics via the semantic pair.
+                        variety.sunReq == .fullSun ? Color.gardenCaution.opacity(0.2) :
+                        variety.sunReq == .partialSun ? Color.gardenWarning.opacity(0.2) :
                         Color.gray.opacity(0.2)
                     )
             )
-            .foregroundStyle(variety.sunReq == .fullSun ? .yellow :
-                              variety.sunReq == .partialSun ? .orange : .gray)
+            .foregroundStyle(variety.sunReq == .fullSun ? Color.gardenCaution :
+                              variety.sunReq == .partialSun ? Color.gardenWarning : Color.secondary)
     }
     
     private func detailRow(_ label: String, _ value: String) -> some View {
@@ -211,5 +215,16 @@ struct CompanionListSheet: View {
                 }
             }
         }
+    }
+}
+
+// G-9 (GUI audit 2026-12-17): the demo-variety fallback in
+// PlantDatabaseService guarantees a non-empty list even without bundled JSON.
+#Preview {
+    if let variety = PlantDatabaseService.shared.loadVarietiesSync().first {
+        PlantDetailView(variety: variety)
+            .previewEnvironment()
+    } else {
+        Text("No varieties available")
     }
 }

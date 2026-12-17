@@ -218,3 +218,11 @@ struct SurfaceZoneEditorView: View {
         }
     }
 }
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    let container = PreviewData.container()
+    let garden = container.flatMap(PreviewData.firstGarden(in:)) ?? Garden(name: "Preview Garden")
+    SurfaceZoneEditorView(zone: garden.surfaceZones?.first, garden: garden)
+        .previewEnvironment(container)
+}

@@ -27,6 +27,15 @@ struct JournalView: View {
                 
                 ForEach(entries) { entry in
                     JournalEntryRow(entry: entry)
+                        // G-13: match Tasks/Reminders/Layout — long-press
+                        // Delete routes through the same confirmation dialog
+                        // as swipe, instead of swipe-only.
+                        .contextMenu {
+                            Button("Delete", role: .destructive) {
+                                pendingDeletes = [entry]
+                                showDeleteConfirm = true
+                            }
+                        }
                 }
                 .onDelete { indexSet in
                     // GUI #8: journal entries used to vanish on swipe with no
@@ -84,6 +93,9 @@ struct JournalView: View {
 
 struct JournalEntryRow: View {
     let entry: JournalEntry
+    // G-2 (GUI audit): thumbnail scales with Dynamic Type instead of staying
+    // fixed at 52pt at accessibility sizes.
+    @ScaledMetric(relativeTo: .body) private var thumbnailSide: CGFloat = 52
     
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -91,7 +103,7 @@ struct JournalEntryRow: View {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 52, height: 52)
+                    .frame(width: thumbnailSide, height: thumbnailSide)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
             
@@ -126,6 +138,8 @@ struct JournalEntryRow: View {
 struct NewJournalEntrySheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    // G-2 (GUI audit): photo preview scales with Dynamic Type.
+    @ScaledMetric(relativeTo: .title) private var photoSide: CGFloat = 64
     
     let availablePlants: [String]
     
@@ -156,7 +170,7 @@ struct NewJournalEntrySheet: View {
                             Image(uiImage: uiImage)
                                 .resizable()
                                 .scaledToFill()
-                                .frame(width: 64, height: 64)
+                                .frame(width: photoSide, height: photoSide)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                             
                             Spacer()
@@ -257,3 +271,9 @@ struct NewJournalEntrySheet: View {
 }
 
 
+
+// G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
+#Preview {
+    JournalView()
+        .previewEnvironment()
+}

@@ -9,6 +9,11 @@ import UIKit
 struct JournalTimelineView: View {
     @Query(sort: \JournalEntry.date) private var allEntries: [JournalEntry]
 
+    // G-2 (GUI audit): the 110 pt tile was hard-coded, so photos stayed tiny
+    // at accessibility text sizes. ScaledMetric keeps proportions while
+    // allowing growth with the user's text size.
+    @ScaledMetric(relativeTo: .body) private var tileSide: CGFloat = 110
+
     private var photoEntries: [JournalEntry] {
         allEntries.filter { $0.photoData != nil }
     }
@@ -74,12 +79,12 @@ struct JournalTimelineView: View {
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFill()
-                .frame(width: 110, height: 110)
+                .frame(width: tileSide, height: tileSide)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
         } else {
             RoundedRectangle(cornerRadius: 10)
                 .fill(Color.gray.opacity(0.2))
-                .frame(width: 110, height: 110)
+                .frame(width: tileSide, height: tileSide)
                 .overlay { Image(systemName: "photo").foregroundStyle(.secondary) }
         }
     }
@@ -99,6 +104,11 @@ struct JournalPhotoDetail: View {
                         .resizable()
                         .scaledToFit()
                         .onTapGesture { withAnimation { zoomed.toggle() } }
+                        // G-3: bare tap gestures are invisible to VoiceOver as
+                        // actionable — add the button trait + state announcement.
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel(zoomed ? "Zoom out photo" : "Zoom in photo")
+                        .accessibilityValue(zoomed ? "2× zoom" : "fitted to screen")
                         .scaleEffect(zoomed ? 2 : 1)
                 }
 
@@ -107,7 +117,7 @@ struct JournalPhotoDetail: View {
                 if let plant = entry.plantName, !plant.isEmpty {
                     Text(plant)
                         .font(.subheadline)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.gardenPrimary)
                 }
                 if !entry.note.isEmpty {
                     Text(entry.note)
@@ -124,4 +134,5 @@ struct JournalPhotoDetail: View {
 
 #Preview {
     JournalTimelineView()
+        .previewEnvironment()
 }
