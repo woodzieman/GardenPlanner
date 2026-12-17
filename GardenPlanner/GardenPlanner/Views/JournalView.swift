@@ -230,19 +230,29 @@ struct NewJournalEntrySheet: View {
         dismiss()
     }
     
-    /// Downscale to ≤1024px on the long edge and re-encode as JPEG so the
-    /// bytes stay comfortably inside CloudKit's record size limits.
+    // MARK: - CloudKit upload budget (audit §9.7 — named, not magic numbers)
+
+    /// Long-edge cap for journal photos. CloudKit records have a hard size
+    /// limit, so images are downscaled before encoding.
+    private static let cloudKitPhotoMaxPixelSize = 1024
+    /// JPEG quality for the downscaled copy — low enough to stay well inside
+    /// the record limit, high enough to keep photos legible.
+    private static let cloudKitPhotoJPEGQuality: CGFloat = 0.6
+
+    /// Downscale to ≤`cloudKitPhotoMaxPixelSize`px on the long edge and
+    /// re-encode as JPEG so the bytes stay comfortably inside CloudKit's
+    /// record size limits.
     static func compressForCloudKit(_ data: Data) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let thumbnail = CGImageSourceCreateThumbnailAtIndex(
                 source, 0,
                 [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                 kCGImageSourceThumbnailMaxPixelSize: 1024,
+                 kCGImageSourceThumbnailMaxPixelSize: cloudKitPhotoMaxPixelSize,
                  kCGImageSourceShouldCache: false] as CFDictionary
               )
         else { return data }
         let uiImage = UIImage(cgImage: thumbnail)
-        return uiImage.jpegData(compressionQuality: 0.6) ?? data
+        return uiImage.jpegData(compressionQuality: cloudKitPhotoJPEGQuality) ?? data
     }
 }
 

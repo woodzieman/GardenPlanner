@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 
 /// Free, keyless weather API wrapper (Open-Meteo).
 /// No API key required, no server — pure client-side.
@@ -28,45 +29,131 @@ struct WeatherService {
         case warning  // temp < 0°C
     }
     
-    /// Get a 7-day forecast for coordinates.
-    ///
-    /// NOTE: `sunrise`/`sunset` are deliberately NOT requested. Open-Meteo
-    /// returns them as "yyyy-MM-dd'T'HH:mm" (no seconds, no timezone), which
-    /// `ISO8601DateFormatter` cannot parse — the old code `continue`d past
-    /// every day on the parse failure and silently returned an empty forecast
-    /// (audit 2026-12-16 §3.1). Nothing in the UI displayed them.
-    static func forecast(latitude: Double, longitude: Double) async throws -> [Forecast] {
-        let query = "daily=temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,relative_humidity_2m_min&timezone=auto&forecast_days=7"
-        guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(latitude)&longitude=\(longitude)&\(query)") else {
+    // MARK: - Open-Meteo client (shared; audit §9.2)
+    
+    /// The single Open-Meteo endpoint. Named once (audit §9.7) so a base-URL
+    /// change is a one-line edit.
+    private static let baseURL = "https://api.open-meteo.com/v1/forecast"
+    
+    /// Cached "yyyy-MM-dd" formatter (audit §7.1). `DateFormatter` is
+    /// expensive to construct, and the identity it powers runs per day × per
+    /// garden × per reminder evaluation on the main actor. The current-timezone
+    /// instance is cached; a different timezone gets a fresh one (never mutate a
+    /// shared instance, so there is no cross-call state).
+    private static let currentZoneDayKeyFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+    
+    /// "yyyy-MM-dd" formatter pinned to a specific timezone (used when parsing
+    /// Open-Meteo's local-date strings back into `Date`s).
+    private static func dayKeyFormatter(in timeZone: TimeZone) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = timeZone
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }
+    
+    /// One raw Open-Meteo daily row plus the location's timezone. The single
+    /// place the JSON is turned into Swift, so the 7-day and 16-day paths
+    /// share one parser (audit §9.2) and a fix or a retry/timeout lands once.
+    struct OpenMeteoDay {
+        let date: Date
+        let minC: Double
+        let maxC: Double
+        let precipitationMM: Double
+        let windKph: Double
+        let gustKph: Double
+        let humidityPercent: Double
+        
+        /// Element-wise optional read (Open-Meteo returns NSNull for missing
+        /// days, so a null temperature means "the model has nothing to say"
+        /// about that day rather than a fake zero).
+        static func value(at index: Int, in array: [Any]) -> Double? {
+            guard array.indices.contains(index) else { return nil }
+            return (array[index] as? NSNumber)?.doubleValue
+        }
+    }
+    
+    /// Fetch and decode the daily arrays for `days` days. `includeHumidity`
+    /// and `includeGusts` select the extra fields each caller needs; the
+    /// request always asks for the full superset and unused values are simply
+    /// ignored, which keeps one endpoint contract for both call sites.
+    static func fetchOpenMeteo(
+        latitude: Double,
+        longitude: Double,
+        days: Int,
+        includeHumidity: Bool,
+        includeGusts: Bool
+    ) async throws -> [OpenMeteoDay] {
+        let dayCount = min(max(1, days), 16)
+        var fields = [
+            "temperature_2m_min", "temperature_2m_max",
+            "precipitation_sum", "wind_speed_10m_max"
+        ]
+        if includeHumidity { fields.append("relative_humidity_2m_min") }
+        if includeGusts { fields.append("wind_gusts_10m_max") }
+        let query = "daily=\(fields.joined(separator: ","))&timezone=auto&forecast_days=\(dayCount)"
+        guard let url = URL(string: "\(baseURL)?latitude=\(latitude)&longitude=\(longitude)&\(query)") else {
             throw WeatherError.invalidResponse
         }
         
         let (data, _) = try await URLSession.shared.data(from: url)
-        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-        
-        guard let daily = json?["daily"] as? [String: Any],
-              let dates = daily["time"] as? [String],
-              let temps = daily["temperature_2m_min"] as? [Double],
-              let tempMaxes = daily["temperature_2m_max"] as? [Double],
-              let precip = daily["precipitation_sum"] as? [Double],
-              let winds = daily["wind_speed_10m_max"] as? [Double],
-              let humidities = daily["relative_humidity_2m_min"] as? [Double]
-        else {
+        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let daily = json["daily"] as? [String: Any],
+              let rawDates = daily["time"] as? [String],
+              let mins = daily["temperature_2m_min"] as? [Any],
+              let maxes = daily["temperature_2m_max"] as? [Any],
+              let precip = daily["precipitation_sum"] as? [Any],
+              let winds = daily["wind_speed_10m_max"] as? [Any] else {
             throw WeatherError.invalidResponse
         }
         
-        var results: [Forecast] = []
-        let count = min(dates.count, temps.count, tempMaxes.count, precip.count, winds.count, humidities.count)
-        for i in 0..<count {
-            results.append(Forecast(
-                temperature: temps[i],
-                temperatureMax: tempMaxes[i],
-                precipitation: precip[i],
-                windSpeed: winds[i],
-                humidity: humidities[i]
+        // Open-Meteo reports the location's own timezone; parse in it so a day
+        // boundary means the same thing to us as it does to the forecast.
+        let timeZone = (json["timezone"] as? String).flatMap { TimeZone(identifier: $0) } ?? .current
+        let formatter = dayKeyFormatter(in: timeZone)
+        
+        let gusts = includeGusts ? (daily["wind_gusts_10m_max"] as? [Any] ?? []) : []
+        let humidities = includeHumidity ? (daily["relative_humidity_2m_min"] as? [Any] ?? []) : []
+        
+        var results: [OpenMeteoDay] = []
+        for (index, raw) in rawDates.enumerated() {
+            guard let date = formatter.date(from: raw),
+                  let minC = OpenMeteoDay.value(at: index, in: mins),
+                  let maxC = OpenMeteoDay.value(at: index, in: maxes) else {
+                continue
+            }
+            results.append(OpenMeteoDay(
+                date: Calendar.current.startOfDay(for: date),
+                minC: minC,
+                maxC: maxC,
+                precipitationMM: OpenMeteoDay.value(at: index, in: precip) ?? 0,
+                windKph: OpenMeteoDay.value(at: index, in: winds) ?? 0,
+                gustKph: includeGusts ? (OpenMeteoDay.value(at: index, in: gusts) ?? 0) : 0,
+                humidityPercent: OpenMeteoDay.value(at: index, in: humidities) ?? 50
             ))
         }
         return results
+    }
+    
+    /// Get a 7-day forecast for coordinates.
+    static func forecast(latitude: Double, longitude: Double) async throws -> [Forecast] {
+        let days = try await fetchOpenMeteo(
+            latitude: latitude, longitude: longitude, days: 7,
+            includeHumidity: true, includeGusts: false
+        )
+        return days.map { Forecast(
+            temperature: $0.minC,
+            temperatureMax: $0.maxC,
+            precipitation: $0.precipitationMM,
+            windSpeed: $0.windKph,
+            humidity: $0.humidityPercent
+        ) }
     }
     
     /// Check for frost risk in the next 3 days (fetches its own forecast).
@@ -243,10 +330,92 @@ extension WeatherService {
     }
 }
 
+// MARK: - Multi-day outlook (daily polling)
+
+extension WeatherService {
+    /// One calendar day of the longer outlook.
+    ///
+    /// `Forecast` above is index-based and 7 days only; the reminder engine
+    /// needs real dates plus gusts to line sow / harden-off / transplant dates
+    /// up with actual weather, so this type carries them explicitly.
+    struct DailyForecast: Identifiable, Codable, Equatable, Hashable {
+        let date: Date
+        let minC: Double
+        let maxC: Double
+        let precipitationMM: Double
+        let windKph: Double
+        let gustKph: Double
+
+        /// `yyyy-MM-dd` — stable identity for caching, dedupe and reminder keys.
+        var id: String { Self.dayKey(date) }
+
+        var isFrost: Bool { minC < 0 }
+
+        static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+            // The common case (current zone) hits a cached formatter; any other
+            // zone builds one. Never mutate a shared instance.
+            let formatter = calendar.timeZone == .current
+                ? WeatherService.currentZoneDayKeyFormatter
+                : WeatherService.dayKeyFormatter(in: calendar.timeZone)
+            return formatter.string(from: date)
+        }
+    }
+
+    /// Up to 16 days of daily weather (Open-Meteo's cap) with parsed dates.
+    ///
+    /// Polled once a day and cached on device (see `ForecastStore`) so the app
+    /// keeps working offline and can schedule notifications without a network.
+    static func dailyForecast(latitude: Double, longitude: Double, days: Int = 16) async throws -> [DailyForecast] {
+        let days = try await fetchOpenMeteo(
+            latitude: latitude, longitude: longitude, days: days,
+            includeHumidity: false, includeGusts: true
+        )
+        return days.map { DailyForecast(
+            date: $0.date,
+            minC: $0.minC,
+            maxC: $0.maxC,
+            precipitationMM: $0.precipitationMM,
+            windKph: $0.windKph,
+            gustKph: $0.gustKph
+        ) }
+    }
+}
+
 enum WeatherError: Error {
     case invalidResponse
     case networkError
     case invalidCoordinates
+}
+
+// MARK: - Geocoding
+
+extension WeatherService {
+    /// Geocode a profile location (city name or US ZIP) with CLGeocoder —
+    /// Apple, keyless. Falls back to a small city table so a recognized city
+    /// still resolves. Returns nil when nothing matches, so callers can say so
+    /// explicitly. This is the single source of truth (audit §9.1): the
+    /// copies that used to live in WateringPlanService and WeatherView are gone.
+    static func geocode(_ location: String) async -> (Double, Double)? {
+        let placemarks = try? await CLGeocoder().geocodeAddressString(location)
+        if let first = placemarks?.first?.location {
+            return (first.coordinate.latitude, first.coordinate.longitude)
+        }
+
+        let cityMap: [String: (Double, Double)] = [
+            "kansas": (39.0, -98.5), "wichita": (37.7, -97.3), "denver": (39.7, -104.9),
+            "chicago": (41.9, -87.6), "new york": (40.7, -74.0), "los angeles": (34.1, -118.2),
+            "seattle": (47.6, -122.3), "portland": (45.5, -122.7), "phoenix": (33.5, -112.1),
+            "austin": (30.3, -97.7), "dallas": (32.8, -96.8), "houston": (29.8, -95.4),
+            "atlanta": (33.7, -84.4), "miami": (25.8, -80.2), "boston": (42.4, -71.1),
+            "minneapolis": (45.0, -93.3), "milwaukee": (43.0, -87.9), "omaha": (41.3, -95.9),
+            "lincoln": (40.8, -96.7)
+        ]
+        let lower = location.lowercased()
+        for (key, coords) in cityMap where lower.contains(key) {
+            return coords
+        }
+        return nil
+    }
 }
 
 // MARK: - Double extension for convenience

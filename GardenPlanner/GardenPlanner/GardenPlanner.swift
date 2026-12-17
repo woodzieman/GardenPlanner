@@ -76,14 +76,35 @@ extension GardenPlannerApp {
 
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \Garden.name) private var gardens: [Garden]
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    
+
     var body: some View {
-        if hasCompletedOnboarding {
-            MainTabView()
-        } else {
-            OnboardingView()
+        Group {
+            if hasCompletedOnboarding {
+                MainTabView()
+            } else {
+                OnboardingView()
+            }
         }
+        .task {
+            AppState.checkLiDARCapability()
+            await pollWeatherReminders()
+        }
+        // Daily weather poll: refresh whenever the app returns to the
+        // foreground. ForecastStore no-ops while its cached outlook is under
+        // 12 h old, so this is cheap; notifications for the days ahead are
+        // re-scheduled from whatever the latest poll produced.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await pollWeatherReminders() }
+        }
+    }
+
+    private func pollWeatherReminders() async {
+        guard hasCompletedOnboarding else { return }
+        _ = await ReminderCoordinator.run(modelContext: modelContext, gardens: gardens)
     }
 }
 
@@ -93,11 +114,18 @@ struct MainTabView: View {
     @AppStorage("selectedTab") private var selectedTab = "garden"
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
+    @ObservedObject private var reminderStatus = ReminderStatus.shared
     
     /// GUI #3: overdue-task count surfaced on the Track tab icon.
     private var overdueTaskCount: Int {
         let today = Calendar.current.startOfDay(for: Date())
         return tasks.filter { !$0.completed && $0.dueDate < today }.count
+    }
+
+    /// Overdue tasks + weather reminders due today (sowing, hardening off,
+    /// transplanting, frost protection).
+    private var trackBadgeCount: Int {
+        overdueTaskCount + reminderStatus.dueTodayCount
     }
     
     var body: some View {
@@ -130,7 +158,7 @@ struct MainTabView: View {
                 .tabItem {
                     Label("Track", systemImage: "calendar.badge.clock")
                 }
-                .badge(overdueTaskCount)
+                .badge(trackBadgeCount)
                 .tag("track")
             
             SettingsView()
@@ -596,7 +624,10 @@ struct GardenDetailView: View {
         let scans = garden.scans ?? []
         guard scans.count >= 2 else { return nil }
         let sorted = scans.sorted { $0.capturedDate < $1.capturedDate }
-        let newer = sorted.last!
+        // Explicit indexing — the guard above guarantees ≥2 scans, but a force
+        // unwrap here would turn a future edit that moves the guard into a crash
+        // (audit §5.6).
+        let newer = sorted[sorted.count - 1]
         let older = sorted[sorted.count - 2]
         guard let a = newer.boundaryArea, let b = older.boundaryArea, abs(a - b) >= 1.0 else { return nil }
         return (String(format: "%.0f m²", abs(a - b)), a > b)

@@ -1,320 +1,304 @@
-# Garden Planner — Code Audit
+# Kansas Garden Planner — Code Audit
 
-Generated 2026-10-11. Scope: 35 Swift files (~6,100 LOC) in the main app target `GardenPlanner` + the `GardenPlannerSpike` project (~1,533 LOC). No Metal files exist. No `Dead/` archive directory; no do-not-edit rules found (no `CLAUDE.md`).
+Generated 2026-12-16. Scope: **69 Swift files, ~15,080 LOC** — main target 54 files / ~12,100 LOC, test target 8 files / ~1,440 LOC (102 test methods), spike project 6 files / ~1,530 LOC, plus a root `sdprobe.swift` stub. No Metal kernels. Built with Xcode 27.2 / iOS 27.2 SDK; deployment target **iOS 17.0**.
 
-Ground truth: a clean Debug build under Xcode 27 (iOS 27 SDK, Swift 5.9 language mode, iOS 17 deployment target) produces **zero Swift compiler warnings**. The only tool warning is `appintentsmetadataprocessor: "no AppIntents.framework dependency found"` — the app has no App Intents surface at all. All findings below were line-verified by reading the cited code.
+**Build ground truth:** the committed HEAD tree (`3b174dc`) builds **green with zero Swift warnings** (verified via clean `xcodebuild` build; the only tool note is the benign `appintentsmetadataprocessor` one). The working tree carries an **uncommitted "Garden Reminders" feature** (4 new source files + 1 new test file, plus edits to 6 tracked files, +252/−7) that currently **fails to compile** — `xcodebuild` exits 65 with 3+ errors. Every line cited below was verified by reading the file. No code changes were made.
 
-Findings cite `path/…:LINE` so you can jump straight to them in Xcode.
+This file overwrites the previous audit snapshot (2026-10-11, tracked in git if you need the old version).
 
 ---
 
 ## 1. Executive summary
 
-Top items in priority order:
+Top items to address, in priority order:
 
-1. **[High] "Sync" backs up only 3 of ~30 model fields** — §5.1 — `Services/SyncRepository.swift:78-106`. The UI promises a full sync; plants, zones, scans, tasks, journal, and harvests are never synced — a phone replacement loses all garden content.
-2. **[High] LiDARScanner is a non-isolated ObservableObject re-publishing a 30k-point array every frame** — §3.1 + §7.1 — `Scanning/LiDARScanner.swift:20-47, 399-425`. Swift 6 / Swift 6 language mode will flag this; today it is O(n) copy churn per frame plus unsynchronized cross-thread reads.
-3. **[High] `syncNow()` imports remote gardens as empty shells** — §5.2 — `Views/SettingsView.swift:187-215`. Remote import inserts gardens with no zones/plants and a brand-new Profile, then tells the user "everything is up to date."
-4. **[High] Zero accessibility labels in the entire Views tree; state conveyed by color only** — §8.2 + §8.3 — 15 views, 0 `accessibilityLabel` matches.
-5. **[High] Five drifted pbxproj generator scripts** — §9.2 — one hardcodes the wrong team, one is non-recursive, all five re-encode Info.plist with already-divergent wording; each produces 958-line git churn.
-6. **[Medium] 4,310-line plants.json decoded synchronously on the main thread at first use** — §7.2 — `Services/PlantDatabaseService.swift:17-39`, called from view stored-property initializers.
-7. **[Medium] AVCaptureSession smuggled across isolation via `@unchecked Sendable` + `DispatchQueue.global`** — §3.2 — `Services/BarcodeScannerService.swift:6-72`.
-8. **[Medium] Models are structurally CloudKit-unsyncable** — §5.6 — `.unique` attributes + `Scan`'s `[Float]?`/`[[Double]]?` arrays block any real `NSPersistentCloudKitContainer` wiring.
-9. **[Medium] 20 unconditional `print()` calls ship in Release** — §9.1 — includes one printing barcode strings (user data).
-10. **[Medium] Planting Calendar — RESOLVED** — §5.3. The full 121-variety "This Season" table is retained as a sowing reference, but the calendar now shows a "My Planted Crops" section listing each actual `PlantInstance` with its own planting window (see §5.3).
-
-> **Resolved this phase — map export.** `Utilities/GardenMapExporter.swift` renders a `Garden` (zones color-coded by `SurfaceZoneType.colorHex`, plant markers + labels, legend, summary) to a Letter page and produces both a PDF and a high-res PNG; `LayoutEditorView`'s toolbar offers **Export → PDF/PNG** and shares the generated file. Purely additive (no new Xcode capabilities).
+1. **[High] Working tree fails to compile** — §5.1 — `Services/ReminderEngine.swift:430,584` and `Services/ReminderScheduler.swift:176`. The uncommitted Garden Reminders feature has 3+ compile errors; nothing builds, no test can run, and the feature cannot be committed in this state.
+2. **[High] App Store Connect API private keys sit in the repo root** — §6.1 — `AuthKey_8X3D9HVL4K.p8`, `AuthKey_QN34L3674Y.p8`. Verified never committed (git history and the export tarball are clean), but master keys for the Apple developer account live in a directory that is actively zipped and shared.
+3. **[High] iOS 18+ date-formatting API used against an iOS 17 target** — §4.1 — `Services/ReminderEngine.swift:430` (`.year(.omitted)`). The rest of the app already uses the legal `.formatted(date:time:)` API; the new code should too.
+4. **[Medium] Silent fallbacks mask data failures** — §5.2 — `Services/PlantDatabaseService.swift:34-56` falls back to 8 demo plants with no user-visible signal; this exact pattern previously hid a broken 121-variety database.
+5. **[Medium] Geocode helper + 19-city table duplicated verbatim in two files** — §9.1 — `Services/WateringPlanService.swift:133-163` vs `Views/WeatherView.swift:209-253`; a third inline `CLGeocoder` call in `Views/ScanCaptureView.swift:202`.
+6. **[Medium] Per-frame Task allocation hops non-Sendable ARFrame data to the main actor during LiDAR capture** — §3.2, §7.2 — `Scanning/LiDARScanner.swift:55-57, 500-505`.
+7. **[Medium] Fire-and-forget unstructured Tasks with no cancellation or debounce** — §3.1 — every `.onChange`/`.onAppear` in the reminders, weather, settings, and scanning surfaces spawns a detached refresh Task.
+8. **[Medium] The 24 new ReminderEngine tests have never run; 12 services have no dedicated test file** — §9.5.
+9. **[Medium] Legacy observability: zero `@Observable`, four `ObservableObject` singletons, 20 `@Published`** — §4.2, §8.1.
+10. **[Low] Repo-root artifact sprawl** — §9.6 — `scratch/`, `output/` (duplicate .ipa/.dSYM), a 154 KB export tarball, a 1.7 MB .ipa, a 2.5 MB dSYM zip, and the signing keys from item 2 all sit next to the source.
 
 ---
 
 ## 2. Quick wins (≤30 min each)
 
-- **Delete or `#if DEBUG`-gate the 20 release prints** — `Scanning/LiDARScanner.swift:68,123,165-182,259`, `Views/SeedScannerView.swift:164`, `Views/PlantListView.swift:62`, `Services/BarcodeScannerService.swift:30,60`, `Services/PlantDatabaseService.swift:21,35`, `GardenPlanner.swift:345-360`.
-- **Remove 3 unused privacy strings** — `project.pbxproj:400-407, 470-477`: `NSLocationWhenInUse`, `NSMotionUsage`, `NSPhotoLibraryAdd` (and check `NSLocalNetworkUsage`) — no `CLLocationManager`/`CMMotionManager`/`PHPhotoLibrary` exists anywhere in the code; unused prompts are App Review friction. Camera key is genuinely needed (ARKit + barcode).
-- **Delete 4 of the 5 pbxproj generator scripts** — keep at most one; they are one-shot artifacts that already diverged (see §9.2).
-- **Rename `SpikeError`** — `Scanning/LiDARScanner.swift:472`. A "Spike" type name ships in the app; call it `ScanError`.
-- **Delete the empty `Views/Components/` directory** — `GardenPlanner/GardenPlanner/Views/Components/` is empty; the "components" actually live in `Utilities/DesignSystem.swift` (itself unused — §8.1).
-- **Explicit `modelContext.save()` after barcode-seed insert** — `Services/BarcodeMatcherService.swift:5-33` relies on autosave; one line removes the ambiguity.
+- **Fix the three compile errors** — `Services/ReminderEngine.swift:430` (use the legal `.formatted(date: .abbreviated, time: .omitted)` API that `Services/FrostDateService.swift:160-168` already uses), `Services/ReminderEngine.swift:584` (pass `day.date`, not `day`), `Services/ReminderScheduler.swift:176` (loop over `requests` calling `add(_:withCompletionHandler:)` — no plural API exists). This also unblocks the 24 never-run tests.
+- **Move the two `AuthKey_*.p8` keys out of the repo** (e.g., `~/.private/keys`; `.gitignore` already reserves a `private_keys/` entry) and point the fastlane config at absolute paths — §6.1.
+- **Delete `scratch/` and `output/` contents** (asc_check.py, mkjwt.js/py, prof.plist, tests_220.log, duplicate .ipa/.dSYM) and the stale root artifacts (`sdprobe.swift`, export tarball) — §9.6.
+- **Add `ITSAppUsesNonExemptEncryption = false`** to the generated Info.plist via project settings — ends the export-compliance prompt on every upload (the app uses HTTPS only) — §6.2.
+- **Share one cached `DateFormatter`** for the `yyyy-MM-dd` day key instead of constructing one per call — `Services/WeatherService.swift:267-273, 298-301` — §7.1.
+- **Extract the 19-city geocode table into one shared source** and delete the duplicate in `WeatherView` — §9.1.
 
 ---
 
 ## 3. Concurrency
 
-### 3.1 LiDARScanner: non-`@MainActor` class mutated from three execution contexts
-- **Location:** `GardenPlanner/GardenPlanner/Scanning/LiDARScanner.swift:20-47` (class + 7 `@Published` props), `:365-425` (ARSession delegate), `:399-425` (per-frame `Task { @MainActor … }`)
-- **What:** The class is a plain `ObservableObject` with no actor isolation. The ARKit session-queue delegate reads `isCapturing` unsynchronized with main-actor writes, and each delivered frame spawns a Task that appends to and re-publishes the whole `pointCloud` array.
-- **Why:** Swift 5.9 mode hides the cross-actor mutations; Swift 6 language mode (one project-flag away, §10.1) turns this into build errors, and even today the per-frame republish is wasted work.
-- **Action:** Mark the class `@MainActor`; do the depth-buffer walk in a detached computation that returns a value snapshot, then publish once per frame.
-- **Severity:** High
-
-### 3.2 BarcodeScannerService: `@unchecked Sendable` box around a `DispatchQueue` capture session
-- **Location:** `GardenPlanner/GardenPlanner/Services/BarcodeScannerService.swift:6-10` (SessionBox), `:52-72` (start/stop on global queue), `:42` (delegate pinned to main queue)
-- **What:** A `@MainActor` service pokes `startRunning`/`stopRunning` through a `@unchecked Sendable` container on a global queue, then the nonisolated delegate re-hops to the main actor in a Task.
-- **Why:** The box papers over the Sendable hole that a small `actor` (or an async stream of detected codes) would handle properly; `@unchecked` is a standing warning to future readers.
-- **Action:** Move session lifecycle into an `actor`; keep the sample delegate callback but hop explicitly.
+### 3.1 Unstructured fire-and-forget Tasks with no cancellation or debounce
+- **Location:** `GardenPlanner.swift:99-102` (scenePhase → `Task { await pollWeatherReminders() }`), `Views/RemindersView.swift:62-73` (three `.onChange` handlers each spawning `Task { await refresh() }` / `Task { await resyncNotifications() }`), `Views/RemindersView.swift:353,360,366` (dismiss/snooze), `Views/SettingsView.swift:110-119, 208-212` (onChange/onAppear → Task), `Views/ScanCaptureView.swift:77-78, 104-108, 128-143, 150`
+- **What:** Every settings change or scene transition spawns a detached Task from the view layer; no task handles are retained, nothing is cancelled when views disappear or scenes change, and overlapping `refresh()` calls can interleave at their `await` suspension points (last-writer-wins on the `@Published` state).
+- **Why:** Rapid toggling (climate-phase / extra-shift steppers, the notifications toggle, pull-to-refresh) causes overlapping polls and resyncs whose results can apply out of order, and work continues after the view is gone.
+- **Action:** Prefer `.task(id:)` modifiers tied to view lifetime, or give `ForecastStore`/`ReminderCoordinator` a coalescing token (an actor that serializes refreshes); cancel in-flight polling on scene-phase changes.
 - **Severity:** Medium
 
-### 3.3 CloudKitSyncService — RESOLVED (replaced by built-in SwiftData CloudKit sync)
-- **Status:** `Services/SyncRepository.swift` was deleted. The custom `CKRecord` push/pull (which synced only garden names/details) is gone.
-- **What:** No custom `isSetup` guard or `accountStatus()` polling remains; `SettingsView` only reads `CKContainer.default().accountStatus()` to report sync availability.
-- **Why:** A hand-rolled `CKRecord` graph over 9 relationshiped models would duplicate what SwiftData already syncs. The SwiftData `NSPersistentCloudKitContainer` now manages the whole graph, so nothing is synchronized by hand.
-- **Action:** Make it an `actor`.
+### 3.2 ARFrame data crosses isolation boundaries via per-frame Task allocation
+- **Location:** `Scanning/LiDARScanner.swift:55-57` (sessionDelegate forwarder: `Task { @MainActor in self?.handleFrame(frame) }`), `:500-505` (buffered-points hop)
+- **What:** The non-isolated `ARSessionDelegate` callback captures non-Sendable `ARFrame`/`CVPixelBuffer` data into a freshly allocated Task per frame to hop onto the `@MainActor` scanner.
+- **Why:** Unbounded Task allocation at camera frame rate (15–60 Hz) adds scheduling overhead during capture, and point-cloud accumulation runs on the UI thread; the pattern is a strict-concurrency error under Swift 6 language mode.
+- **Action:** Accumulate points on a dedicated serial collector (actor or background queue) and publish snapshots on a throttle; do per-frame work on the delegate queue, not the main actor.
 - **Severity:** Medium
 
-### 3.4 PlantDatabaseService: mutable static cache written by whichever caller runs first
-- **Location:** `GardenPlanner/GardenPlanner/Services/PlantDatabaseService.swift:14-38`
-- **What:** A non-`Sendable` `static var cachedVarieties` assigned without a lock, from sync `Data(contentsOf:)` + `JSONDecoder` on the caller's thread.
-- **Why:** Every caller (several views, §7.2/§7.3) can hit it from a different context; safe today only because all callers happen to be on the main actor.
-- **Action:** Make the service `@MainActor` (or an `actor`) and load asynchronously.
-- **Severity:** Medium
+### 3.3 Global mutable state without isolation
+- **Location:** `GardenPlanner.swift:673-678` (`nonisolated(unsafe) static var cloudKitSyncDegraded`), `Services/ReminderScheduler.swift:7-103` (`ReminderSettings` UserDefaults-backed statics: climatePhase, extraShiftDays, notificationsEnabled, reminderHour, leadDays, horizonDays, dismiss/snooze keys), `Utilities/DesignSystem.swift:73-83` (`GardenSelection.load/save`)
+- **What:** Shared mutable singleton state is read and written from multiple contexts with no synchronization; `nonisolated(unsafe)` explicitly opts out of Sendable checking.
+- **Why:** A data race is possible if a background task reads settings while the main actor writes them, and `nonisolated(unsafe)` hides that from the compiler.
+- **Action:** Mark these stores `@MainActor`-isolated (all call sites already are main-actor), or migrate to an actor-backed settings store; drop `nonisolated(unsafe)` in favor of a `MainActor`-isolated global.
+- **Severity:** Low
 
 ---
 
 ## 4. API modernity
 
-### 4.1 Full `ObservableObject`/`@Published` inventory is small and migratable
-- **Location:** `Scanning/LiDARScanner.swift:20-41` (7 `@Published`), `GardenPlanner.swift:338-339` (`AppState`, already `@MainActor`), `Services/BarcodeScannerService.swift:14-18`, plus `@StateObject` consumers in `ScanCaptureView.swift:11`, `SeedScannerView.swift:7`, `GardenPlanner.swift:7,35`
-- **What:** Four `ObservableObject` types remain; the app otherwise runs on `@Model` + `@Environment`.
-- **Why:** iOS 17+ ships `@Observable`; migrating the four types shrinks observation granularity (per-property instead of per-object) — most valuable for the per-frame LiDAR republish in §3.1.
-- **Action:** Migrate LiDARScanner and BarcodeScannerService to `@Observable` as part of the §3 fixes; `AppState` next.
+### 4.1 iOS 18+ date-formatting API used against an iOS 17 target (build-breaking)
+- **Location:** `Services/ReminderEngine.swift:429-431` — `shortDate(_:)` uses `date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year(.omitted))`; the compiler rejects `.year(.omitted)` at 430:88 with *"'omitted' is only available in iOS 18 or newer"*
+- **What:** The new Reminders code uses a compositional Date-formatting API whose `.omitted` member requires iOS 18, but the deployment target is 17.0.
+- **Why:** Build-breaking today (`xcodebuild` exits 65), and the same code would be a runtime availability crash on iOS 17 devices even if it compiled.
+- **Action:** Use the legal API the rest of the app already uses — `.formatted(date: .abbreviated, time: .omitted)` (`Services/FrostDateService.swift:160, 164, 168`) or an explicit `DateFormatter` (`Services/WeatherService.swift:268-273`) — or guard with `#available` and provide an iOS 17 fallback.
+- **Severity:** High
+
+### 4.2 Zero `@Observable` usage; the entire observability layer is legacy `ObservableObject`/`@Published`
+- **Location:** 4 files — `Scanning/LiDARScanner.swift:21-23`, `Services/ForecastStore.swift:17-31`, `Services/ReminderScheduler.swift:188-190` (`ReminderStatus`), `Services/BarcodeScannerService.swift:6-8`; 20 `@Published` declarations; `@ObservedObject` at `GardenPlanner.swift:117`, `Views/TrackView.swift:10`, and other view call sites
+- **What:** The project targets iOS 17+ (where the Observation framework is available) but uses only the legacy `ObservableObject` pattern; the new Reminders feature continues the pattern (`ForecastStore`, `ReminderStatus`).
+- **Why:** `@Published` invalidates the whole view on any change, while `@Observable` tracks per-property access and re-renders only what changed.
+- **Action:** Migrate the four singletons to `@Observable` with `@Bindable` at call sites; new code should lead the migration.
 - **Severity:** Medium
-
-### 4.2 Legacy GCD remnants
-- **Location:** `Views/SeedScannerView.swift:162-167` (`DispatchQueue.main.asyncAfter` faking a "saving" spinner), `Services/BarcodeScannerService.swift:42,53,66`
-- **What:** The only `DispatchQueue` uses left in the whole app (grep-verified: zero `Task.detached`, no other GCD).
-- **Why:** `asyncAfter`-for-a-delay is a pre-concurrency idiom; with Swift 6 mode it becomes friction.
-- **Action:** `try await Task.sleep` for the delay; the delegate queue belongs to §3.2.
-- **Severity:** Low
-
-### 4.3 No App Intents surface exists
-- **Location:** whole tree — grep for `AppIntent`/`AppShortcutsProvider` returns nothing; confirmed by the build tool warning.
-- **What:** The app exposes zero Siri/Shortcuts/Spotlight/Apple-Integrations entry points despite a rich local dataset (gardens, plants, tasks, watering advice).
-- **Why:** With iOS 27's `LongRunningIntent`, `IndexedEntityQuery`, and `AppIntentsTesting` available at the current deployment target, this is the cheapest way to make the app feel alive (and it's the anchor for the rebuild — §10.4).
-- **Action:** Add an `AppIntents` SwiftPM package with shadow-struct entities (SwiftData `@Model` classes are not `Sendable` and must never conform directly).
-- **Severity:** Medium
-
-### 4.4 ARKit deprecation check: clean
-- **Location:** both `LiDARScanner.swift` (main + spike)
-- **What:** No live uses of removed iOS-27 ARKit APIs (`depthData`, `unprojectPosition`, old frame-rate knobs); the main app already uses `sceneDepth`, `supportsFrameSemantics`, and the `supportedVideoFormats` selection.
-- **Why:** These were the specific removal risks; they are handled.
-- **Action:** None — keep the spike in parity if it survives §9.3.
-- **Severity:** Low (verified-clean note)
 
 ---
 
 ## 5. Bugs / logic errors
 
-### 5.1 "Sync" transmits 3 of the ~30 persisted fields
-- **Location:** `GardenPlanner/GardenPlanner/Services/SyncRepository.swift:78-106` (`gardenToRecord`/`recordToGarden`), `:59-70` (`saveGarden`)
-- **What:** The CloudKit record contains exactly `name`, `description`, `createdDate`. Plants, zones, scans, tasks, journal entries, harvests, seeds, and the profile are never serialized.
-- **Why:** The Settings screen's "Sync with iCloud" + "Synced N garden(s)" messaging gives users a false backup guarantee; losing the phone deletes the actual garden.
-- **Action:** Either wire a real `NSPersistentCloudKitContainer` (unblocks §5.6 first) or relabel the feature honestly ("back up garden names") until then.
+### 5.1 Working tree fails to compile: 3 errors in the uncommitted Garden Reminders feature
+- **Location:** `Services/ReminderEngine.swift:430` (iOS 18+ `.year(.omitted)` availability — see §4.1), `Services/ReminderEngine.swift:584` (type mismatch: `dayGap(from: start, to: day, calendar: cal)` passes a `WeatherService.DailyForecast` where a `Date` is expected — line 585 right below correctly uses `day.date`), `Services/ReminderScheduler.swift:176` (`center.add(requests)` passes an `[UNNotificationRequest]` built at lines 152-172, but `UNUserNotificationCenter` only offers per-request `add(_:withCompletionHandler:)` — no plural API exists)
+- **What:** `xcodebuild` exits 65 with 3+ errors; the compiler aborts early, so additional errors may be hidden behind these.
+- **Why:** The tree is RED — no build, no tests, no archive; the feature cannot be committed or shipped in this state, and the 24 new tests have never executed.
+- **Action:** Fix the three call sites, then run the full suite (102 methods across 8 test files) before committing.
 - **Severity:** High
 
-### 5.2 `syncNow()` imports remote gardens as empty shells with fresh profiles
-- **Location:** `GardenPlanner/GardenPlanner/Views/SettingsView.swift:187-215`
-- **What:** `loadGardens()` round-trips into `Garden(name:details:id:)` whose initializer fabricates a new `Profile()`; the import loop inserts those shells for any id missing locally.
-- **Why:** On a second device the user "syncs" and gets name-only gardens with default USDA zone/frost dates — content appears corrupted when it was never sent (§5.1); and re-presentation can double-insert shells if the insert/save ordering races a fetch.
-- **Action:** Remove the pull/import path entirely until push covers full content.
-- **Severity:** High
-
-### 5.3 Planting Calendar — RESOLVED: added "My Planted Crops" section
-- **Location:** `GardenPlanner/GardenPlanner/Views/PlantingCalendarView.swift` (new `My Planted Crops` section + `plantedCropRow(_:)`)
-- **What changed:** The calendar still shows the full 121-variety "This Season" table (intentional as a sowing reference), but now precedes it with a "My Planted Crops" section listing each `PlantInstance` with its own planting window — planted / sow / transplant / harvest dates computed from the variety plus the actual planted date — plus a status dot.
-- **Why resolved:** The user's own crops are now surfaced directly (resolving the "buried" concern) while keeping the full catalog as a sowing reference. Companion pairs still come from `plants.json` data (`Services/CompanionPlantService.swift:10-30`) — the old handoff suspicion is refuted.
-- **Severity:** Medium (resolved)
-
-### 5.4 Seed scan finishes without telling the app what happened
-- **Location:** `GardenPlanner/GardenPlanner/Views/SeedScannerView.swift:156-167`
-- **What:** After a successful barcode match the view saves a record (if at all) and a comment admits: "In real app, we'd notify parent. For now, we just finish."
-- **Why:** The scan workflow — a headline feature — dead-ends: the scanned seed is not linked to a garden/zone, and the user gets no next step.
-- **Action:** On match, present an "add to garden" sheet (or open the matched variety with an add-planted flow).
+### 5.2 Silent fallbacks mask data failures
+- **Location:** `Services/PlantDatabaseService.swift:34-56` (missing or undecodable `plants.json` → silently falls back to `demoVarieties`; the only signal is a `#if DEBUG` print), `Services/BarcodeMatcherService.swift:27-33` (`modelContext.save()` errors caught with a DEBUG-only print — invisible in release)
+- **What:** User-facing data failures degrade silently: the plant database falls back to 8 demo varieties with no user-visible signal, and seed-record save failures are invisible in release builds.
+- **Why:** This exact pattern previously masked two data/schema mismatches that broke the 121-variety database (per `README.md`/`HANDOFF_NEXT_SESSION.md`) and went undetected until a runtime console investigation.
+- **Action:** Surface degradation the way the app already does for CloudKit (the `cloudKitSyncDegraded` flag + Settings → Sync UI, `GardenPlanner.swift:677` + `Views/SettingsView.swift:145-167`): add a similarly visible "plant database degraded" state, and log save failures via `os.Logger` (release-visible) instead of DEBUG-only `print`.
 - **Severity:** Medium
 
-### 5.5 Point-cloud cap silently stops accumulation
-- **Location:** `GardenPlanner/GardenPlanner/Scanning/LiDARScanner.swift:421-424`
-- **What:** At 30,000 points the per-frame append is skipped (`if count < maxPoints`) with no status change — the user keeps walking a 60-second scan while nothing is recorded and the progress bar pegs at 100%.
-- **Why:** Silently truncated scans produce partial maps the user believes are complete.
-- **Action:** Surface a "point cloud full — finishing" state (or drop-oldest with a note) in `ScannerStatus`.
+### 5.3 Notification-authorization failure is silent, with no denied-state recovery path
+- **Location:** `Services/ReminderScheduler.swift:129-135` (`requestAuthorization` catch returns `false` — the error is swallowed), `:138-144` (`sync` guard returns silently when unauthorized; `notificationsEnabled` off → `removeAllPendingNotificationRequests` and return)
+- **What:** When notification permission is denied or the request throws, the reminders feature silently does nothing — no logging, no UI state explaining why reminders never fire.
+- **Why:** A user can toggle notifications on in Reminders/Settings and see nothing happen; once denied, the system never re-prompts, so the only recovery is the iOS Settings app — which the UI never directs users to.
+- **Action:** Track the authorization state (`.notDetermined`/`.denied`/`.authorized`) and, when denied, show guidance with a shortcut to the app's iOS Settings (`UIApplication.openSettingsURLString`); log denials/exceptions via `os.Logger`.
+- **Severity:** Medium
+
+### 5.4 `removeAllPendingNotificationRequests` before re-adding: reminders lost if the process is killed mid-resync
+- **Location:** `Services/ReminderScheduler.swift:141-144, 175-176`
+- **What:** Each sync wipes every pending notification, then re-adds; if the process is killed between remove and add — or an individual `add` fails (no completion handler is consulted) — scheduled reminders are silently lost until the next foreground poll.
+- **Why:** Notification loss is invisible to both the user and the app.
+- **Action:** Use a diff-based resync (compute the desired set, remove only stale identifiers, add only new/changed ones) and consult each `add` completion handler to log failures.
 - **Severity:** Low
 
-### 5.6 Models — RESOLVED: now CloudKit-syncable
-- **Status:** Implemented. `@Attribute(.unique)` was dropped from `PlantInstance`/`SurfaceZone`/`SeedRecord`/`JournalEntry`/`TaskItem`/`HarvestRecord`; `Scan.heightmapData`/`boundary` were replaced by a single `geometryData: Data?` blob (Codable-encoded via an internal `CloudKitGeometry` helper), keeping the geometry CloudKit-safe. `Garden.profile`/`Profile` are stored inline (no relationship cycle).
-- **How it's wired:** `GardenPlanner.swift` builds the container with `ModelConfiguration(cloudKitDatabase: .private("iCloud.com.josephwoods.GardenPlanner"))`, which mirrors the entire model graph to the user's private CloudKit DB — full-content sync, no per-record code.
-- **Verified:** The CloudKit container initializes at launch with no thrown error (SwiftData rejects non-compatible models at `ModelContainer(...)`), so all 9 models are CloudKit-compatible.
-- **Severity:** Medium
+### 5.5 `try!` in preview code
+- **Location:** `Views/SeasonHistoryView.swift:200` — `try! ModelContainer(for: Garden.self)` inside `#Preview`
+- **What:** A force-try in a preview container construction.
+- **Why:** If the container fails to build, the preview/debug session crashes instead of showing an error — and the pattern tempts copy-paste into production code.
+- **Action:** Use a preview-container helper that fails gracefully, matching the multi-tier fallback already in `GardenPlanner.swift:29-70`.
+- **Severity:** Low
 
-### 5.7 Defensive force-unwraps on constructed values
-- **Location:** `Services/FrostDateService.swift:19,28,38,50` (date-from-components `!` — verified: fixed valid components, cannot fail), `Services/WeatherService.swift:35,84` (URLs built from numeric interpolation), `Views/WeatherView.swift:98` (`calendar.date(byAdding:)!`), `Scanning/PointCloudProcessor.swift:173-176`, `Scanning/Geometry2DProjection.swift:85-87`, `Scanning/LiDARScanner.swift:306-308` (convex-hull `min(...)!)` on a guaranteed-nonempty array)
-- **What:** Nine `!` sites, all on values that are provably valid today.
-- **Why:** Brittle style: any future caller passing a different shape turns a safe site into a crash; `min()!`-style hulls are the likeliest to break with edge-case point clouds (all-collinear scan).
-- **Action:** Replace with `guard let`/`first` + early-return in the scan geometry path; leave the rest for a tidy-up pass.
+### 5.6 Force-unwraps on guarded `.last`/`.first` (fragile pattern)
+- **Location:** `GardenPlanner.swift:627` (`sorted.last!` after a `guard scans.count >= 2` two lines above), `Services/ReminderEngine.swift:655` (`risky.last!.date` after `if risky.count > 1`)
+- **What:** Force-unwrap on array access that is safe today only because of an adjacent count guard.
+- **Why:** The guard and the unwrap are in different scopes; a future edit that moves or removes the guard turns a clean change into a runtime crash.
+- **Action:** Use explicit indexing (`sorted[sorted.count - 1]`) or `guard let` bindings instead of force-unwrap.
 - **Severity:** Low
 
 ---
 
 ## 6. Security
 
-### 6.1 Privacy strings declared without the backing API
-- **Location:** `GardenPlanner/GardenPlanner.xcodeproj/project.pbxproj:400-407, 470-477` (`INFOPLIST_KEY_NSLocationWhenInUseUsageDescription`, `NSMotionUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSLocalNetworkUsageDescription`)
-- **What:** Whole-tree grep finds no `CLLocationManager`, `CMMotionManager`, or `PHPhotoLibrary` usage (weather geocoding is `CLGeocoder`, which needs no prompt); the Info.plist file itself contains only privacy-policy/marketing URLs.
-- **Why:** Unused privacy keys inflate the App Review surface (reviewers ask about location/motion/photos the app never touches) and misrepresent the app's data behavior.
-- **Action:** Remove the three/four unused `INFOPLIST_KEY_*` entries; keep Camera.
-- **Severity:** Medium
+### 6.1 App Store Connect API private keys in the working-tree root
+- **Location:** Repo root: `AuthKey_8X3D9HVL4K.p8`, `AuthKey_QN34L3674Y.p8` (both verified as real EC private keys — `-----BEGIN PRIVATE KEY-----` PKCS#8 headers), plus a generated `fastlane/app_store_connect_api_key.json` (206 B, mode 600) alongside the tracked `.sample.json`
+- **What:** Master keys for the Apple developer account — granting API access to App Store Connect (upload, manage builds/testers, pull metadata) — sit in a directory that also produces committed artifacts (export tarball, .ipa, .dSYM.zip at root).
+- **Why:** Verified never committed: `git ls-files` shows only the `.sample.json`; `git log --all -- '*.p8'` is empty; the 2026-11-19 export tarball contains zero key material. `.gitignore` covers `*.p8`, `AuthKey_*.p8`, and the real json. But the protection is purely local: anyone with disk access to this folder — or one `tar -czf` without exclusion rules — bundles the keys.
+- **Action:** Move keys out of the repo (e.g., `~/.private/keys`; `.gitignore` already reserves a `private_keys/` entry), reference them by absolute path in the fastlane config, or store them in the keychain; rotate via the App Store Connect portal if this folder was ever shared or zipped elsewhere.
+- **Severity:** High
 
-### 6.2 Secrets: verified clean (no action)
-- **Location:** repo root `AuthKey_*.p8`, `.gitignore`, `fastlane/app_store_connect_api_key.json`
-- **What:** `git ls-files` tracks only the `.sample.json`; `git log --all --full-history -- '*.p8'` is empty; `.gitignore` covers `*.p8`, the real key JSON, `fastlane/output/`, `build/`, `.asc/`.
-- **Why:** The keys sitting in the working directory are a *local* habit, not a repo leak — but the `fastlane` JSON's `issuer_id` holding a team ID (not a UUID) means any CI that reads it will fail auth; fix it before wiring CI.
-- **Action:** Correct the JSON's `issuer_id` to the real Issuer UUID from the Developer portal.
+### 6.2 Missing export-compliance key
+- **Location:** Generated Info.plist (`GENERATE_INFOPLIST_FILE = YES`; the `INFOPLIST_KEY_*` build settings in `project.pbxproj` contain no `ITSAppUsesNonExemptEncryption` entry — verified by grep)
+- **What:** Every upload triggers an export-compliance prompt (README confirms a "Missing Compliance" banner in App Store Connect).
+- **Why:** The app uses HTTPS only (exempt encryption), so the answer is "No" — but it should be declared once in the project rather than answered per upload.
+- **Action:** Add `ITSAppUsesNonExemptEncryption = false` via project settings.
 - **Severity:** Low
+
+### 6.3 Location-adjacent cache data in plaintext UserDefaults
+- **Location:** `Services/ForecastStore.swift:24-25` (cache key `"forecast.dailyCache.v1"`), `:101-113` (`restoreCache`/`saveCache` archive the user's location string + 16-day forecast into UserDefaults)
+- **What:** The user's garden city (from Profile) and the forecast cache are persisted unencrypted in the app's preferences plist.
+- **Why:** UserDefaults is the wrong home for a cache (not evictable, included in device backups by default, readable by anyone with device access); city-level location is quasi-PII.
+- **Action:** Move the cache to Caches/ (evictable, excluded from backups) or Application Support, keyed by location.
+- **Severity:** Low
+
+**Positive note:** the entitlements file is minimal and correct (CloudKit container only — no push, background-modes, Photos, or Health keys), and the camera/location usage strings are present via generated Info.plist keys (`NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription`).
 
 ---
 
 ## 7. Performance
 
-### 7.1 Per-frame republish of the 30k-point `pointCloud` array
-- **Location:** `GardenPlanner/GardenPlanner/Scanning/LiDARScanner.swift:399-425`
-- **What:** Every ARKit frame (up to the system rate) appends ~250 points via a new Task, re-publishing the entire array; `@Published` observation + copy-on-write make this O(n) per frame, i.e. O(n²) over a full walk.
-- **Why:** This is the largest single CPU/battery cost during scanning on top of the sensor — it partially defeats the battery-saver work done this month.
-- **Action:** Buffer points in a plain (non-`@Published`) array; publish a lightweight `progress` value per frame and the full array once on `stopCapture()`.
-- **Severity:** High
-
-### 7.2 plants.json decoded synchronously on the main thread at first use
-- **Location:** `GardenPlanner/GardenPlanner/Services/PlantDatabaseService.swift:17-39`; called from `Views/PlantingCalendarView.swift:12`, `Views/PlantListView.swift:12-16`, `Views/PlantDetailView.swift:102-126`
-- **What:** 4,310-line JSON → `Data(contentsOf:)` + decode runs on the caller thread; several views trigger it from stored-property initializers or body-adjacent computed properties.
-- **Why:** First navigation into Calendar/List/Detail hitches on the main thread; a bundle-resource decode of this size is a classic launch-jank source.
-- **Action:** Load once, asynchronously, at app start (or in an `actor`), and hand views an in-memory array.
+### 7.1 `DateFormatter` constructed per call in the `DailyForecast` identity
+- **Location:** `Services/WeatherService.swift:262-274` (`var id: String { Self.dayKey(date, ...) }`, and `dayKey` builds a fresh `DateFormatter` at 267-273), `:298-301` (a second per-parse formatter inside `dailyForecast`)
+- **What:** Two independent `DateFormatter` construction sites in the weather-parsing path; `dayKey` is the identity used for cache keys, dedupe, and reminder identifiers.
+- **Why:** `DateFormatter` is expensive to construct, and building one per identity computation (per day × per garden × per reminder evaluation) is wasted work on the main actor.
+- **Action:** A single shared static formatter (the pattern `Utilities/GardenMapExporter.swift:78-83` already uses) inside a `DateFormatting` utility.
 - **Severity:** Medium
 
-### 7.3 Per-body filters over the variety catalog
-- **Location:** `GardenPlanner/GardenPlanner/Views/PlantListView.swift:12-16` (filter+search every body eval), `Views/PlantDetailView.swift:118-126` (`companionCount`/`antagonistCount` re-filter the full DB per evaluation), `Views/TasksView.swift:45,61,77` (`Calendar.current.startOfDay` per task, three times)
-- **What:** Cheap per-element work, but repeated across 121 rows on every SwiftUI re-evaluation (typing in a search field re-runs it per keystroke).
-- **Why:** Search-typing jank in the plant list is the most likely user-visible hitch in the app.
-- **Action:** Cache the filtered result in `@State` updated on search-text change, or memoize the per-variety counts.
+### 7.2 Per-frame Task allocation and main-actor point-cloud accumulation
+- **Location:** `Scanning/LiDARScanner.swift:55-57, 500-505`
+- **What:** Each ARFrame is forwarded via a newly allocated Task that hops onto the main actor, where accumulation runs on the UI thread.
+- **Why:** At 15–60 Hz capture, per-frame Task allocation plus main-actor scheduling competes with SwiftUI rendering; a slow UI thread delays frame handling, which delays the UI thread.
+- **Action:** Accumulate on a serial background collector and publish snapshots on a throttle — the `pointCloud` property is already published only once at the end ("avoids O(n) copy churn per frame", line 28 comment); extend that discipline to the intermediate buffer.
 - **Severity:** Medium
 
-### 7.4 Duplicate `today` computation in TasksView
-- **Location:** `GardenPlanner/GardenPlanner/Views/TasksView.swift:13` (stored) and `:132-134` (computed)
-- **What:** Two different "today" sources in one view (a captured Date vs a computed value) — they diverge across midnight.
-- **Why:** Overdue/completed styling can flip inconsistently.
-- **Action:** One source, recomputed on `.onReceive` of a minute publisher or on foreground.
+### 7.3 Synchronous UserDefaults I/O on the main actor during refresh
+- **Location:** `Services/ForecastStore.swift:44-57` (refresh path), `:101-113` (`saveCache` encodes + writes on every refresh; `restoreCache` runs in `init` on first access)
+- **What:** Cache restore/save runs synchronously on the main actor inside the `@MainActor` singleton, constructed on first view access.
+- **Why:** The payload is small (16 days × 6 fields), so impact is minor — but it is disk I/O on the render thread on every foreground refresh.
+- **Action:** Move encode/decode off the main actor (a background task), or accept given the size — documented here for completeness.
+- **Severity:** Low
+
+### 7.4 O(n) badge/filter scans over full collections per render
+- **Location:** `GardenPlanner.swift:120-127` (`MainTabView.overdueTaskCount`), `Views/TrackView.swift:12-28` (`dueTaskCount`, `readyHarvestCount`)
+- **What:** Computed properties scan all tasks/gardens/plants on every body evaluation.
+- **Why:** The datasets are small (personal gardens), so impact is minor — the pattern becomes real as journal/harvest records grow.
+- **Action:** Pre-compute counts in the store, or cache per poll cycle.
 - **Severity:** Low
 
 ---
 
 ## 8. SwiftUI / UI
 
-### 8.1 DesignSystem exists and is used by nothing
-- **Location:** `GardenPlanner/GardenPlanner/Utilities/DesignSystem.swift` (223 lines: `Color.garden*`, `Font.garden*`, `GardenCard`, `GardenButton`, spacing/corner tokens)
-- **What:** Zero references from any view (grep-verified); views hardcode `.green`/`.orange`/`Color(UIColor.systemGray6)` and raw paddings; the system is even internally inconsistent (`GardenButton` uses `systemBlue`/`systemGray5` instead of its own tokens).
-- **Why:** Either the design system is dead weight (~223 LOC of unused code) or the views bypass it — both mean the app has no coherent visual language and no single place to change it.
-- **Action:** Decide in the rebuild: adopt the tokens everywhere (and fix its internal inconsistency) or delete the file and standardize on inline `.tint`/semantic colors.
+### 8.1 Legacy observable-singleton pattern in views
+- **Location:** `GardenPlanner.swift:117`, `Views/TrackView.swift:10` (`@ObservedObject private var reminderStatus = ReminderStatus.shared`), plus the `ForecastStore` and `BarcodeScannerService` consumers
+- **What:** Views subscribe to `@MainActor ObservableObject` singletons via `@ObservedObject`.
+- **Why:** `@Published` invalidates the entire view on any change, and the singleton is constructed on first access — `ForecastStore.init` runs a synchronous UserDefaults read (`restoreCache`) on the main thread during view initialization.
+- **Action:** Migrate to `@Observable` + `@Bindable` (cross-ref §4.2); construct stores lazily off the render path.
 - **Severity:** Medium
 
-### 8.2 No accessibility labels anywhere in the Views tree
-- **Location:** all 15 files under `Views/` — 0 `accessibilityLabel` matches (grep-verified); e.g. `Views/TasksView.swift:108` (icon-only, color-coded, `onTapGesture`), `Views/PlantingCalendarView.swift:84-113` (timeline segments)
-- **What:** Every icon-only control, decorative image, and colored glyph is unlabeled; state changes are conveyed by color alone in at least three views.
-- **Why:** VoiceOver users cannot use the task list, calendar timeline, or scan flow; this is also an App Review accessibility risk.
-- **Action:** Sweep: label every icon control, pair color with symbol/text, add `.accessibilityValue` for status.
-- **Severity:** High
-
-### 8.3 Fixed frames on text / Dynamic Type hazards
-- **Location:** `Views/WeatherView.swift:103` (`.frame(width: 70)` on Text), `Views/PlantingCalendarView.swift:102` (`.frame(height: 24)` on timeline row), `Views/ScanCaptureView.swift:26` (`.frame(height: 200)` box)
-- **What:** Fixed dimensions on text-bearing views clip at large accessibility sizes.
-- **Why:** Large Dynamic Type users get truncated labels in the forecast and calendar.
-- **Action:** Use `minHeight`/`layoutPriority` instead of fixed frames; verify with the XXL Dynamic Type preview.
+### 8.2 Preview container construction uses `try!`
+- **Location:** `Views/SeasonHistoryView.swift:200` (cross-ref §5.5)
+- **What:** A force-try in `#Preview` code crashes the debug session instead of showing an error if container construction fails.
+- **Why:** Previews are developer-facing, but the pattern tempts copy-paste into production code.
+- **Action:** Use a shared preview-container helper with a graceful fallback.
 - **Severity:** Low
 
-### 8.4 Double `NavigationStack` (outer + per-tab) and 11+ independent stacks
-- **Location:** `GardenPlanner/GardenPlanner/GardenPlanner.swift:38-54` (stack wraps the `TabView`; per-tab screens open their own stacks, e.g. `Views/PlantListView.swift:21`, `Views/PlantingCalendarView.swift:15`; `Views/LayoutEditorView.swift:106-114` presents three stacked sheets)
-- **What:** An empty outer `NavigationStack` above the tabs plus one stack per screen.
-- **Why:** Redundant bars/state; the outer stack can swallow swipes.
-- **Action:** Remove the outer stack (tabs own their stacks).
+### 8.3 Accessibility support is sparse (spot-check)
+- **Location:** The only explicit `.accessibilityLabel` found in the spot-checked views is `Views/RemindersView.swift:51` ("Refresh the forecast"); icon-only buttons elsewhere rely on default labels, and custom-drawn surfaces (map editor, scan preview) have no accessibility semantics.
+- **What:** VoiceOver users cannot reliably operate icon-only controls, and Dynamic Type / large-text layouts are untested.
+- **Why:** Standard App Review and usability baseline.
+- **Action:** Label icon-only buttons, group related controls, and test with VoiceOver at the largest accessibility text sizes.
 - **Severity:** Low
-
-### 8.5 Model values copied into `@State` at sheet init (drift pattern)
-- **Location:** `Views/SurfaceZoneEditorView.swift:15-38` (8 fields copied), `Views/SettingsView.swift:264-268` (`EditProfileSheet` copies profile fields)
-- **What:** Editable sheets snapshot model fields into local `@State` at presentation.
-- **Why:** Correct for *new* records (the sheets for tasks/journal/harvest do this properly), but for *existing* records the copy drifts if the source model changes while the sheet is open or the sheet is re-presented; saves overwrite the model with the snapshot.
-- **Action:** Use `@Bindable`/`@Observable` model binding for edit sheets; keep the snapshot pattern only for create-sheets.
-- **Severity:** Medium
 
 ---
 
 ## 9. Dead code / duplication / refactor
 
-### 9.1 20 unconditional `print()` calls (main app) + 14 (spike)
-- **Location:** main: `Scanning/LiDARScanner.swift:68,123,165-182,259` (9), `GardenPlanner.swift:345-360` (5), `Views/SeedScannerView.swift:164`, `Views/PlantListView.swift:62`, `Services/BarcodeScannerService.swift:30,60`, `Services/PlantDatabaseService.swift:21,35`; spike: 14 across its three files
-- **What:** Pipeline status logs, unguarded, shipping in Release; the only user-data one prints a scanned barcode string.
-- **Why:** Console noise in every user build; the barcode print is mild PII.
-- **Action:** Delete or gate behind `#if DEBUG` (see §2).
+### 9.1 Geocode helper + 19-city table duplicated verbatim
+- **Locations:** `Services/WateringPlanService.swift:133-163` (an `extension WeatherService` with `static func geocode` — the shared helper lives inside the *watering* file), `Views/WeatherView.swift:209-253` (private `geocodeLocation` with the **same** 19-city table: `"kansas": (39.0, -98.5)` … `"lincoln": (40.8, -96.7)`), `Views/ScanCaptureView.swift:202` (a third inline `CLGeocoder` call)
+- **What:** Three separate geocode wrappers; two embed an identical hardcoded city→coordinate table (~20 lines of copy-paste data each).
+- **Why:** A geocode fix must be applied in two places or the copies drift — the 2026-12-16 audit fix ("removed silent Kansas default") had to touch both.
+- **Action:** Extract one `Geocoding` utility (move the `WeatherService` extension out of `WateringPlanService.swift` into its own file) and have all callers use it.
 - **Severity:** Medium
 
-### 9.2 Five drifted pbxproj generator scripts
-- **Location:** root `regenerate_pbxproj.py`; `GardenPlanner/generate_pbxproj.py:316-321`, `GardenPlanner/generate_json_pbxproj.py:284-289`, `GardenPlanner/generate_xcodeproj.py:313-318`, `GardenPlanner/regenerate.py:301-306`
-- **What:** Five scripts each re-encode the entire project + Info.plist; they already diverge (NSCameraUsageDescription wording differs across them; one hardcodes team `VDWDUNC9R2` while the project signs `2LFBN27WK8`; `GardenPlanner/regenerate.py` scans files non-recursively and silently drops sources).
-- **Why:** Each run produces a 958-line git diff and a different file — this is the root cause of the "uncommitted pbxproj rewrite" churn and of the team-ID confusion that blocked this month's upload.
-- **Action:** Delete all five (the handoff already recommends keeping ≤1); edit the pbxproj in Xcode, and if a generator is wanted, write one new deterministic one against the real project.
-- **Severity:** High
-
-### 9.3 The entire scan pipeline exists twice (main app vs spike)
-- **Location:** `GardenPlanner/GardenPlanner/Scanning/{LiDARScanner,PointCloudProcessor,Geometry2DProjection}.swift` vs `GardenPlannerSpike/GardenPlannerSpike/Scanning/{same}` + both `Views/ScanCaptureView.swift`; spike ≈1,533 LOC
-- **What:** The spike is a fork of the main pipeline (identical RANSAC/heightmap code, identical log strings), not a shared package; its `ScanMapView` (~367 lines of Metal-ish map views) is unreferenced by the main app.
-- **Why:** Two copies of the hardest code in the repo must now be kept in parity (this month's battery fix had to land in the main one); `SPIKE_GATE.md` is still an empty template, so nobody has decided the spike's fate.
-- **Action:** Run the spike-gate decision: either delete `GardenPlannerSpike` (its map views were the point — port `ScanMapView` into the main app and delete the rest) or promote the pipeline to a shared SwiftPM target.
+### 9.2 Open-Meteo API client duplicated inside `WeatherService`
+- **Locations:** `Services/WeatherService.swift:38-71` (`forecast()`, 7-day) vs `:281-329` (`dailyForecast()`, 16-day)
+- **What:** Two near-identical URL-build → `URLSession.shared.data(from:)` → `JSONSerialization` → per-array parsing pipelines, with slightly different query strings and response shapes.
+- **Why:** A change to the endpoint, params, or parsing (or adding retry/timeout) must be applied twice.
+- **Action:** Extract one private `fetchOpenMeteo(query:)` returning the raw daily dictionary, then two thin mappers.
 - **Severity:** Medium
 
-### 9.4 Second plant dataset at the repo root
-- **Location:** `plant data/plant_database.json` + `plant data/kansas_extension/` vs the bundled `GardenPlanner/GardenPlanner/plants.json`
-- **What:** Source data appears in two places; only `plants.json` is bundled.
-- **Why:** A future "update the database" edit lands in the wrong file and silently ships nothing.
-- **Action:** Delete the `plant data/` copies or make `plants.json` a generated artifact from them.
+### 9.3 Spike project is a diverged fork of the scanning stack
+- **Locations:** `GardenPlannerSpike/` (6 files, ~1,530 LOC): `Scanning/LiDARScanner.swift` (405 lines vs the main app's 564 — the spike lacks the `@MainActor`/CoreLocation refinements), `Views/ScanCaptureView.swift` (~216 vs 320 lines), `Views/ScanMapView.swift` (367 lines), plus `Scanning/Geometry2DProjection.swift` and `Scanning/PointCloudProcessor.swift` — both **deleted from the main target** in the 2026-12-16 re-run (RERUN §16) but still present here, and `GardenPlannerSpike.swift`
+- **What:** Two versions of the same algorithms that have since diverged in both directions.
+- **Why:** Fixes to RANSAC/ground-plane math land in only one copy; the spike's purpose (Phase 0 feasibility, per `README.spike.md`/`SPIKE_GATE.md`) is long past.
+- **Action:** Delete `GardenPlannerSpike/` (or archive it to a branch) once the main scanner is confirmed stable on a LiDAR device.
+- **Severity:** Medium
+
+### 9.4 Oversized files (>350 LOC) and split proposals
+- `Services/ReminderEngine.swift` (**744**) — split into `ClimatePhase`/ENSO (lines 13-100), the date/window math, and the reminder-building/copy layer. **Severity:** Medium
+- `GardenPlanner.swift` (**705**) — move `AppState`/device diagnostics (673-705) to `Utilities/DeviceDiagnostics.swift`; leave only the `@main App`. **Severity:** Medium
+- `Scanning/LiDARScanner.swift` (**564**) — split capture (ARKit session, `checkCapabilities` 244-249, `timestamp()` 251-255) from map math (plane fit/projection), the latter belonging with `GroundOrientation.swift`. **Severity:** Medium
+- `GardenPlannerTests/ReminderEngineTests.swift` (**428**) — split per responsibility (ENSO shifts vs reminder generation vs notification copy). **Severity:** Low
+- Borderline (378-412): `Views/RemindersView.swift`, `Views/SettingsView.swift`, `Models/VarietyModel.swift` (405 — model/view-model split candidate), `Services/WeatherService.swift` (347). **Severity:** Low
+
+### 9.5 Test coverage gaps
+- **Location:** `GardenPlannerTests/` holds 8 files / 1,436 LOC / 102 test methods: FeatureServices (16), FrostDateService (10), GardenExport (5), Geometry (10), GroundOrientation (20), PlanBlock (7), ReminderEngine (24), WeatherService (10)
+- **What:** No dedicated test files exist for: `ForecastStore`, `ReminderScheduler`, `PlantDatabaseService`, `BarcodeScannerService`, `BarcodeMatcherService`, `CompanionPlantService`, `PollinatorService`, `RotationPlannerService`, `SeasonService`, `WateringPlanService`, `GardenHealthService`, `GardenMapExporter`.
+- **Why:** The newest, least-reviewed code (the entire Reminders feature: 744+273+378+120 lines) ships with only `ReminderEngine` covered — and those 24 tests have never executed because the tree is RED.
+- **Action:** Get the build green, run the suite, then add tests for `ReminderScheduler` and `ForecastStore` (both pure logic, trivially unit-testable).
+- **Severity:** Medium
+
+### 9.6 Repo-root artifact sprawl
+- **Location:** Root: `scratch/` (asc_check.py, mkjwt.js/py, prof.plist, tests_220.log, ipa_check/), `output/` (duplicate `GardenPlanner.ipa` + `.app.dSYM.zip`), `GardenPlanner-Export-20261119-143200.tar.gz` (154 KB), `GardenPlanner.ipa` (1.7 MB), `GardenPlanner.app.dSYM.zip` (2.5 MB), `sdprobe.swift` (gitignored), `MyMultiLabelImageClassifier.mlproj/`, and the two `.p8` keys (see §6.1)
+- **What:** Build artifacts, signing keys, scratch scripts, and export packages all sit next to the source.
+- **Why:** `.gitignore` covers most (`*.ipa`, `*.dSYM.zip`, `scratch/`, `GardenPlanner-Export-*.tar.gz`, `sdprobe.swift`, `*.mlproj/`) — but `output/` has no explicit entry (covered only by the wildcards), and the mere presence of keys in this directory is the risk described in §6.1.
+- **Action:** Delete `scratch/` and `output/` contents and the stale root artifacts; add an explicit `output/` entry to `.gitignore`.
 - **Severity:** Low
 
-### 9.5 Naming/organization leftovers
-- **Location:** `Scanning/LiDARScanner.swift:472` (`SpikeError` type in the shipping app), `Views/Components/` (empty directory), `GardenPlanner.swift:30-220` (`GardenListView` + sheets live in the app-entry file instead of `Views/`)
-- **What:** Spike-era naming and file placement that leaked into the product.
-- **Why:** Misleads navigation and greps.
-- **Action:** Rename `SpikeError` → `ScanError`; move `GardenListView` to `Views/`; delete or populate `Components/`.
+### 9.7 Magic constants
+- Open-Meteo URL strings inline twice: `Services/WeatherService.swift:40, 284` — name the base URL once.
+- 1.2× drip-line waste factor: `Services/WateringPlanService.swift:126`.
+- 1024 px / JPEG 0.6: `Views/JournalView.swift:235-246` (`compressForCloudKit`).
+- Latitude 39.0 ("the app's home turf"): `Scanning/GroundOrientation.swift:68`; solstice day constants 172/355: `:71-72`.
+- Cache TTL 12 h + version string: `Services/ForecastStore.swift:22-25`.
+- `maxScheduled = 24`: `Services/ReminderScheduler.swift:115`.
 - **Severity:** Low
 
 ---
 
 ## 10. Cross-cutting recommendations
 
-1. **Opt in to Swift 6 language mode (`SWIFT_VERSION = 6.0` in the project)** — the whole app compiles clean today in 5.9 *because* 5.9 hides the issues in §3. One project-flag flip turns the hidden LiDAR/Barcode concurrency problems into compiler errors you can fix with the compiler, instead of discovering them in production. Do it first, before any new feature work.
-2. **Migrate the 4 `ObservableObject` types to `@Observable`** (§4.1) — bundles naturally with the §3 fixes.
-3. **Sync story — RESOLVED.** Full-content CloudKit sync is now implemented: `ModelConfiguration(cloudKitDatabase: .private(...))` mirrors the whole model graph to the user's private DB (the §5.6 model surgery was the prerequisite and is done). The Settings "Sync" UI now reports CloudKit availability instead of a names-only "Backup Now" + empty-shell import. The sync-related audit items (§5.1/§5.2/§5.6) are resolved.
-4. **Add an App Intents package as the rebuild's canonical action layer** — the app has zero system integration (§4.3). Minimal high-value set, all local, no new entitlements: shadow-struct entities `GardenEntity`/`PlantEntity` (SwiftData models are not `Sendable` — never conform them directly), a `GardenEntityQuery` with `EntityStringQuery` for "find my tomatoes", an `AppShortcutsProvider` with ≤10 phrases (each must interpolate `\(.applicationName)`), intents: *Add Plant* (parameter: plant entity), *Log Harvest*, *Today's Tasks* (snippet via `ShowsSnippetView`), *Watering Status* (wraps the existing `WeatherService.wateringAdvice`), and `OpenGarden` as an `OpenIntent` for navigation. Index the planted-plant entities via `IndexedEntity` for Spotlight. Test with `AppIntentsTesting`. This also gives the app discoverability surface that a LiDAR-gardening niche app needs.
-5. **Single source of truth for plant data** (§9.4) and named thresholds for the watering/frost logic (extract the 26°C/35%/20mm/8mm/4°C constants from `Services/WeatherService.swift:83,188-216` into one documented struct).
+Patterns worth applying repo-wide rather than one finding at a time:
+
+1. **Establish a shared utilities layer (formatting, geocoding, units).** Four `DateFormatter` construction sites, two geocode implementations with a verbatim-duplicated city table, and two Open-Meteo fetchers all point at the same absence of shared helpers (§4.1, §7.1, §9.1, §9.2).
+2. **Fail loudly on degradation.** The app already has one good pattern — the `cloudKitSyncDegraded` flag with a Settings → Sync UI (`GardenPlanner.swift:677`, `Views/SettingsView.swift:145-167`). Extend that discipline to the plant-database fallback (§5.2) and notification-authorization state (§5.3) instead of degrading silently.
+3. **Structured concurrency at the view layer.** Replace fire-and-forget Tasks from `.onChange`/`.onAppear` with `.task(id:)`/task handles, and give `ForecastStore`/`ReminderCoordinator` a coalescing token so overlapping refreshes cannot interleave (§3.1, §3.2).
+4. **Migrate observability to `@Observable`.** Four `ObservableObject` singletons + 20 `@Published`; the Observation framework is available at the iOS 17 target and gives per-property invalidation (§4.2, §8.1).
+5. **Keep the tree green between sessions.** The 2026-12-16 re-run doc recorded a green build, then uncommitted feature code broke it (3 errors) and 24 tests went unrun. A one-line `xcodebuild` check before marking a session complete would have caught this; the README already documents the build command.
+6. **Single source of truth for location data.** The 19-city table exists in two files (§9.1), and the profile location string is re-geocoded on every view launch; centralize geocoding behind one utility with named defaults.
 
 ---
 
 ## 11. What was NOT audited
 
-- **Metal/shader code** — none exists (the spike's map views are `Canvas`/CoreGraphics, not Metal); no kernel review possible or needed.
-- **Tests** — no test target exists in the project; nothing to review.
-- **Build settings / scheme internals** — beyond the generator scripts (§9.2) and the `INFOPLIST_KEY_*` entries (§6.1); provisioning/signing config was handled in the upload flow, not audited.
-- **Entitlements file contents** — `GardenPlanner.entitlements` not opened; the CloudKit container ID was verified against the sync story only at the protocol level.
-- **Localization** — all UI strings are hardcoded English; wording not assessed.
-- **Instruments profiling** — performance findings are static-analysis only; no traces were run (the §7.1 per-frame republish is the one worth a real profile).
-- **`plants.json` data accuracy** — agronomic correctness of the 121 varieties' offsets/needs was not verified.
-- **Spike runtime behavior** — the spike's own build settings and on-device gate (`SPIKE_GATE.md`, still an empty template) were not executed.
+- **Algorithmic correctness** of the RANSAC/ground-plane fitting, solar geometry, and shoelace area math (unit tests exist — `GeometryTests`, `GroundOrientationTests` — but none were run; the tree cannot build).
+- **Whether the 102 tests actually pass** — no test was executed during this audit because the working tree fails to compile.
+- **ARKit/AVFoundation session lifecycle on real devices** (no LiDAR hardware available in this environment) and CloudKit sync behavior on real devices (needs two iCloud-signed-in devices, per `HANDOFF_NEXT_SESSION.md`).
+- **Build settings / scheme configuration** beyond what is visible in `project.pbxproj`; fastlane lanes (`Fastfile`/`Gymfile`); `.github` CI workflows; `.asc/` and `.fastlane/` configuration internals.
+- **Third-party dependency internals** — the app has no SPM/CocoaPods dependencies (fastlane Ruby gems only, not inspected).
+- **Localization and string catalogs** — all strings are hardcoded US English; wording was not assessed.
+- **Accessibility and Dynamic Type** beyond the spot-check in §8.3 (no VoiceOver or largest-text runs).
+- **`GardenPlannerSpike/` internals** beyond the duplication note in §9.3.
+- **App Store metadata / ASO** and the export-compliance UI flow.
 
 ---
 
 ## 12. Verification
 
-Lines opened personally to confirm each Critical/High claim (no Criticals were found — the highest verified severity is High):
+Spot-check pattern: open Xcode, command-click the `path:line` reference in this report — it should land on the cited line. For the High findings, here are the exact lines that prove the claim:
 
-- **§5.1** — RESOLVED. `Services/SyncRepository.swift` was deleted; the names-only `gardenToRecord`/`recordToGarden` are gone. Full-content sync is now handled by the SwiftData `NSPersistentCloudKitContainer` (see §5.6 resolved).
-- **§5.2** — RESOLVED. The old `syncNow` push/import (which imported remote gardens as empty shells) was removed. `SettingsView` now reflects built-in full-content sync and only reports CloudKit availability.
-- **§3.1 / §7.1** — read `Scanning/LiDARScanner.swift:375-446`: per-frame `Task { @MainActor … }` appends and re-publishes `pointCloud` (`:421-425`); delegate at `:365+` unsynchronized; cap-skip at `:421`. Confirmed.
-- **§8.2** — grep `accessibilityLabel` across `Views/` = zero matches; color-only state verified at `TasksView.swift:108` and `PlantingCalendarView.swift:84-113`. Confirmed.
-- **§9.2** — verified four `GardenPlanner/*.py` scripts + root `regenerate_pbxproj.py` with divergent `NSCameraUsageDescription` wording (agent diff, lines 316-321 / 284-289 / 313-318 / 301-306) and the known-broken team constant in the root script (cross-checked against this month's upload, which failed until the team was switched back to `2LFBN27WK8`). Confirmed.
-- **§8.1** — grep for every DesignSystem symbol (`gardenPrimary|GardenCard|GardenButton|GardenSpacing|GardenCornerRadius|gardenAccent`) across `Views/` = zero matches. Confirmed.
-- **§6.1** — read `Info.plist` (privacy URLs only) + `project.pbxproj:400-407,470-477`; grep for `CLLocationManager|CMMotionManager|PHPhotoLibrary|UIImageWriteToSavedPhotosAlbum` = zero matches. Confirmed.
-- **§6.2** — ran `git ls-files | grep -iE '\.p8|key|secret'` (only the `.sample.json`) and `git log --all --full-history -- '*.p8'` (empty). Confirmed clean.
-- **§4.5** — grep `depthData|unprojectPosition|preferredFrameRate|automaticallyConfigureFrameRate` in both trees = no live uses (comment mention only). Confirmed clean.
-- **§5.3** — read `Views/PlantingCalendarView.swift:10-52` and `Services/CompanionPlantService.swift:1-30` (companions are JSON-data-driven — old handoff suspicion refuted). Confirmed.
+- **§5.1 / §4.1** — open `GardenPlanner/GardenPlanner/Services/ReminderEngine.swift`, lines `429-431`: `shortDate(_:)` chains `.year(.omitted)` (the compiler error lands at 430:88). Lines `582-585`: `dayGap(from: start, to: day, …)` where `day` is a `DailyForecast` (line 585 correctly uses `day.date`). Open `Services/ReminderScheduler.swift`, line `176`: `center.add(requests)` where `requests` is `[UNNotificationRequest]` built at lines 152-172 — no plural API exists.
+- **§6.1** — run `head -2 AuthKey_8X3D9HVL4K.p8` (shows `-----BEGIN PRIVATE KEY-----`), `git ls-files | grep p8` (only `fastlane/app_store_connect_api_key.sample.json` is tracked), `git log --all -- '*.p8'` (empty), and `tar -tzf GardenPlanner-Export-20261119-143200.tar.gz | grep -c p8` (0).
+- **§3.2** — open `GardenPlanner/GardenPlanner/Scanning/LiDARScanner.swift`, lines `55-57`: the `Task { @MainActor in self?.handleFrame(frame) }` hop inside the `sessionDelegate` forwarder.
+- **§7.1** — open `Services/WeatherService.swift`, lines `267-273`: `let formatter = DateFormatter()` inside `dayKey`, called from the `id` computed property at line 263.
+- **§9.1** — open `Services/WateringPlanService.swift:139-163` and `Views/WeatherView.swift:212-253` side by side: the same 19-entry `cityMap` literal appears in both files.
+
+If any finding doesn't reproduce when you visit the line, ping me with the specific reference and I'll re-investigate.

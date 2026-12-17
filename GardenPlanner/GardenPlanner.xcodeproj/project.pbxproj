@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		816D2B302FF17715D9FF3E4F /* ReminderEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64352B1FE3661B74D002077E /* ReminderEngine.swift */; };
+		EEF1E3900B1C002A6025B656 /* ForecastStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3357503710C7E0BCD657797E /* ForecastStore.swift */; };
+		9E9717B945C7CF4723C9DE37 /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B4536B290A1F8BF157041A /* ReminderScheduler.swift */; };
+		7A0EEE9C5F55C62CBA823690 /* RemindersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84636E4341E87A83A306D2B8 /* RemindersView.swift */; };
+		F231954654E5C0C605B7CC19 /* ReminderEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A737540E342108DB0595DD0 /* ReminderEngineTests.swift */; };
 		05f6d198a360b62d5eae5e00 /* ScanCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ba2d700b0b9474fe13266d5 /* ScanCaptureView.swift */; };
 		06ab4fcfeb5e40a669b502ea /* WeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7a2bbc3e7caae0aa32fd51ee /* WeatherView.swift */; };
 		0840230E8845D87D7F3EE32D /* FrostDateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3396A1EC0565B5FAF2A17D33 /* FrostDateServiceTests.swift */; };
@@ -80,6 +85,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		64352B1FE3661B74D002077E /* ReminderEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderEngine.swift; sourceTree = "<group>"; };
+		3357503710C7E0BCD657797E /* ForecastStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastStore.swift; sourceTree = "<group>"; };
+		04B4536B290A1F8BF157041A /* ReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderScheduler.swift; sourceTree = "<group>"; };
+		84636E4341E87A83A306D2B8 /* RemindersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersView.swift; sourceTree = "<group>"; };
+		5A737540E342108DB0595DD0 /* ReminderEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderEngineTests.swift; sourceTree = "<group>"; };
 		09045ddc2845449d80592fb9 /* GardenPlanner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GardenPlanner.entitlements; sourceTree = "<group>"; };
 		093c4cc22009426da250a5b3 /* PlanBlockModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanBlockModel.swift; sourceTree = "<group>"; };
 		12E7BF28CC47C4031DC1E816 /* RotationPlannerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotationPlannerService.swift; sourceTree = "<group>"; };
@@ -180,6 +190,9 @@
 				7A07B775F0EF8651DCD7791E /* PollinatorService.swift */,
 				12E7BF28CC47C4031DC1E816 /* RotationPlannerService.swift */,
 				EFB0826D32FD0013C4DB1AE4 /* WateringPlanService.swift */,
+				64352B1FE3661B74D002077E /* ReminderEngine.swift */,
+				3357503710C7E0BCD657797E /* ForecastStore.swift */,
+				04B4536B290A1F8BF157041A /* ReminderScheduler.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -220,6 +233,7 @@
 				27BCA6623D1854567A44FF82 /* RotationPlannerView.swift */,
 				FA266C9C2C5A32486FD6343A /* WateringPlanView.swift */,
 				3942928B186722377214822A /* JournalTimelineView.swift */,
+				84636E4341E87A83A306D2B8 /* RemindersView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -251,6 +265,7 @@
 				CD0BC5DBDC98E51DBDFAF5F0 /* PlanBlockTests.swift */,
 				9962A11949B7EDDDF4C6877F /* WeatherServiceTests.swift */,
 				2E2FA3597EAE829C720DCD1E /* FeatureServicesTests.swift */,
+				5A737540E342108DB0595DD0 /* ReminderEngineTests.swift */,
 			);
 			path = GardenPlannerTests;
 			sourceTree = "<group>";
@@ -446,6 +461,10 @@
 				BF1408314E60EE301C2A3F5E /* RotationPlannerView.swift in Sources */,
 				4DD4A84B273154E575EF7D98 /* WateringPlanView.swift in Sources */,
 				F21C2B5596D27DEC903D2096 /* JournalTimelineView.swift in Sources */,
+				816D2B302FF17715D9FF3E4F /* ReminderEngine.swift in Sources */,
+				EEF1E3900B1C002A6025B656 /* ForecastStore.swift in Sources */,
+				9E9717B945C7CF4723C9DE37 /* ReminderScheduler.swift in Sources */,
+				7A0EEE9C5F55C62CBA823690 /* RemindersView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -460,6 +479,7 @@
 				C7B600CFF6ABD03E9516230F /* PlanBlockTests.swift in Sources */,
 				7A545B766FB85E88BDE0DD38 /* WeatherServiceTests.swift in Sources */,
 				55CDDFB2BAFADA3DFAB24ECE /* FeatureServicesTests.swift in Sources */,
+				F231954654E5C0C605B7CC19 /* ReminderEngineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

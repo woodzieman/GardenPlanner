@@ -196,8 +196,28 @@ struct SeasonHistoryView: View {
     }
 }
 
+/// An isolated, in-memory store for previews. Mirrors the graceful multi-tier
+/// fallback the app uses at launch (`AppState.modelContainer`, audit §5.5):
+/// return nil rather than force-try, so a preview that can't build its store
+/// degrades to an empty state instead of crashing the debug session.
+private func previewContainer() -> ModelContainer? {
+    try? ModelContainer(for: Garden.self, configurations: ModelConfiguration("SeasonHistoryPreview", cloudKitDatabase: .none))
+}
+
+private extension View {
+    /// Attach `container` only when one could be built; otherwise the view runs
+    /// without an injected store and renders its empty state.
+    @ViewBuilder
+    func modelContainer(_ container: ModelContainer?) -> some View {
+        if let container {
+            modelContainer(container)
+        } else {
+            self
+        }
+    }
+}
+
 #Preview {
-    let container = try! ModelContainer(for: Garden.self)
-    return SeasonHistoryView()
-        .modelContainer(container)
+    SeasonHistoryView()
+        .modelContainer(previewContainer())
 }

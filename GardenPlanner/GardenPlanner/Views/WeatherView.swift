@@ -189,7 +189,7 @@ struct WeatherView: View {
             return
         }
         
-        guard let (lat, lon) = await geocodeLocation(location) else {
+        guard let (lat, lon) = await WeatherService.geocode(location) else {
             error = "Couldn't find \"\(location)\". Check the city or ZIP in Settings → Edit Profile."
             return
         }
@@ -202,52 +202,6 @@ struct WeatherView: View {
         } catch {
             self.error = "Couldn't load the forecast: \(error.localizedDescription)"
         }
-    }
-    
-    /// Geocode the profile location with CLGeocoder (Apple, keyless) —
-    /// handles city names and US ZIP codes. Falls back to a small city table.
-    /// Returns nil when nothing matches, so the view can say so instead of
-    /// silently showing weather for the center of the United States
-    /// (audit 2026-12-16 §4.6).
-    private func geocodeLocation(_ location: String) async -> (Double, Double)? {
-        // 1. Real geocoding (Apple, keyless) — works for city names and US ZIP codes.
-        let placemarks = try? await CLGeocoder().geocodeAddressString(location)
-        if let first = placemarks?.first?.location {
-            return (first.coordinate.latitude, first.coordinate.longitude)
-        }
-        
-        // 2. Fallback: approximate coordinates for major US cities.
-        let cityMap: [String: (Double, Double)] = [
-            "kansas": (39.0, -98.5),
-            "wichita": (37.7, -97.3),
-            "denver": (39.7, -104.9),
-            "chicago": (41.9, -87.6),
-            "new york": (40.7, -74.0),
-            "los angeles": (34.1, -118.2),
-            "seattle": (47.6, -122.3),
-            "portland": (45.5, -122.7),
-            "phoenix": (33.5, -112.1),
-            "austin": (30.3, -97.7),
-            "dallas": (32.8, -96.8),
-            "houston": (29.8, -95.4),
-            "atlanta": (33.7, -84.4),
-            "miami": (25.8, -80.2),
-            "boston": (42.4, -71.1),
-            "minneapolis": (45.0, -93.3),
-            "milwaukee": (43.0, -87.9),
-            "omaha": (41.3, -95.9),
-            "lincoln": (40.8, -96.7)
-        ]
-        
-        let lower = location.lowercased()
-        for (key, coords) in cityMap {
-            if lower.contains(key) {
-                return coords
-            }
-        }
-        
-        // No match — let the caller surface an explicit error.
-        return nil
     }
 }
 

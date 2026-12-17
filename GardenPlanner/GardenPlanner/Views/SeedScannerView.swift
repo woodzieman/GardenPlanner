@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import SwiftData
+import UIKit
 
 struct SeedScannerView: View {
     @Environment(\.modelContext) private var modelContext
@@ -118,6 +119,7 @@ struct ResultCard: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isRecording = false
     @State private var saved = false
+    @State private var saveError: String?
     
     var body: some View {
         VStack(spacing: 16) {
@@ -155,8 +157,15 @@ struct ResultCard: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(isRecording || saved)
+            .disabled(isRecording || saved || saveError != nil)
             .accessibilityLabel("Save this seed to your records")
+            
+            // A failed save is surfaced, not swallowed (audit §5.2).
+            if let saveError {
+                Label("Couldn't save this seed: \(saveError)", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundColor(.orange)
+            }
             
             if saved {
                 Button("Done") { dismiss() }
@@ -171,13 +180,16 @@ struct ResultCard: View {
     private func saveSeed() {
         isRecording = true
         let matcher = BarcodeMatcherService(modelContext: modelContext)
-        let record = matcher.recordSeed(barcode: barcode, variety: variety)
-        saved = true
+        let result = matcher.recordSeed(barcode: barcode, variety: variety)
         isRecording = false
-        // Notify the parent (the old code faked a 1s delay and never called back).
-        onSave(record)
-#if DEBUG
-        print("Seed record saved: \(record.barcode)")
-#endif
+        if result.succeeded {
+            saved = true
+            // Notify the parent (the old code faked a 1s delay and never called back).
+            onSave(result.record)
+        } else {
+            // Surface the failure instead of faking a "Seed saved" confirmation.
+            saveError = result.error?.localizedDescription ?? "Unknown error"
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+        }
     }
 }

@@ -7,6 +7,7 @@ import SwiftData
 struct TrackView: View {
     @Query private var tasks: [TaskItem]
     @Query private var gardens: [Garden]
+    @ObservedObject private var reminderStatus = ReminderStatus.shared
 
     /// Tasks due today or overdue (badge on the Tasks row).
     private var dueTaskCount: Int {
@@ -30,6 +31,14 @@ struct TrackView: View {
         NavigationStack {
             List {
                 Section("Plan") {
+                    NavigationLink {
+                        RemindersView()
+                    } label: {
+                        HubRow(systemImage: "bell.badge", title: "Reminders",
+                               subtitle: "Sow, harden off, and transplant dates from the daily forecast",
+                               tint: .indigo, badge: reminderStatus.dueTodayCount)
+                    }
+
                     NavigationLink {
                         PlantingCalendarView()
                     } label: {

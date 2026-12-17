@@ -17,6 +17,12 @@ final class PlantDatabaseService {
     /// reusing keeps search and list views fast.
     var cachedVarieties: [Variety]? { _cachedVarieties }
     private var _cachedVarieties: [Variety]?
+
+    /// True when the bundled plants.json is missing or undecodable and the
+    /// service fell back to the 8 demo varieties (audit §5.2 — mirror the
+    /// `cloudKitSyncDegraded` pattern so the degradation is user-visible
+    /// instead of silent). Read by Settings → About.
+    static var isDegraded = false
     
     /// Load all varieties from the bundled JSON file (cached after first load).
     func loadVarieties() async -> [Variety] {
@@ -33,9 +39,10 @@ final class PlantDatabaseService {
     /// Decode the bundled plants.json once, falling back to demo data on failure.
     private func loadCachedVarieties() -> [Variety] {
         guard let url = Bundle.main.url(forResource: "plants", withExtension: "json") else {
-#if DEBUG
-            print("⚠️ plants.json not found in bundle — using demo data")
-#endif
+            // Release-visible (audit §5.2): a DEBUG-only print hid this exact
+            // failure mode the last time it broke the 121-variety database.
+            NSLog("GardenPlanner: plants.json not found in bundle — using demo data")
+            Self.isDegraded = true
             _cachedVarieties = demoVarieties
             return demoVarieties
         }
@@ -49,9 +56,10 @@ final class PlantDatabaseService {
             _cachedVarieties = wrapped.varieties
             return wrapped.varieties
         } catch {
-#if DEBUG
-            print("⚠️ Failed to load plants.json: \(error.localizedDescription)")
-#endif
+            // Release-visible (audit §5.2): surface the failure instead of
+            // silently degrading to demo data.
+            NSLog("GardenPlanner: failed to load plants.json: \(error.localizedDescription)")
+            Self.isDegraded = true
             _cachedVarieties = demoVarieties
             return demoVarieties
         }

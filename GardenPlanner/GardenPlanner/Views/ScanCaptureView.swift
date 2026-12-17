@@ -189,19 +189,18 @@ struct ScanCaptureView: View {
     }
 
     /// Shade characteristics for the scanned ground: resolve the garden's
-    /// latitude from the profile location (best effort — CLGeocoder, same
-    /// pattern as WeatherView; falls back to the Kansas default), then run
-    /// the sun-exposure model over the scan's orientation. Only meaningful
-    /// when the scan was north-aligned; otherwise the compass aspect is
-    /// unknown and the card shows tilt only.
+    /// latitude from the profile location via the shared geocode helper (same
+    /// single-source-of-truth CLGeocoder + 19-city table as WeatherView; falls
+    /// back to the Kansas default), then run the sun-exposure model over the
+    /// scan's orientation. Only meaningful when the scan was north-aligned;
+    /// otherwise the compass aspect is unknown and the card shows tilt only.
     @MainActor
     private func computeShadeProfile() async {
         guard let orientation = scanner.groundOrientation, orientation.hasNorthReference else { return }
         var latitude = SunGeometry.defaultLatitude
         if let location = scanTarget?.profile?.location, !location.isEmpty,
-           let placemarks = try? await CLGeocoder().geocodeAddressString(location),
-           let coordinate = placemarks.first?.location?.coordinate {
-            latitude = coordinate.latitude
+           let coordinate = await WeatherService.geocode(location) {
+            latitude = coordinate.0
         }
         shadeProfile = ShadeProfile.profile(orientation: orientation, latitude: latitude)
     }

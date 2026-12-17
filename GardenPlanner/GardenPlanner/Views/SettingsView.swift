@@ -16,6 +16,13 @@ struct SettingsView: View {
     @State private var showingDeleteConfirmation = false
     @State private var gardenToDelete: Garden? = nil
     @State private var cloudAvailable = false
+    /// Whether the bundled plant database fell back to demo data (audit §5.2).
+    @State private var plantDatabaseDegraded = false
+
+    // Garden Reminders (mirrors of the persisted settings so the Form re-renders).
+    @State private var climatePhase: ClimatePhase = ReminderSettings.climatePhase
+    @State private var notificationsOn: Bool = ReminderSettings.notificationsEnabled
+    @State private var frostShiftDays: Int = ReminderSettings.extraShiftDays
     
     /// Real bundle version instead of a hardcoded string (was stale at
     /// "2.0.0-beta" while the app shipped 2.1.0 build 8).
@@ -74,6 +81,47 @@ struct SettingsView: View {
                     }
                 }
                 
+                // Weather-driven reminders (ENSO toggle + notifications).
+                Section {
+                    Picker("Weather year", selection: $climatePhase) {
+                        ForEach(ClimatePhase.allCases) { option in
+                            Label(option.label, systemImage: option.icon).tag(option)
+                        }
+                    }
+
+                    Text(climatePhase.summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Stepper(value: $frostShiftDays, in: -21...21) {
+                        HStack {
+                            Text("Frost date adjustment")
+                            Spacer()
+                            Text("\(frostShiftDays >= 0 ? "+" : "")\(frostShiftDays) days")
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                    }
+
+                    Toggle("Daily reminder notifications", isOn: $notificationsOn)
+                } header: {
+                    Text("Garden Reminders")
+                } footer: {
+                    Text("El Niño / La Niña shift the frost dates that sowing, hardening-off, transplant, and frost-protection reminders are built from. Full list, per-plant weather gates, and snooze controls live on Track → Reminders.")
+                }
+                .onChange(of: climatePhase) { _, newValue in
+                    ReminderSettings.climatePhase = newValue
+                }
+                .onChange(of: frostShiftDays) { _, newValue in
+                    ReminderSettings.extraShiftDays = newValue
+                }
+                .onChange(of: notificationsOn) { _, newValue in
+                    ReminderSettings.notificationsEnabled = newValue
+                    Task {
+                        if !newValue { ReminderScheduler.cancelAll() }
+                    }
+                }
+
                 // Gardens section
                 Section("Gardens") {
                     Button {
@@ -129,11 +177,21 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                    HStack {
-                        Text("Plant Database")
-                        Spacer()
-                        Text("121 varieties")
-                            .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Plant Database")
+                            Spacer()
+                            Text("\(PlantDatabaseService.shared.cachedVarieties?.count ?? 0) varieties")
+                                .foregroundStyle(.secondary)
+                        }
+                        // GUI #18-style: a silent fallback to demo data is
+                        // user-visible (audit §5.2), not hidden behind a
+                        // DEBUG-only print.
+                        if plantDatabaseDegraded {
+                            Label("The bundled plant database didn't load — showing a small demo set. Reinstall the app or contact support if this persists.", systemImage: "exclamationmark.triangle.fill")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
                     }
                     
                     HStack {
@@ -163,6 +221,7 @@ struct SettingsView: View {
                 Task {
                     cloudAvailable = await Self.cloudSyncAvailable()
                 }
+                plantDatabaseDegraded = PlantDatabaseService.isDegraded
             }
 
             .sheet(isPresented: $showingEditProfile) {
@@ -224,6 +283,14 @@ struct SettingsView: View {
         
         // Reset app storage
         UserDefaults.standard.removeObject(forKey: "selectedTab")
+
+        // Reminder preferences + any notifications already scheduled.
+        ReminderSettings.reset()
+        ReminderScheduler.cancelAll()
+        ReminderStatus.shared.clear()
+        climatePhase = .normal
+        notificationsOn = true
+        frostShiftDays = 0
     }
     
     /// Delete every instance of a model type.
