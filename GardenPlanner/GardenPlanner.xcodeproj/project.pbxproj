@@ -40,6 +40,7 @@
 		7C140C594363F239D5062B06 /* GardenExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8FBF58AB0D560151F6C03B /* GardenExportTests.swift */; };
 		839925b0d6a313e849d29722 /* GardenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 851ce50fe11844b38bcdf4a4 /* GardenModel.swift */; };
 		8C694BEFB67F68E5BE67B827 /* GeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754F7085BAA0506777BB4AC4 /* GeometryTests.swift */; };
+		6BA9EFF7B35544DDB3C534AFE94E36D8 /* GroundOrientationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9E0C2D765F4ABA9F4016158C655738 /* GroundOrientationTests.swift */;};
 		9519939d23b280e8ec0a1de8 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = a8c3432e5a4d49b592ac5947 /* OnboardingView.swift */; };
 		9c04f3ca6db7772a93c1191f /* PlantDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ee0dad01baf6f5a00e9b417a /* PlantDetailView.swift */; };
 		9ea3c78ff64acbce19da0888 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = d7c6c251336ca1d1eee33a7c /* Assets.xcassets */; };
@@ -63,6 +64,7 @@
 		ecdd1e787d8478fe8073fb1d9af5fac9 /* SeasonService.swift in Sources */ = {isa = PBXBuildFile; fileRef = c38d148aafcebbd5188067186c25c47e /* SeasonService.swift */; };
 		ef4097220487796285c2fcc4 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = f905b7544d5e015e67144319 /* WeatherService.swift */; };
 		f189e1f4c41836cbb0188e60 /* LiDARScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */; };
+		92D33E38C6A34488838BDA67C8808021 /* GroundOrientation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B48FD42C8914CC59205665B37A8D269 /* GroundOrientation.swift */;};
 		fa9c766424214e80693e8a07 /* BarcodeMatcherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ddd054ef0d403722478b0c6 /* BarcodeMatcherService.swift */; };
 		fd7df19818cd4311b81e0ca4 /* PlanBlockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093c4cc22009426da250a5b3 /* PlanBlockModel.swift */; };
 /* End PBXBuildFile section */
@@ -99,6 +101,7 @@
 		6c35a9f0c87c9ec772e845a0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		7369613b28fc1df68daf23af /* JournalEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntry.swift; sourceTree = "<group>"; };
 		754F7085BAA0506777BB4AC4 /* GeometryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeometryTests.swift; sourceTree = "<group>"; };
+		1E9E0C2D765F4ABA9F4016158C655738 /* GroundOrientationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GroundOrientationTests.swift; sourceTree = "<group>";};
 		76b935c237ee91b5f103ff18 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		7A07B775F0EF8651DCD7791E /* PollinatorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PollinatorService.swift; sourceTree = "<group>"; };
 		7AC06147A2A07575681192F6 /* GardenPlannerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GardenPlannerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -114,6 +117,7 @@
 		99f1b13649cdfc6234b460b7 /* LayoutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditorView.swift; sourceTree = "<group>"; };
 		9C8FBF58AB0D560151F6C03B /* GardenExportTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GardenExportTests.swift; sourceTree = "<group>"; };
 		9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiDARScanner.swift; sourceTree = "<group>"; };
+		2B48FD42C8914CC59205665B37A8D269 /* GroundOrientation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroundOrientation.swift; sourceTree = "<group>";};
 		CD0BC5DBDC98E51DBDFAF5F0 /* PlanBlockTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlanBlockTests.swift; sourceTree = "<group>"; };
 		D5F33AA0DF5AA7E322AD593E /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		EFB0826D32FD0013C4DB1AE4 /* WateringPlanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WateringPlanService.swift; sourceTree = "<group>"; };
@@ -243,6 +247,7 @@
 				3396A1EC0565B5FAF2A17D33 /* FrostDateServiceTests.swift */,
 				9C8FBF58AB0D560151F6C03B /* GardenExportTests.swift */,
 				754F7085BAA0506777BB4AC4 /* GeometryTests.swift */,
+				1E9E0C2D765F4ABA9F4016158C655738 /* GroundOrientationTests.swift */,
 				CD0BC5DBDC98E51DBDFAF5F0 /* PlanBlockTests.swift */,
 				9962A11949B7EDDDF4C6877F /* WeatherServiceTests.swift */,
 				2E2FA3597EAE829C720DCD1E /* FeatureServicesTests.swift */,
@@ -254,6 +259,7 @@
 			isa = PBXGroup;
 			children = (
 				9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */,
+				2B48FD42C8914CC59205665B37A8D269 /* GroundOrientation.swift */,
 			);
 			path = Scanning;
 			sourceTree = "<group>";
@@ -400,6 +406,7 @@
 				465e0be491dcaaf7403ff7e5 /* TaskItem.swift in Sources */,
 				4260ad09acfbbb71e568a5ff /* VarietyModel.swift in Sources */,
 				f189e1f4c41836cbb0188e60 /* LiDARScanner.swift in Sources */,
+				92D33E38C6A34488838BDA67C8808021 /* GroundOrientation.swift in Sources */,
 				fa9c766424214e80693e8a07 /* BarcodeMatcherService.swift in Sources */,
 				b9c9b05427e7f47c63efc058 /* BarcodeScannerService.swift in Sources */,
 				73604af95221365018a61913 /* CompanionPlantService.swift in Sources */,
@@ -449,6 +456,7 @@
 				0840230E8845D87D7F3EE32D /* FrostDateServiceTests.swift in Sources */,
 				7C140C594363F239D5062B06 /* GardenExportTests.swift in Sources */,
 				8C694BEFB67F68E5BE67B827 /* GeometryTests.swift in Sources */,
+				6BA9EFF7B35544DDB3C534AFE94E36D8 /* GroundOrientationTests.swift in Sources */,
 				C7B600CFF6ABD03E9516230F /* PlanBlockTests.swift in Sources */,
 				7A545B766FB85E88BDE0DD38 /* WeatherServiceTests.swift in Sources */,
 				55CDDFB2BAFADA3DFAB24ECE /* FeatureServicesTests.swift in Sources */,
@@ -572,6 +580,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "3D Garden Planner";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Garden Planner uses the camera for LiDAR scanning, AR mapping, and seed-packet barcode scanning. Scans stay on your device.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Garden Planner uses your location to align ARKit scans with true north so it can estimate sun exposure and shade for your garden beds. Location is never stored or shared.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = NO;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -638,6 +647,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "3D Garden Planner";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Garden Planner uses the camera for LiDAR scanning, AR mapping, and seed-packet barcode scanning. Scans stay on your device.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Garden Planner uses your location to align ARKit scans with true north so it can estimate sun exposure and shade for your garden beds. Location is never stored or shared.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = NO;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

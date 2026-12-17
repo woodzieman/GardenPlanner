@@ -332,6 +332,9 @@ class Scan: Identifiable {
     // block NSPersistentCloudKitContainer (arbitrary-size arrays are problematic).
     // `heightmap`/`boundary` are exposed as decoded computed properties.
     var geometryData: Data?
+    /// Ground orientation (tilt + compass aspect + normal) as a CloudKit-safe
+    /// property-list blob. nil for scans captured before this feature.
+    var orientationData: Data?
     var processed: Bool = false
     
     @Relationship(inverse: \Garden.scans) var garden: Garden?
@@ -342,6 +345,7 @@ class Scan: Identifiable {
         meshURL: String? = nil,
         heightmapData: [Float]? = nil,
         boundary: [[Double]]? = nil,
+        orientation: GroundOrientation? = nil,
         processed: Bool = false
     ) {
         self.id = id
@@ -351,6 +355,9 @@ class Scan: Identifiable {
         // Persist geometry (heightmap + boundary) as a single Data blob.
         if let heightmapData, let boundary {
             self.geometryData = CloudKitGeometry.encode(heightmap: heightmapData, boundary: boundary)
+        }
+        if let orientation {
+            self.orientationData = try? PropertyListEncoder().encode(orientation)
         }
     }
 
@@ -364,6 +371,13 @@ class Scan: Identifiable {
     var boundary: [[Double]]? {
         guard let geometryData else { return nil }
         return CloudKitGeometry.boundary(from: geometryData)
+    }
+
+    /// Decoded ground orientation (tilt/aspect/normal). nil for pre-feature
+    /// scans. Synced to CloudKit via `orientationData`.
+    var groundOrientation: GroundOrientation? {
+        guard let orientationData else { return nil }
+        return try? PropertyListDecoder().decode(GroundOrientation.self, from: orientationData)
     }
 }
 

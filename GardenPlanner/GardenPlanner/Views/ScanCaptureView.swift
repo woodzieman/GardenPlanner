@@ -3,21 +3,27 @@ import SwiftData
 import ARKit
 import RealityKit
 import UIKit
+import CoreLocation
 
 /// Scan capture UI for LiDAR mapping.
 /// Camera preview is a placeholder (see HANDOFF); the capture pipeline
-/// (`LiDARScanner`) is real, and completed scans are saved to the garden.
+/// (`LiDARScanner`) is real, and completed scans are saved to the garden
+/// together with the ground's orientation (tilt + compass aspect when the
+/// session was north-aligned) and an estimated sun-exposure index for
+/// shade planning.
 
 struct ScanCaptureView: View {
     @StateObject private var scanner = LiDARScanner()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    
+
     @State private var hasSavedScan = false
     @State private var saveMessage: String?
+    @State private var shadeProfile: ShadeProfile? = nil
+    @State private var scanTarget: Garden? = nil
     @State private var batterySaver = false
     @Environment(\.scenePhase) private var scenePhase
-    
+
     /// Live AR camera preview used as the LiDAR viewfinder.
     @State private var arView = ARView(frame: CGRect(x: 0, y: 0, width: 0, height: 0))
 
@@ -28,7 +34,7 @@ struct ScanCaptureView: View {
     init(garden: Garden? = nil) {
         self.garden = garden
     }
-    
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
@@ -45,19 +51,23 @@ struct ScanCaptureView: View {
                                 .background(.ultraThinMaterial, in: Capsule())
                         }
                     }
-                
+
                 // Status
                 statusLabel
-                
+
+                if let orientation = scanner.groundOrientation {
+                    orientationCard(orientation)
+                }
+
                 if let message = saveMessage {
                     Text(message)
                         .font(.caption)
                         .foregroundStyle(.green)
                         .multilineTextAlignment(.center)
                 }
-                
+
                 Spacer()
-                
+
                 // Battery saver: a lower capture rate is the biggest single
                 // drain reduction (sensor work scales with frame rate).
                 Toggle(isOn: $batterySaver) {
@@ -67,13 +77,13 @@ struct ScanCaptureView: View {
                 .onChange(of: batterySaver) { _, on in
                     Task { scanner.setBatterySaver(on) }
                 }
-                
+
                 if scanner.status == .capturing {
                     Text("Tip: lower screen brightness to save more battery.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                
+
                 // Action buttons
                 HStack(spacing: 20) {
                     Button {
@@ -87,7 +97,7 @@ struct ScanCaptureView: View {
                             .cornerRadius(10)
                     }
                     .accessibilityLabel("Cancel scan and close")
-                    
+
                     Button {
                         switch scanner.status {
                         case .capturing:
@@ -118,6 +128,7 @@ struct ScanCaptureView: View {
             .onChange(of: scanner.status) { _, newValue in
                 if case .ready = newValue, !hasSavedScan {
                     saveScan()
+                    Task { await computeShadeProfile() }
                 }
             }
             .onChange(of: scenePhase) { _, phase in
@@ -140,40 +151,108 @@ struct ScanCaptureView: View {
             }
         }
     }
-    
-    /// Persist the processed scan (boundary + heightmap) to the first garden.
+
+    /// Persist the processed scan (boundary + heightmap + orientation) to the
+    /// target garden.
     private func saveScan() {
         guard let map = scanner.processedMap else { return }
-        
+
         // Save into the garden the scan was started from; never insert an
         // orphan Scan that would be invisible in the UI (audit §4.9).
         let fallback = try? modelContext.fetch(FetchDescriptor<Garden>(
             sortBy: [SortDescriptor(\Garden.createdDate)]
         )).first
         let target = garden ?? fallback
-        
+
         guard let target else {
             saveMessage = "No garden to save to — create a garden first, then scan again."
             return
         }
-        
+
         let scan = Scan(
             capturedDate: Date(),
             meshURL: nil,
             heightmapData: map.heightmap,
             boundary: map.boundary,
+            orientation: map.orientation,
             processed: true
         )
         target.scans = (target.scans ?? []) + [scan]
         target.lastScanDate = scan.capturedDate
-        
+        scanTarget = target
+
         try? modelContext.save()
         // GUI #6: tactile success confirmation when the scan lands.
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         hasSavedScan = true
         saveMessage = "Scan saved to \(target.name) (\((target.profile?.units ?? .metric).areaString(map.approximateArea))). Edit it in the Layout tab."
     }
-    
+
+    /// Shade characteristics for the scanned ground: resolve the garden's
+    /// latitude from the profile location (best effort — CLGeocoder, same
+    /// pattern as WeatherView; falls back to the Kansas default), then run
+    /// the sun-exposure model over the scan's orientation. Only meaningful
+    /// when the scan was north-aligned; otherwise the compass aspect is
+    /// unknown and the card shows tilt only.
+    @MainActor
+    private func computeShadeProfile() async {
+        guard let orientation = scanner.groundOrientation, orientation.hasNorthReference else { return }
+        var latitude = SunGeometry.defaultLatitude
+        if let location = scanTarget?.profile?.location, !location.isEmpty,
+           let placemarks = try? await CLGeocoder().geocodeAddressString(location),
+           let coordinate = placemarks.first?.location?.coordinate {
+            latitude = coordinate.latitude
+        }
+        shadeProfile = ShadeProfile.profile(orientation: orientation, latitude: latitude)
+    }
+
+    /// Ground orientation & shade characteristics card, shown once a scan has
+    /// been processed.
+    @ViewBuilder
+    private func orientationCard(_ orientation: GroundOrientation) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Ground orientation", systemImage: "compass.drawing")
+                .font(.subheadline.weight(.semibold))
+
+            if orientation.isFlat {
+                Text("Flat ground — no slope aspect")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(String(format: "Slope: %.0f° tilt", orientation.tiltDegrees))
+                    .font(.caption)
+                if let cardinal = orientation.aspectCardinal, let aspect = orientation.aspectDegrees {
+                    Text(String(format: "Slope faces %@ (%.0f° from true north)", cardinal, aspect))
+                        .font(.caption)
+                } else if orientation.hasNorthReference {
+                    Text("Downhill direction indeterminate — tilt only")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Direction unknown — this scan wasn't compass-aligned (LiDAR devices align to true north; location access must be allowed)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let shade = shadeProfile {
+                Divider()
+                Text("Estimated sunlight: \(Int(shade.sunIndex.rounded()))/100 — \(shade.label)")
+                    .font(.caption)
+                Text(shade.summary)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
+            Text("Estimate covers slope & aspect only — trees, fences, and buildings aren't detected.")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+    }
+
     private var scanButtonTitle: String {
         switch scanner.status {
         case .capturing: return "Stop Scan"
@@ -181,7 +260,7 @@ struct ScanCaptureView: View {
         default: return "Start Scan"
         }
     }
-    
+
     @ViewBuilder
     private var statusLabel: some View {
         switch scanner.status {

@@ -168,3 +168,38 @@ New .swift files are NOT auto-included. Register each file in 4 places: PBXFileR
 - **30 files changed** (git status)
 
 **Recommendation:** Commit the current green state before starting test-target work.
+
+---
+
+## Ground orientation & shade characteristics (2026-12-16, post-2.2.0)
+
+**Feature:** the app can now determine the orientation of scanned ground (tilt + compass aspect) and derive shade characteristics for the area.
+
+### What was added
+
+- **`Scanning/GroundOrientation.swift` (new):**
+  - `GroundOrientation` — tiltDegrees, aspectDegrees (compass bearing of steepest downhill), hasNorthReference, plane normal; `isFlat` / `aspectCardinal` helpers.
+  - `GroundOrientationService.fitPlane` — true least-squares (PCA) plane fit via a closed-form 3×3 symmetric eigensolver (smallest eigenvalue = normal), with a scale-relative degeneracy gate (collinear/isotropic clouds fall back to a horizontal plane).
+  - `GroundOrientationService.orientation(plane:hasNorthReference:)` — downhill vector → compass bearing via the verified ARKit convention: with `.gravityAndHeading`, world **+X = east, +Y = up, −Z = true north, +Z = south**; bearing = atan2(downhill.x, −downhill.z).
+  - `SunGeometry` — declination/hour-angle solar position (equinox/solstice altitudes verified against hand calculations), sun vectors in the world frame, and `exposure`/`sunIndex` (0–100, normalized against flat open ground the same day → same semantic as `SurfaceZone.lightLevel`).
+  - `ShadeProfile` — today's index + morning/midday/afternoon windows + winter/summer solstice indices; `label` reuses `SurfaceZone.lightLabel(for:)` bands (extracted as a static so scan-derived and manual levels label consistently).
+- **`LiDARScanner.fitGroundPlane` was a stub** that always returned normal = (0,1,0) — replaced with the real fit, so tilted ground now yields tilted normals. `processToMap` computes `groundOrientation` (north reference = `.gravityAndHeading` config **and** Location Services available/enabled) and carries it on `GardenMap.orientation`.
+- **`Scan.orientationData`** (new optional `Data?` property-list blob, same CloudKit pattern as `geometryData`) persists orientation; computed `Scan.groundOrientation` decodes it. `ScanCaptureView.saveScan` passes `map.orientation` through.
+- **Info.plist fix (important):** added `INFOPLIST_KEY_NSLocationWhenInUseUsageDescription` to both app configs. Per Apple's docs, `.gravityAndHeading` requires location text — without it the alignment silently degrades to gravity-only and compass aspect could never work on any device. First LiDAR scan will now prompt for location; nothing is stored or shared.
+- **`ScanCaptureView`:** "Ground orientation" card after processing — tilt, compass aspect (or an honest "direction unknown" for non-LiDAR/gravity-only scans), estimated sunlight with the shade summary, and a caveat that trees/fences/buildings aren't detected. Latitude is resolved best-effort via CLGeocoder from `Profile.location` (same pattern as WeatherView; falls back to 39°N Kansas).
+
+### Verification
+
+- `GroundOrientationTests` — 20 tests: plane fit on synthetic E/S/N-tilted planes, tilt-only without north reference, degenerate-cloud fallback, eigensolver (diagonal + isotropic), cardinal names, equinox/solstice noon altitudes (51°/74.4°/27.6° at 39°N), sunrise-east & winter-sun-south vectors, flat = 100 exposure, uncapped winter-noon incidence physics (south > flat > north), morning-east asymmetry, label bands, Scan plist round-trip.
+- **78/78 tests green** (58 existing + 20 new), zero new compiler warnings, pbxproj lints clean.
+
+### CloudKit schema note
+
+`orientationData` is an optional scalar field — schema-safe per the 2026-12-16 lessons (defaults/optionals everywhere). Remember to **deploy the updated schema to Production** in the CloudKit dashboard when releasing, like previous schema changes.
+
+### Future work
+
+1. **North-align the 2D map projection** — `projectTo2D` currently uses an arbitrary plane basis (`cross(normal, (1,0,0))`); with the north convention known, the boundary/heightmap could be rendered north-up with a north arrow in LayoutEditor. Stored scans don't record their basis, so old and new maps would need a migration note or basis stamp in `GeometryBundle`.
+2. **Prefill `SurfaceZone.lightLevel`** from the scan's `ShadeProfile.sunIndex` when creating zones from a scanned boundary (the `SunRequirement.approximates(lightLevel:)` matching already consumes it).
+3. **Manual north calibration** for non-LiDAR (`.gravity`) scans — e.g., a "point the phone at north" step — so tilt-only scans can still get aspect + shade estimates.
+4. **Obstruction shading** (trees, fences, buildings) is out of scope — ground-plane slope/aspect only; the UI says so explicitly.

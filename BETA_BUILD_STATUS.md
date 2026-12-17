@@ -2,7 +2,11 @@
 
 **Version:** 2.2.0 (build 9)  
 **Status:** 🟡 Built + signed, Transporter-ready IPA at `output/GardenPlanner.ipa`; TestFlight upload **blocked** — every local ASC API key (incl. QN34L3674Y, which authenticated fine at 17:15 for build 8) now returns HTTP 401 NOT_AUTHORIZED. Keys appear revoked/deleted server-side; awaiting regeneration.  
-**Last updated:** 2026-12-16 19:10 (2.2.0 release: 58/58 tests green, clean Release archive + valid Apple Distribution signature, GitHub pushed; upload lane `fastlane upload_ipa` ready for the new key)
+**Last updated:** 2026-12-16 19:45 (post-2.2.0: ground-orientation & shade feature — 78/78 tests green incl. 20 new GroundOrientationTests, zero new warnings, GitHub pushed. Not yet re-archived: next TestFlight build should bump to 2.3.0/build 10; upload lane `fastlane upload_ipa` still ready for the new key)
+
+## Ground orientation & shade characteristics (post-2.2.0, unreleased)
+
+Scanned ground now gets a real orientation analysis: `LiDARScanner.fitGroundPlane` was a stub that always returned normal = (0,1,0) — it now does a least-squares (PCA) plane fit, and `GroundOrientationService` derives tilt + compass aspect from the fitted normal using the `.gravityAndHeading` world convention (+X east, +Y up, −Z true north). A `SunGeometry`/`ShadeProfile` sun-exposure model (0–100, same scale as `SurfaceZone.lightLevel`, shared band labels) estimates sunlight for the area — today, morning/midday/afternoon, and winter/summer solstice indices. Orientation persists on `Scan.orientationData` (CloudKit-safe optional blob; deploy the updated schema to Production when releasing). **Info.plist now includes `NSLocationWhenInUseUsageDescription`** — without it `.gravityAndHeading` silently degrades to gravity-only and compass aspect could never work. Non-LiDAR devices get tilt-only (no north reference) and the UI says so. Details + future work in `HANDOFF_NEXT_SESSION.md`.
 **Repo:** https://github.com/woodzieman/GardenPlanner
 
 ---

@@ -47,14 +47,21 @@ class SurfaceZone: Identifiable {
         surfaceType.canAcceptPlants
     }
     
-    var lightDescription: String {
-        switch lightLevel {
+    /// Shared 0–100 light bands. Scanned-ground shade estimates
+    /// (`ShadeProfile.label`) reuse these exact thresholds so scan-derived
+    /// and manual light levels are labeled consistently.
+    static func lightLabel(for level: Double) -> String {
+        switch level {
         case 0...25: return "Shade"
         case 26...50: return "Partial Shade"
         case 51...75: return "Partial Sun"
         case 76...100: return "Full Sun"
         default: return "—"
         }
+    }
+    
+    var lightDescription: String {
+        Self.lightLabel(for: lightLevel)
     }
     
     var wetnessDescription: String {

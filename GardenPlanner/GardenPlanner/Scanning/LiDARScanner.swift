@@ -2,6 +2,7 @@ import Foundation
 import Combine
 import ARKit
 import simd
+import CoreLocation
 import CoreVideo
 
 /// LiDAR / ARKit garden capture and 2D-map processing.
@@ -32,6 +33,9 @@ final class LiDARScanner: NSObject, ObservableObject {
     
     @Published var heightmap: [Float] = []
     @Published var groundPlane: Plane? = nil
+    /// Ground orientation (tilt + compass aspect) derived from the fitted
+    /// plane during processing; nil until a scan is processed.
+    @Published var groundOrientation: GroundOrientation? = nil
     @Published var processedMap: GardenMap? = nil
 
     /// For non-depth devices, store the manual map polygon instead.
@@ -199,6 +203,15 @@ final class LiDARScanner: NSObject, ObservableObject {
         print("  ✓ Ground plane normal \(plane.normal), offset \(plane.distance)")
 #endif
 
+        // Orientation of the ground in true-north coordinates when the session
+        // ran `.gravityAndHeading` (LiDAR path); tilt-only otherwise.
+        let northReference = lastConfig?.worldAlignment == .gravityAndHeading && headingAlignmentAvailable
+        let orientation = GroundOrientationService.orientation(plane: plane, hasNorthReference: northReference)
+        groundOrientation = orientation
+#if DEBUG
+        print("  ✓ Ground orientation: tilt \(String(format: "%.1f", orientation.tiltDegrees))°, aspect \(orientation.aspectDegrees.map { String(format: "%.0f°", $0) } ?? "n/a") (north ref: \(northReference))")
+#endif
+
         let projected = projectTo2D(points: groundPoints, groundPlane: plane)
 #if DEBUG
         print("  ✓ Projected \(projected.count) points to 2D")
@@ -219,6 +232,7 @@ final class LiDARScanner: NSObject, ObservableObject {
             boundary: boundary,
             heightmap: heightData,
             groundPlane: plane,
+            orientation: orientation,
             scanDuration: scanDuration
         )
         processedMap = map
@@ -300,15 +314,21 @@ final class LiDARScanner: NSObject, ObservableObject {
         return bestInliers
     }
 
-    /// Fit a gravity-aligned plane (normal = up) through the point centroid.
+    /// Fit the ground plane through the inlier points — a true least-squares
+    /// (PCA) fit, so tilted ground yields a tilted normal. (This was a stub
+    /// that always returned normal = up, discarding all slope information.)
     private func fitGroundPlane(points: [SIMD3<Float>]) -> Plane {
-        guard !points.isEmpty else {
-            return Plane(normal: simd_float3(0, 1, 0), distance: 0)
-        }
-        let centroid = points.reduce(SIMD3<Float>(repeating: 0)) { $0 + $1 } / Float(points.count)
-        let normal = simd_float3(0, 1, 0)
-        let distance = -simd_dot(normal, centroid)
-        return Plane(normal: normal, distance: distance)
+        GroundOrientationService.fitPlane(points: points)
+    }
+
+    /// `.gravityAndHeading` alignment needs Location Services; when location
+    /// is off or denied, ARKit silently degrades to gravity-only and the
+    /// world's axes carry no compass information.
+    private var headingAlignmentAvailable: Bool {
+        guard CLLocationManager.locationServicesEnabled() else { return false }
+        // Instance property (iOS 14+); the class method is deprecated.
+        let status = CLLocationManager().authorizationStatus
+        return status != .denied && status != .restricted
     }
 
     // MARK: - 2D projection
@@ -510,6 +530,8 @@ struct GardenMap {
     let boundary: [[Double]] // convex hull in 2D
     let heightmap: [Float]   // grid of heights (row-major)
     let groundPlane: Plane
+    /// Ground orientation in world/north coordinates (nil when unavailable).
+    var orientation: GroundOrientation? = nil
     let scanDuration: TimeInterval
 
     var bounds: (minX: Double, maxX: Double, minZ: Double, maxZ: Double) {
