@@ -10,6 +10,11 @@ struct TrackView: View {
     @ObservedObject private var reminderStatus = ReminderStatus.shared
 
     /// Tasks due today or overdue (badge on the Tasks row).
+    /// Audit §7.4 accepted as-is: `tasks` is an in-memory @Query fetch (a
+    /// personal garden is dozens of rows, not thousands), so the O(n) scan
+    /// only runs at render time; pre-computing in a store would add staleness
+    /// for no measurable gain. Revisit only if badge scans ever show in a
+    /// profiler trace.
     private var dueTaskCount: Int {
         let today = Calendar.current.startOfDay(for: Date())
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
@@ -17,6 +22,7 @@ struct TrackView: View {
     }
 
     /// Plants across all gardens whose harvest date has arrived (badge).
+    /// Same §7.4 acceptance as `dueTaskCount`: small in-memory arrays, render-time only.
     private var readyHarvestCount: Int {
         let now = Date()
         return gardens.reduce(0) { partial, garden in

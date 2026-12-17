@@ -28,6 +28,16 @@ struct RemindersView: View {
     /// Locally-tracked dismissals so the list updates immediately (UserDefaults
     /// is not observable).
     @State private var hidden: Set<String> = []
+    /// The three tuning knobs `ReminderSettings` has always persisted — now
+    /// surfaced in the UI instead of being hidden defaults.
+    @State private var reminderHour = ReminderSettings.reminderHour
+    @State private var leadDays = ReminderSettings.leadDays
+    @State private var horizonDays = ReminderSettings.horizonDays
+    /// Handles for in-flight work (audit §3.1): every new trigger cancels the
+    /// pending task, so rapid toggling or a left-swipe burst can't stack
+    /// concurrent coordinator runs, and leaving the screen cancels ours.
+    @State private var refreshTask: Task<Void, Never>?
+    @State private var resyncTask: Task<Void, Never>?
 
     private var calendar: Calendar { .current }
 
@@ -36,6 +46,7 @@ struct RemindersView: View {
             List {
                 climateSection
                 forecastSection
+                timingSection
                 reminderSections
                 notesSection
             }
@@ -43,7 +54,7 @@ struct RemindersView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        Task { await refresh(force: true) }
+                        scheduleRefresh(force: true)
                     } label: {
                         if isWorking {
                             ProgressView()
@@ -62,16 +73,77 @@ struct RemindersView: View {
             }
             .onChange(of: phase) { _, newValue in
                 ReminderSettings.climatePhase = newValue
-                Task { await refresh() }
+                scheduleRefresh()
             }
             .onChange(of: extraShift) { _, newValue in
                 ReminderSettings.extraShiftDays = newValue
-                Task { await refresh() }
+                scheduleRefresh()
             }
             .onChange(of: notificationsOn) { _, newValue in
                 ReminderSettings.notificationsEnabled = newValue
-                Task { await resyncNotifications() }
+                scheduleResync()
             }
+            .onChange(of: reminderHour) { _, newValue in
+                ReminderSettings.reminderHour = newValue
+                scheduleResync()
+            }
+            .onChange(of: leadDays) { _, newValue in
+                ReminderSettings.leadDays = newValue
+                scheduleRefresh()
+            }
+            .onChange(of: horizonDays) { _, newValue in
+                ReminderSettings.horizonDays = newValue
+                scheduleResync()
+            }
+            .onDisappear {
+                refreshTask?.cancel()
+                resyncTask?.cancel()
+            }
+        }
+    }
+
+    /// Debounced refresh (audit §3.1): cancels any pending coordinator run
+    /// before starting a new one.
+    private func scheduleRefresh(force: Bool = false) {
+        refreshTask?.cancel()
+        refreshTask = Task { await refresh(force: force) }
+    }
+
+    /// Same pattern for the cheap notification resync path.
+    private func scheduleResync() {
+        resyncTask?.cancel()
+        resyncTask = Task { await resyncNotifications() }
+    }
+
+    // MARK: - Notification timing (exposed knobs)
+
+    private var timingSection: some View {
+        Section {
+            Stepper(value: $reminderHour, in: 6...21) {
+                timingRow("Remind at", value: "\(reminderHour):00")
+            }
+            Stepper(value: $leadDays, in: 0...14) {
+                timingRow("Start reminders", value: leadDays == 0
+                    ? "same day"
+                    : "\(leadDays) day\(leadDays == 1 ? "" : "s") ahead")
+            }
+            Stepper(value: $horizonDays, in: 1...16) {
+                timingRow("Schedule ahead", value: "\(horizonDays) days")
+            }
+        } header: {
+            Text("Notification timing")
+        } footer: {
+            Text("“Start reminders” is how many days before each task it becomes actionable; “Schedule ahead” is how far into the future notifications are pre-loaded. Both are recomputed on every daily poll.")
+        }
+    }
+
+    private func timingRow(_ title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
         }
     }
 
@@ -366,20 +438,20 @@ struct RemindersView: View {
     private func dismiss(_ reminder: GardenReminder) {
         hidden.insert(reminder.id)
         ReminderSettings.dismiss(reminder.id)
-        Task { await resyncNotifications() }
+        scheduleResync()
     }
 
     private func snooze(_ reminder: GardenReminder) {
         let until = calendar.date(byAdding: .day, value: 1, to: Date()) ?? Date()
         hidden.insert(reminder.id)
         ReminderSettings.snooze(reminder.id, until: until)
-        Task { await resyncNotifications() }
+        scheduleResync()
     }
 
     private func showAgain(_ reminder: GardenReminder) {
         hidden.remove(reminder.id)
         ReminderSettings.unhide(reminder.id)
-        Task { await resyncNotifications() }
+        scheduleResync()
     }
 
     private func addTask(for reminder: GardenReminder) {

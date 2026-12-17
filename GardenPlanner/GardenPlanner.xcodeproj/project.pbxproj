@@ -12,6 +12,7 @@
 		9E9717B945C7CF4723C9DE37 /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B4536B290A1F8BF157041A /* ReminderScheduler.swift */; };
 		7A0EEE9C5F55C62CBA823690 /* RemindersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84636E4341E87A83A306D2B8 /* RemindersView.swift */; };
 		F231954654E5C0C605B7CC19 /* ReminderEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A737540E342108DB0595DD0 /* ReminderEngineTests.swift */; };
+		AB12CD34EF56AB78CD90EF12 /* ForecastStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12AB34CD56EF78AB12CD34 /* ForecastStoreTests.swift */; };
 		05f6d198a360b62d5eae5e00 /* ScanCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ba2d700b0b9474fe13266d5 /* ScanCaptureView.swift */; };
 		06ab4fcfeb5e40a669b502ea /* WeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7a2bbc3e7caae0aa32fd51ee /* WeatherView.swift */; };
 		0840230E8845D87D7F3EE32D /* FrostDateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3396A1EC0565B5FAF2A17D33 /* FrostDateServiceTests.swift */; };
@@ -90,6 +91,7 @@
 		04B4536B290A1F8BF157041A /* ReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderScheduler.swift; sourceTree = "<group>"; };
 		84636E4341E87A83A306D2B8 /* RemindersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersView.swift; sourceTree = "<group>"; };
 		5A737540E342108DB0595DD0 /* ReminderEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderEngineTests.swift; sourceTree = "<group>"; };
+		12AB34CD56EF78AB12CD34 /* ForecastStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastStoreTests.swift; sourceTree = "<group>"; };
 		09045ddc2845449d80592fb9 /* GardenPlanner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GardenPlanner.entitlements; sourceTree = "<group>"; };
 		093c4cc22009426da250a5b3 /* PlanBlockModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanBlockModel.swift; sourceTree = "<group>"; };
 		12E7BF28CC47C4031DC1E816 /* RotationPlannerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotationPlannerService.swift; sourceTree = "<group>"; };
@@ -266,6 +268,7 @@
 				9962A11949B7EDDDF4C6877F /* WeatherServiceTests.swift */,
 				2E2FA3597EAE829C720DCD1E /* FeatureServicesTests.swift */,
 				5A737540E342108DB0595DD0 /* ReminderEngineTests.swift */,
+				12AB34CD56EF78AB12CD34 /* ForecastStoreTests.swift */,
 			);
 			path = GardenPlannerTests;
 			sourceTree = "<group>";
@@ -480,6 +483,7 @@
 				7A545B766FB85E88BDE0DD38 /* WeatherServiceTests.swift in Sources */,
 				55CDDFB2BAFADA3DFAB24ECE /* FeatureServicesTests.swift in Sources */,
 				F231954654E5C0C605B7CC19 /* ReminderEngineTests.swift in Sources */,
+				AB12CD34EF56AB78CD90EF12 /* ForecastStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -586,7 +590,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_ENTITLEMENTS = GardenPlanner/GardenPlanner.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 2LFBN27WK8;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -599,6 +603,9 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "3D Garden Planner";
+				// App uses HTTPS only (Open-Meteo + CLGeocoder): exempt from export
+				// compliance, ends the prompt on every TestFlight upload (audit §6.2).
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Garden Planner uses the camera for LiDAR scanning, AR mapping, and seed-packet barcode scanning. Scans stay on your device.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Garden Planner uses your location to align ARKit scans with true north so it can estimate sun exposure and shade for your garden beds. Location is never stored or shared.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -607,7 +614,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlanner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -653,7 +660,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_ENTITLEMENTS = GardenPlanner/GardenPlanner.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 2LFBN27WK8;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -666,6 +673,9 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "3D Garden Planner";
+				// App uses HTTPS only (Open-Meteo + CLGeocoder): exempt from export
+				// compliance, ends the prompt on every TestFlight upload (audit §6.2).
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Garden Planner uses the camera for LiDAR scanning, AR mapping, and seed-packet barcode scanning. Scans stay on your device.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Garden Planner uses your location to align ARKit scans with true north so it can estimate sun exposure and shade for your garden beds. Location is never stored or shared.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -674,7 +684,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlanner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

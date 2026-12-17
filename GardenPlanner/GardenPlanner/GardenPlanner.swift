@@ -117,6 +117,9 @@ struct MainTabView: View {
     @ObservedObject private var reminderStatus = ReminderStatus.shared
     
     /// GUI #3: overdue-task count surfaced on the Track tab icon.
+    /// Audit §7.4 accepted as-is: `tasks` is an in-memory @Query fetch, so
+    /// this is an O(n) scan over dozens of rows at render time only — see
+    /// the note in TrackView.dueTaskCount.
     private var overdueTaskCount: Int {
         let today = Calendar.current.startOfDay(for: Date())
         return tasks.filter { !$0.completed && $0.dueDate < today }.count
@@ -239,9 +242,14 @@ struct GardenListView: View {
                 Text("This cannot be undone.")
             }
             // GUI #18: never hide a sync fallback from the user.
+            // Audit §5.2 (remainder): the plant-database fallback now gets the
+            // same visible treatment as the CloudKit one, not just a settings row.
             .safeAreaInset(edge: .top, spacing: 0) {
                 if AppState.cloudKitSyncDegraded {
                     CloudKitDegradedBanner()
+                }
+                if PlantDatabaseService.isDegraded {
+                    PlantDatabaseDegradedBanner()
                 }
             }
             .navigationTitle("My Gardens")

@@ -147,3 +147,22 @@ struct CloudKitDegradedBanner: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Persistent warning shown when the bundled plant database failed to load and
+/// the app fell back to demo varieties (audit §5.2). Same pattern as
+/// `CloudKitDegradedBanner`: surface the fallback instead of hiding it.
+struct PlantDatabaseDegradedBanner: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .accessibilityHidden(true)
+            Text("Plant database unavailable — showing demo varieties. Reinstall or update the app to restore the full list.")
+                .font(.caption)
+            Spacer()
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 6)
+        .background(Color.gardenWarning.opacity(0.15))
+        .accessibilityElement(children: .combine)
+    }
+}

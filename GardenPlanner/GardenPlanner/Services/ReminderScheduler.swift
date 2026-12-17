@@ -179,19 +179,15 @@ enum ReminderScheduler {
         guard await isAuthorized else { return }
 
         let now = Date()
-        let today = calendar.startOfDay(for: now)
-        let horizon = calendar.date(byAdding: .day, value: ReminderSettings.horizonDays, to: today) ?? now
+
+        // Pure decision step first (TODO §6): unit-tested without a
+        // notification center, then mapped to UNNotificationRequests here.
+        let plan = Self.scheduledTriggers(reminders: reminders, now: now, calendar: calendar)
+        let remindersByID = Dictionary(reminders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         var requests: [UNNotificationRequest] = []
-        for reminder in reminders {
-            guard requests.count < maxScheduled else { break }
-            guard let fireDate = reminder.notifiesOn else { continue }
-            guard !ReminderSettings.isHidden(reminder.id, now: now) else { continue }
-            guard let triggerDate = calendar.date(bySettingHour: ReminderSettings.reminderHour,
-                                                  minute: 0, second: 0, of: fireDate) else { continue }
-            // Never schedule into the past; anything older is already handled
-            // (or missed) and will be recomputed on the next poll.
-            guard triggerDate > now, triggerDate <= horizon else { continue }
+        for (id, triggerDate) in plan {
+            guard let reminder = remindersByID[id] else { continue }
 
             let content = UNMutableNotificationContent()
             content.title = reminder.title
@@ -202,14 +198,19 @@ enum ReminderScheduler {
 
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: triggerDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            requests.append(UNNotificationRequest(identifier: reminder.id, content: content, trigger: trigger))
+            requests.append(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
         }
 
-        center.removeAllPendingNotificationRequests()
         // There is no plural add API (audit §5.1), so schedule one at a time
         // through the async alternative and log each failure rather than
-        // letting it pass silently (§5.4). The async form also avoids capturing
-        // a non-Sendable request in a callback closure.
+        // letting it pass silently. The async form also avoids capturing a
+        // non-Sendable request in a callback closure.
+        //
+        // Order matters (audit §5.4): add the new set FIRST — `add` replaces
+        // any pending request with the same identifier — and only then prune
+        // the leftovers. A process kill mid-sync can therefore leave a stale
+        // notification behind, but it can never wipe the whole set the way
+        // remove-all-then-add did.
         for request in requests {
             do {
                 try await center.add(request)
@@ -217,10 +218,44 @@ enum ReminderScheduler {
                 NSLog("GardenPlanner: failed to schedule notification \(request.identifier): \(error.localizedDescription)")
             }
         }
+
+        let freshIDs = Set(requests.map(\.identifier))
+        let pending = await center.pendingNotificationRequests()
+        let stale = pending.map(\.identifier).filter { !freshIDs.contains($0) }
+        if !stale.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: stale)
+        }
     }
 
     static func cancelAll() {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+
+    /// Pure planning step: which reminders get a notification, and when.
+    /// Extracted from `sync` so the filtering rules (hidden / past / horizon /
+    /// cap / reminder hour) are unit-testable without a notification center
+    /// (TODO §6 — audit's top test-coverage addition).
+    static func scheduledTriggers(
+        reminders: [GardenReminder],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [(id: String, fireDate: Date)] {
+        let today = calendar.startOfDay(for: now)
+        let horizon = calendar.date(byAdding: .day, value: ReminderSettings.horizonDays, to: today) ?? now
+
+        var plan: [(id: String, fireDate: Date)] = []
+        for reminder in reminders {
+            guard plan.count < maxScheduled else { break }
+            guard let fireDate = reminder.notifiesOn else { continue }
+            guard !ReminderSettings.isHidden(reminder.id, now: now) else { continue }
+            guard let triggerDate = calendar.date(bySettingHour: ReminderSettings.reminderHour,
+                                                  minute: 0, second: 0, of: fireDate) else { continue }
+            // Never schedule into the past; anything older is already handled
+            // (or missed) and will be recomputed on the next poll.
+            guard triggerDate > now, triggerDate <= horizon else { continue }
+            plan.append((reminder.id, triggerDate))
+        }
+        return plan
     }
 }
 
