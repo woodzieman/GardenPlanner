@@ -5,7 +5,8 @@ import UIKit
 
 struct SeedScannerView: View {
     @Environment(\.modelContext) private var modelContext
-    @StateObject private var scannerService = BarcodeScannerService()
+    /// @Observable service held as @State (audit §4.2/§8.1 migration).
+    @State private var scannerService = BarcodeScannerService()
     @State private var matcherService: BarcodeMatcherService?
     
     @State private var showResult = false

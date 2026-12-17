@@ -7,7 +7,9 @@ import SwiftData
 struct TrackView: View {
     @Query private var tasks: [TaskItem]
     @Query private var gardens: [Garden]
-    @ObservedObject private var reminderStatus = ReminderStatus.shared
+    /// @Observable singleton (audit §4.2/§8.1): reading `dueTodayCount` in
+    /// `body` is all the tracking that's needed — no property wrapper.
+    private let reminderStatus = ReminderStatus.shared
 
     /// Tasks due today or overdue (badge on the Tasks row).
     /// Audit §7.4 accepted as-is: `tasks` is an in-memory @Query fetch (a

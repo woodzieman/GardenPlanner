@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Combine
 import ARKit
 import simd
@@ -18,28 +19,31 @@ import CoreVideo
 ///   await scanner.stopCapture()
 ///   let map = try await scanner.processToMap()
 ///
+/// `@Observable` (audit §4.2/§8.1) — `ScanCaptureView` holds it as `@State`
+/// and tracks only the properties it reads.
 @MainActor
-final class LiDARScanner: NSObject, ObservableObject {
+@Observable
+final class LiDARScanner: NSObject {
     override init() {
         super.init()
     }
-    @Published var status: ScannerStatus = .idle
-    @Published var progress: Double = 0.0
+    var status: ScannerStatus = .idle
+    var progress: Double = 0.0
     /// Published only once at the end of capture — avoids O(n) copy churn per frame.
-    @Published var pointCloud: [SIMD3<Float>] = []
+    var pointCloud: [SIMD3<Float>] = []
     
     /// In-flight buffer; published to `pointCloud` on stopCapture().
     private var _bufferedPoints: [SIMD3<Float>] = []
     
-    @Published var heightmap: [Float] = []
-    @Published var groundPlane: Plane? = nil
+    var heightmap: [Float] = []
+    var groundPlane: Plane? = nil
     /// Ground orientation (tilt + compass aspect) derived from the fitted
     /// plane during processing; nil until a scan is processed.
-    @Published var groundOrientation: GroundOrientation? = nil
-    @Published var processedMap: GardenMap? = nil
+    var groundOrientation: GroundOrientation? = nil
+    var processedMap: GardenMap? = nil
 
     /// For non-depth devices, store the manual map polygon instead.
-    @Published var manualMapPolygon: [[Double]] = []
+    var manualMapPolygon: [[Double]] = []
 
     var hasLiDAR: Bool = false
     var isDepthAvailable: Bool = false
@@ -48,10 +52,13 @@ final class LiDARScanner: NSObject, ObservableObject {
     /// sensor rate (the dominant battery cost). Point-cloud quality is
     /// unaffected — points accumulate over the walk and the depth buffer is
     /// already subsampled.
-    @Published var batterySaver = false
+    var batterySaver = false
 
     var session: ARSession? = nil
     /// Retained for the lifetime of the AR session; the session holds it weakly.
+    /// `@ObservationIgnored`: capture plumbing, not view state — and the
+    /// `@Observable` macro can't wrap a `lazy` stored property anyway.
+    @ObservationIgnored
     private lazy var sessionDelegate = LiDARSessionForwarder { [weak self] frame in
         Task { @MainActor in
             self?.handleFrame(frame)

@@ -1,18 +1,24 @@
 import Foundation
+import Observation
 import AVFoundation
 import SwiftUI
 
 /// Camera-based 1D barcode scanner for seed packets (EAN, UPC, Code 128/39).
+/// `@Observable` (audit §4.2/§8.1) — held by `SeedScannerView` as `@State`.
 @MainActor
-final class BarcodeScannerService: NSObject, ObservableObject {
-    @Published var scannedBarcode: String?
-    @Published var isScanning = false
+@Observable
+final class BarcodeScannerService: NSObject {
+    var scannedBarcode: String?
+    var isScanning = false
 
     let session = AVCaptureSession()
     private let metadataOutput = AVCaptureMetadataOutput()
     
     /// Actor that owns the capture-session lifecycle so start/stop calls are
     /// serialized and no `@unchecked Sendable` boxing is needed.
+    /// `@ObservationIgnored`: plumbing, not view state — and the `@Observable`
+    /// macro can't wrap a `lazy` stored property anyway.
+    @ObservationIgnored
     private lazy var sessionActor: SessionActor = SessionActor(session: session)
 
     func setupSession() {

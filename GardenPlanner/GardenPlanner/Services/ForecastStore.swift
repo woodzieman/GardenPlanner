@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import CoreLocation
 
 /// Daily forecast poll + on-device cache.
@@ -17,8 +18,11 @@ import CoreLocation
 /// can't express — until that's added, the app polls on every launch/foreground
 /// and pre-schedules notifications up to `horizonDays` ahead, so reminders
 /// still arrive when the app is closed.)
+/// `@Observable` (audit §4.2/§8.1): readers in a view body track only the
+/// properties they actually use.
 @MainActor
-final class ForecastStore: ObservableObject {
+@Observable
+final class ForecastStore {
     static let shared = ForecastStore()
 
     /// A day is 24 h; 12 h keeps the cache fresh across two app opens a day.
@@ -39,12 +43,12 @@ final class ForecastStore: ObservableObject {
 
     private let cacheFileURL: URL
 
-    @Published private(set) var days: [WeatherService.DailyForecast] = []
-    @Published private(set) var lastUpdated: Date?
-    @Published private(set) var lastError: String?
-    @Published private(set) var isRefreshing = false
+    private(set) var days: [WeatherService.DailyForecast] = []
+    private(set) var lastUpdated: Date?
+    private(set) var lastError: String?
+    private(set) var isRefreshing = false
     /// Location the cached outlook belongs to (so a profile change is visible).
-    @Published private(set) var cachedLocation: String?
+    private(set) var cachedLocation: String?
 
     /// `cacheFileURL` is injectable so tests can use a temporary directory
     /// instead of the app's real Caches folder.

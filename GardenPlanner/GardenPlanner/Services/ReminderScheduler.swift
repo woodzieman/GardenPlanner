@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import UserNotifications
 import SwiftData
 import UIKit
@@ -263,13 +264,17 @@ enum ReminderScheduler {
 
 /// Lightweight observable that the Track hub row and the tab badge read, so
 /// they can show "3 due" without recomputing the engine themselves.
+///
+/// `@Observable` (audit §4.2/§8.1): views that read these properties in their
+/// body track them automatically — no `@Published`/`@ObservedObject` plumbing.
 @MainActor
-final class ReminderStatus: ObservableObject {
+@Observable
+final class ReminderStatus {
     static let shared = ReminderStatus()
 
-    @Published private(set) var dueTodayCount = 0
-    @Published private(set) var totalCount = 0
-    @Published private(set) var lastRun: Date?
+    private(set) var dueTodayCount = 0
+    private(set) var totalCount = 0
+    private(set) var lastRun: Date?
 
     private init() {}
 

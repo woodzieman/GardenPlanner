@@ -13,7 +13,8 @@ import CoreLocation
 /// shade planning.
 
 struct ScanCaptureView: View {
-    @StateObject private var scanner = LiDARScanner()
+    /// @Observable scanner held as @State (audit §4.2/§8.1 migration).
+    @State private var scanner = LiDARScanner()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 

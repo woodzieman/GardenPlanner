@@ -114,7 +114,9 @@ struct MainTabView: View {
     @AppStorage("selectedTab") private var selectedTab = "garden"
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
-    @ObservedObject private var reminderStatus = ReminderStatus.shared
+    /// @Observable singleton (audit §4.2/§8.1) — plain reference; `body` tracks
+    /// `dueTodayCount` through it automatically.
+    private let reminderStatus = ReminderStatus.shared
     
     /// GUI #3: overdue-task count surfaced on the Track tab icon.
     /// Audit §7.4 accepted as-is: `tasks` is an in-memory @Query fetch, so
