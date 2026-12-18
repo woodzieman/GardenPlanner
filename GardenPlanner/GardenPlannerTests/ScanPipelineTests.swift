@@ -96,7 +96,7 @@ final class PointCloudCollectorTests: XCTestCase {
 final class DepthUnprojectionTests: XCTestCase {
 
     /// Synthetic scene-depth buffer (Float32 meters), same layout ARKit uses.
-    private func makeDepthBuffer(width: Int, height: Int, fill: (Int, Int) -> Float) -> CVPixelBuffer {
+    private func makeDepthBuffer(width: Int, height: Int, fill: (Int, Int) -> Float) throws -> CVPixelBuffer {
         var buffer: CVPixelBuffer?
         let status = CVPixelBufferCreate(
             kCFAllocatorDefault, width, height,
@@ -104,7 +104,12 @@ final class DepthUnprojectionTests: XCTestCase {
             [kCVPixelBufferIOSurfacePropertiesKey: {}] as CFDictionary,
             &buffer
         )
-        XCTAssertEqual(status, kCVReturnSuccess)
+        // fdep + IOSurface buffers cannot be allocated on the iOS simulator
+        // (audit §B1). Skip instead of failing: the unprojection math is
+        // verified against real scene depth on device, and a red suite here
+        // would only ever be noise.
+        try XCTSkipIf(status != kCVReturnSuccess,
+                      "CVPixelBufferCreate returned \(status) — depth buffers unavailable on this simulator")
         let cvBuffer = buffer!
         CVPixelBufferLockBaseAddress(cvBuffer, [])
         let base = CVPixelBufferGetBaseAddress(cvBuffer)!.assumingMemoryBound(to: Float.self)
@@ -126,26 +131,26 @@ final class DepthUnprojectionTests: XCTestCase {
         )
     }
 
-    func testUniformDepthMapsOntoSphereOfThatRadius() {
+    func testUniformDepthMapsOntoSphereOfThatRadius() throws {
         // 32×32 at stride 32 -> stride 1: every pixel is sampled.
-        let points = unproject(makeDepthBuffer(width: 32, height: 32) { _, _ in 2.0 })
+        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in 2.0 })
         XCTAssertEqual(points.count, 32 * 32)
         for p in points {
             XCTAssertEqual(simd_distance(p, SIMD3<Float>(0, 0, 0)), 2.0, accuracy: 0.001)
         }
     }
 
-    func testOutOfRangeDepthSamplesAreSkipped() {
-        let points = unproject(makeDepthBuffer(width: 32, height: 32) { x, _ in
+    func testOutOfRangeDepthSamplesAreSkipped() throws {
+        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { x, _ in
             x % 2 == 0 ? 0 : 2.0 // zeros are below minDepth
         })
         XCTAssertEqual(points.count, 32 * 16)
     }
 
-    func testCameraTranslationMovesTheWholeCloud() {
+    func testCameraTranslationMovesTheWholeCloud() throws {
         var transform = matrix_identity_float4x4
         transform.columns.3 = SIMD4<Float>(10, 0, 0, 1) // camera at x = 10
-        let points = unproject(makeDepthBuffer(width: 32, height: 32) { _, _ in 1.0 }, transform: transform)
+        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in 1.0 }, transform: transform)
         XCTAssertEqual(points.count, 32 * 32)
         let camera = SIMD3<Float>(10, 0, 0)
         for p in points {
@@ -153,9 +158,9 @@ final class DepthUnprojectionTests: XCTestCase {
         }
     }
 
-    func testStrideReducesSampleCount() {
+    func testStrideReducesSampleCount() throws {
         // 256 wide -> stride 8 on both axes.
-        let points = unproject(makeDepthBuffer(width: 256, height: 256) { _, _ in 3.0 })
+        let points = unproject(try makeDepthBuffer(width: 256, height: 256) { _, _ in 3.0 })
         XCTAssertEqual(points.count, 32 * 32)
     }
 }
@@ -196,14 +201,19 @@ final class GardenMapMathTests: XCTestCase {
     func testHeightmapBucketsMaxHeightAbovePlane() {
         let plane = Plane(normal: simd_float3(0, 1, 0), distance: 0)
         let bounds: [SIMD2<Double>] = [SIMD2(0, 0), SIMD2(10, 0), SIMD2(10, 10), SIMD2(0, 10)]
+        // GroundProjector maps world (x, y, z) -> 2D (-z, x) for an up-facing
+        // plane (see testFlatPlaneProjectionIsAxial), so the points sit at
+        // negative z to land inside the bounds. dx = dz = 10/63 ≈ 0.1587,
+        // and both (1.0, *, -1.0) and (1.05, *, -1.05) project into cell (6, 6).
         let pts = [
-            SIMD3<Float>(1, 0.5, 1),
-            SIMD3<Float>(1.2, 2.0, 1.1),
-            SIMD3<Float>(9, -3, 9), // below the plane: skipped
+            SIMD3<Float>(1.0, 0.5, -1.0),
+            SIMD3<Float>(1.05, 2.0, -1.05),
+            SIMD3<Float>(9, -3, -9),   // below the plane: skipped
+            SIMD3<Float>(50, 1, -50),  // projects outside the bounds: skipped
         ]
         let map = GardenMapBuilder.computeHeightmap(points: pts, groundPlane: plane, bounds: bounds)
         XCTAssertEqual(map.count, 64 * 64)
-        // dx = 10/63; cell of (1…1.2, 1…1.1) is (6, 6) -> max height 2.0.
+        // Max height of the two in-cell points wins.
         XCTAssertEqual(map[6 * 64 + 6], 2.0, accuracy: 0.001)
         XCTAssertEqual(map[0], 0) // untouched cell stays empty
         // Degenerate bounds -> empty heightmap, same guard as before the move.

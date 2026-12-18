@@ -75,12 +75,19 @@ platform PLATFORM do
   # EXTERNAL DISTRIBUTION LANE (TestFlight external group)
   # Distributes an already-uploaded build (latest, or ARGV[0] = build number)
   # to the external group and submits it for Beta App Review when ready.
-  # Optional ARGV[1] overrides the changelog (What's New) text.
+  # The build number comes from BUILD_NUMBER (or a numeric positional arg).
+  # Pin it explicitly: with no build number pilot loops forever on
+  # "Searching for the latest build with build number: 0" instead of falling
+  # back to the newest upload. Positional args alone are unreliable — the
+  # CLI collapses them into the lane name ("Could not find lane
+  # 'distribute 12'"), so `BUILD_NUMBER=12 fastlane distribute` is the
+  # invocation that actually works.
   # =========================================================================
-  desc "Distribute an uploaded build to the external TestFlight group (args: build_number?, changelog?)"
+  desc "Distribute an uploaded build to the external TestFlight group (BUILD_NUMBER=<n>, CHANGELOG=<text>)"
   lane :distribute do
-    build_number = (ARGV[0] && !ARGV[0].empty?) ? ARGV[0] : nil
-    changelog = (ARGV[1] && !ARGV[1].empty?) ? ARGV[1] : DEFAULT_CHANGELOG
+    build_number = ENV["BUILD_NUMBER"] || ARGV.find { |a| a.to_s =~ /\A\d+\z/ }
+    build_number = build_number.to_s unless build_number.nil?
+    changelog = (ENV["CHANGELOG"] && !ENV["CHANGELOG"].empty?) ? ENV["CHANGELOG"] : DEFAULT_CHANGELOG
 
     asc = JSON.parse(File.read(File.join(__dir__, "app_store_connect_api_key.json")))
     api_key = app_store_connect_api_key(

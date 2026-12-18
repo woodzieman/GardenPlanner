@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Build and upload to TestFlight (requires API key)
 
+### ios distribute
+
+```sh
+[bundle exec] fastlane ios distribute
+```
+
+Distribute an uploaded build to the external TestFlight group (args: build_number?, changelog?)
+
 ### ios upload_ipa
 
 ```sh
