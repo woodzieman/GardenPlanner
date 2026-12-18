@@ -74,9 +74,9 @@ history — **revoke them** in the portal.
 Note: `fastlane/app_store_connect_api_key.json` is gitignored and holds the
 new key; the `.p8` lives at `~/.private/keys/` outside the repo.
 
-**Distribution is still a separate step** — `BUILD_NUMBER=13 fastlane distribute`
-(or upload_ipa) to push build 13 to the external group + Beta App Review.
-The upload lane intentionally does not distribute.
+**Distribution — done 2026-12-18:** `BUILD_NUMBER=13 fastlane distribute` pushed
+build 13 to the external group (woodzieman@gmail.com) and submitted it for
+Beta App Review. The upload lane intentionally does not distribute.
 
 ### 2. LiDAR-device pass (needs a LiDAR iPhone/iPad)
 

@@ -9,12 +9,12 @@ preserve-and-store recipes for what you actually harvest.
 - **Stack:** SwiftUI + SwiftData + CloudKit (private DB), ARKit scene depth
 - **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 17+**
 - **Plant database:** **159 varieties** (dataset v2.2.0), bundled as `plants.json`
-- **Current release:** **2.4.0 (build 13)** — uploaded to TestFlight 2026-12-18.
-  Build 13 ships the three unshipped commits (plant-timing model v2.1.0,
-  planting seasons v2.2.0, audit pass #2) plus the preservation library, task
-  library, and scan-mesh preview. External delivery (distribution to the
-  external group + Beta App Review submission) is a separate `fastlane distribute`
-  step with the build number pinned.
+- **Current release:** **2.4.0 (build 13)** — shipped 2026-12-18. Built and
+  uploaded via the `beta` lane, then distributed via `BUILD_NUMBER=13 fastlane
+  distribute` — build 13 is in the external group (woodzieman@gmail.com) and
+  submitted for Beta App Review. It ships the three unshipped commits
+  (plant-timing model v2.1.0, planting seasons v2.2.0, audit pass #2) plus
+  the preservation library, task library, and scan-mesh preview.
 - **Tests:** **259 green, 0 failures** across 14 files in `GardenPlannerTests` —
   verified 2026-12-17 (iPhone 18 Pro simulator, Xcode 27.2)
 
