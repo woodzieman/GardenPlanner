@@ -81,19 +81,57 @@ struct SeedScannerView: View {
 
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
-    
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView(frame: UIScreen.main.bounds)
-        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
-        previewLayer.videoGravity = .resizeAspectFill
-        view.layer.addSublayer(previewLayer)
+
+    func makeUIView(context: Context) -> PreviewContainerView {
+        let view = PreviewContainerView(session: session)
         return view
     }
-    
-    func updateUIView(_ uiView: UIView, context: Context) {
-        if let previewLayer = uiView.layer.sublayers?.first as? AVCaptureVideoPreviewLayer {
-            previewLayer.frame = uiView.bounds
-        }
+
+    func updateUIView(_ uiView: PreviewContainerView, context: Context) {
+        uiView.session = session
+    }
+}
+
+/// Camera preview that tracks its own bounds.
+///
+/// Was `UIView(frame: UIScreen.main.bounds)` — `UIScreen.main` is deprecated
+/// (iOS 16) and, more importantly, wrong: it sizes the preview to the whole
+/// screen rather than the view SwiftUI actually gives it, which breaks in
+/// Split View, on iPad, and under a sheet. Sizing from `layoutSubviews` (the
+/// same fix `ScanCaptureView` already uses) keeps the layer matched to the
+/// container at every size.
+final class PreviewContainerView: UIView {
+    private let previewLayer: AVCaptureVideoPreviewLayer
+
+    init(session: AVCaptureSession) {
+        previewLayer = AVCaptureVideoPreviewLayer(session: session)
+        super.init(frame: .zero)
+        previewLayer.videoGravity = .resizeAspectFill
+        layer.addSublayer(previewLayer)
+        // The layer is not part of the responder chain; let Auto Layout and
+        // bounds changes drive it instead.
+        previewLayer.frame = bounds
+        isUserInteractionEnabled = false
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    /// Re-assigned by `updateUIView` when SwiftUI swaps the session.
+    ///
+    /// Optional because `AVCaptureVideoPreviewLayer.session` is — the layer
+    /// tolerates a nil session, and forcing an unwrap here would turn a
+    /// transient nil into a crash in a camera view.
+    var session: AVCaptureSession? {
+        get { previewLayer.session }
+        set { previewLayer.session = newValue }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        previewLayer.frame = bounds
     }
 }
 

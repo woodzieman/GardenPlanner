@@ -3,15 +3,19 @@
 iOS app for planning garden beds: LiDAR/manual yard scanning, surface-zone painting,
 plant placement against a bundled plant database, planting calendar, tasks,
 harvest tracking, journal, season planning (rotation, watering, pollinators,
-harvest forecast, garden health score), and weather-driven garden reminders.
+harvest forecast, garden health score), weather-driven garden reminders, and
+preserve-and-store recipes for what you actually harvest.
 
 - **Stack:** SwiftUI + SwiftData + CloudKit (private DB), ARKit scene depth
 - **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 17+**
-- **Current release:** 2.3.0 (build 10) — staged, build green. The only thing
-  blocking the TestFlight upload is a fresh App Store Connect API key
-  (TODO.md → *Blocked on you*).
-- **Tests:** **153 green** across 10 files in `GardenPlannerTests` —
-  verified 2026-12-17 (iPhone 17 simulator, Xcode 27.2)
+- **Plant database:** **159 varieties** (dataset v2.2.0), bundled as `plants.json`
+- **Current release:** **2.4.0 (build 12)** — on TestFlight. The tree is *ahead*
+  of it: 3 commits are unshipped (plant-timing model v2.1.0, planting seasons
+  v2.2.0, audit pass #2) plus uncommitted work — the preservation library, task
+  library, and scan-mesh preview. Testers on build 12 therefore still see garlic
+  and tulips scheduled in April; see TODO.md → *Blocked on you* §1 for the upload.
+- **Tests:** **259 green, 0 failures** across 14 files in `GardenPlannerTests` —
+  verified 2026-12-17 (iPhone 18 Pro simulator, Xcode 27.2)
 
 ## 🌱 Garden Reminders (shipped in 2.3.0)
 
@@ -25,6 +29,22 @@ reminder never re-fires). The engine is a set of pure functions over the
 forecast snapshot, covered by `ReminderEngineTests` without a device, a
 network, or a database.
 
+## 🥫 Preservation, task library, scan mesh (uncommitted)
+
+Three features exist on disk but are **not yet committed**:
+
+- **Preservation library** — a curated catalog of preserve-and-store recipes
+  (canning, freezing, fermenting, drying) keyed to real varieties, reachable from
+  plant detail. Templates ship with the app as plain value types, so they never
+  collide with — or need a CloudKit migration for — the user's own records.
+- **Task library** — a one-tap catalog of the seasonal jobs a garden actually
+  needs (testing pH, hardening off seedlings, curing onions), ten categories of
+  five, reachable from Tasks. Tapping a template *makes* a `TaskItem`.
+- **Scan mesh preview** — renders a scan's persisted heightmap and convex hull.
+
+All three are wired into their parent views (verified by reference, not by eye).
+Commit them once the suite is green — see TODO.md §4.
+
 ## Repo layout
 
 | Path | What |
@@ -32,6 +52,7 @@ network, or a database.
 | `GardenPlanner/` | Xcode project — app + `GardenPlannerTests` |
 | `TODO.md` | Living status: *Blocked on you* items + scoped engineering tasks |
 | `CODE_AUDIT.md` | Canonical code audit (2026-12-16); resolution status appended at the end |
+| `CODE_AUDIT_2026-12-17*.md` | Pass #1 and pass #2 of the 2026-12-17 re-audit (findings N1–N6, 10 improvements) |
 | `GUI_AUDIT.md` | GUI audit; resolution status appended at the end (§6) |
 | `PLAN.md` | Product plan & market context (historical reference) |
 | `docs/` | `AppStoreConnect_Checklist.md`, marketing/privacy pages, `docs/archive/` (superseded session docs) |
@@ -43,12 +64,17 @@ network, or a database.
 ```bash
 cd GardenPlanner
 xcodebuild -project GardenPlanner.xcodeproj -scheme GardenPlanner \
-  -destination 'platform=iOS Simulator,name=iPhone 17' test   # or `build`
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test   # or `build`
 ```
 
-Last verified run: **153 tests, 0 failures** (2026-12-17, iPhone 17 simulator,
-Xcode 27.2). CI (`.github/workflows/ci.yml`) runs the same suite on
-`macos-latest` for every push/PR.
+Last verified run: **259 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+(2026-12-17, iPhone 18 Pro simulator, Xcode 27.2). CI
+(`.github/workflows/ci.yml`) runs the same suite on `macos-latest` for every
+push/PR.
+
+> **Never pass `CODE_SIGNING_ALLOWED=NO`.** It strips the CloudKit entitlement,
+> the test host crashes on launch, and the run reports a misleading result. This
+> has now cost real time twice; the suite needs a properly signed host.
 
 ## TestFlight upload (fastlane)
 

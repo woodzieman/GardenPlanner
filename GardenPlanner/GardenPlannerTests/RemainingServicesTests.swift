@@ -432,3 +432,123 @@ final class BarcodeScannerServiceTests: XCTestCase {
         XCTAssertFalse(scanner.isScanning)
     }
 }
+
+// MARK: - Dataset / service version agreement (audit N5)
+
+/// `PlantDatabaseService.version` and the bundled `plants.json` `version` are
+/// maintained by hand, and they have already disagreed once (pass #1 D1: the
+/// About screen said 2.0.0 while the file said something newer). Both are
+/// "2.2.0" today by coincidence, not by enforcement — this closes that for good.
+final class DatasetVersionAgreementTests: XCTestCase {
+
+    /// The version string shown in Settings → About must equal the version
+    /// stamped in the dataset it loads.
+    @MainActor
+    func testServiceVersionMatchesBundledDatasetVersion() throws {
+        let url = try XCTUnwrap(
+            Bundle.main.url(forResource: "plants", withExtension: "json"),
+            "plants.json is not in the bundle — the service would fall back to demo data")
+        let data = try Data(contentsOf: url)
+        let json = try JSONSerialization.jsonObject(with: data)
+        let root = try XCTUnwrap(json as? [String: Any])
+        let fileVersion = try XCTUnwrap(root["version"] as? String)
+
+        XCTAssertEqual(PlantDatabaseService.version, fileVersion,
+                       """
+                       PlantDatabaseService.version (\(PlantDatabaseService.version)) \
+                       != plants.json version (\(fileVersion)). Bump both together — \
+                       Settings → About shows the service version, so a mismatch is a \
+                       wrong answer to "what am I running?".
+                       """)
+    }
+
+    /// The bundled file must be the real database, not the demo fallback.
+    /// A decode failure degrades silently to 8 demo varieties (audit §5.2),
+    /// which every dataset-shaped test would otherwise keep passing on.
+    ///
+    /// This test is the reason the per-variety decoder exists: when it first
+    /// ran it failed with 10 varieties, because 38 rows carried
+    /// `"antagonists": "Potatoes"` — a string where the model wants an array —
+    /// and one bad row was taking down all 159.
+    @MainActor
+    func testBundledDatasetIsNotTheDemoFallback() {
+        XCTAssertFalse(PlantDatabaseService.isDegraded,
+                       "plants.json failed to load — tests would run against demo data")
+        let varieties = PlantDatabaseService.shared.loadVarietiesSync()
+        XCTAssertGreaterThan(varieties.count, 100,
+                             "expected the full bundled database, got \(varieties.count) varieties")
+    }
+
+    /// Not one row may be dropped. A partial load is a silent data loss: the
+    /// missing crop simply never appears in search or planning.
+    @MainActor
+    func testNoVarietyIsSilentlySkipped() {
+        _ = PlantDatabaseService.shared.loadVarietiesSync()
+        let skipped = PlantDatabaseService.shared.skippedVarietyNames
+        XCTAssertTrue(skipped.isEmpty,
+                      "\(skipped.count) varieties failed to decode: \(skipped.joined(separator: ", "))")
+    }
+
+    /// The dataset's own shape: every variety must carry the same field types.
+    /// Mixed types are what broke the decode — `antagonists` was a string in 38
+    /// rows and an array in 121 — so this checks the file directly, independent
+    /// of whether the decoder happens to tolerate it.
+    func testDatasetHasNoMixedFieldTypes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "plants", withExtension: "json"))
+        let root = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let rows = try XCTUnwrap(root["varieties"] as? [[String: Any]])
+
+        // Compare *JSON* types, not Objective-C class names: an empty array is
+        // `__NSArray0`, a one-element array is `__NSSingleObjectArrayI`, and a
+        // short string is `NSTaggedPointerString` — the same JSON type wearing
+        // different class names, which would report every field as "mixed".
+        func jsonType(_ value: Any) -> String {
+            if value is [Any] { return "array" }
+            if value is [String: Any] { return "object" }
+            if value is String { return "string" }
+            if value is NSNull { return "null" }
+            if let n = value as? NSNumber {
+                // `NSNumber(value: 0) is Bool` is **true** in Swift — NSNumber
+                // bridges to Bool as well as to every numeric type, so a
+                // `case is Bool` ahead of the number cases classifies every 0
+                // and 1 in the dataset as a boolean. The CF type id is the only
+                // reliable discriminator, and it is what made this test report
+                // `depth: ["bool", "number"]` on perfectly good data.
+                return CFGetTypeID(n) == CFBooleanGetTypeID() ? "bool" : "number"
+            }
+            return "other"
+        }
+
+        var typesByField: [String: Set<String>] = [:]
+        for row in rows {
+            for (field, value) in row {
+                typesByField[field, default: []].insert(jsonType(value))
+            }
+        }
+        let mixed = typesByField.filter { $0.value.count > 1 }
+            .map { "\($0.key): \($0.value.sorted())" }
+            .sorted()
+        XCTAssertTrue(mixed.isEmpty,
+                      "fields with more than one JSON type (a decode landmine): \(mixed.joined(separator: "; "))")
+    }
+
+    /// `companions` and `antagonists` are the two array fields the planning and
+    /// companion views read. A bare string there is the exact corruption that
+    /// broke the database, so it gets its own assertion.
+    func testCompanionAndAntagonistFieldsAreArrays() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "plants", withExtension: "json"))
+        let root = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let rows = try XCTUnwrap(root["varieties"] as? [[String: Any]])
+
+        var offenders: [String] = []
+        for row in rows {
+            let name = (row["name"] as? String) ?? "<unnamed>"
+            for field in ["companions", "antagonists"] {
+                guard let value = row[field] else { continue }
+                if !(value is [Any]) { offenders.append("\(name).\(field)") }
+            }
+        }
+        XCTAssertTrue(offenders.isEmpty,
+                      "non-array companion/antagonist fields: \(offenders.joined(separator: ", "))")
+    }
+}

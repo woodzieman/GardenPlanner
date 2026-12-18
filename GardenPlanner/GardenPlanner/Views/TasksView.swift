@@ -9,6 +9,7 @@ struct TasksView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \TaskItem.dueDate) private var tasks: [TaskItem]
     @State private var showingNewTask = false
+    @State private var showingTaskLibrary = false
     @State private var newTaskTitle = ""
     @State private var newTaskDueDate = Date()
     
@@ -43,6 +44,11 @@ struct TasksView: View {
                 futureTasksSection
                 
                 completedSection
+
+                // Discoverability: the library is one toolbar tap away, but a
+                // brand-new user with an empty list never sees the toolbar
+                // affordance as clearly as an inline one.
+                libraryEntrySection
             }
             .navigationTitle("Tasks")
             // G-5: pull-to-refresh re-checks the day rollover, so a list left
@@ -51,7 +57,13 @@ struct TasksView: View {
                 _today = Calendar.current.startOfDay(for: Date())
             }
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    // Common-task library: 50 curated jobs, one tap each.
+                    Button {
+                        showingTaskLibrary = true
+                    } label: {
+                        Label("Browse Common Tasks", systemImage: "square.grid.2x2")
+                    }
                     Button {
                         showingNewTask = true
                     } label: {
@@ -61,6 +73,9 @@ struct TasksView: View {
             }
             .sheet(isPresented: $showingNewTask) {
                 NewTaskSheet()
+            }
+            .sheet(isPresented: $showingTaskLibrary) {
+                TaskLibrarySheet()
             }
         }
     }
@@ -144,6 +159,34 @@ struct TasksView: View {
         }
     }
     
+    /// Inline entry point to the common-task catalog. Shown always, but only
+    /// as a single quiet row so it never competes with real tasks.
+    @ViewBuilder
+    private var libraryEntrySection: some View {
+        Section {
+            Button {
+                showingTaskLibrary = true
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "square.grid.2x2")
+                        .foregroundStyle(Color.gardenPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Browse \(TaskLibrary.all.count) common tasks")
+                            .font(Font.gardenBody)
+                        Text("Seasonal jobs grouped by category — add any with one tap.")
+                            .font(Font.gardenCaption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .listRowSeparator(.hidden)
+        }
+    }
+
     private func deleteTasks(at offsets: IndexSet) {
         for index in offsets {
             if let task = tasks[safe: index] {

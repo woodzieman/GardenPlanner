@@ -50,8 +50,18 @@ class PlantInstance: Identifiable {
         if variety.sowMethod == .indoorStart {
             return calendar.date(byAdding: .day, value: -variety.sowOffset, to: plantedDate)
         }
-        // Direct-sow: place in the ground relative to the last frost.
-        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: plantedDate)
+        // Direct-sow: sowing *was* planting — one event, one date.
+        //
+        // This used to add `variety.directSowBuffer` to `plantedDate`, but that
+        // offset is frost-relative (negative for hardy crops, i.e. before the
+        // anchor frost), so it answered a different question: "when should this
+        // have gone in the ground relative to frost?" applied to a date that is
+        // already the planting date. A hardy crop sown on its ideal date
+        // displayed a sow date 60 days earlier than itself.
+        //
+        // Returning the planting date is both correct and informative: it says
+        // this crop went straight into the soil rather than being transplanted.
+        return plantedDate
     }
     
     var daysUntilHarvest: Int? {

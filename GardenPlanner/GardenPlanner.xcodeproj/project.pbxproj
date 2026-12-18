@@ -7,6 +7,28 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AD3949A05BD810DDA84165EB /* GardenMapExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B823F4323C25E2F881DFB0EB /* GardenMapExporterTests.swift */; };
+
+		B80039CD3E146FCBBFC7668F /* PreservationLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DBB754EE1E6FB130842437 /* PreservationLibraryTests.swift */; };
+
+		59E5BB0EDC7CE1A8AA277C81 /* PreservationMethodListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 707EAE336F7D4AB4DD3CE252 /* PreservationMethodListView.swift */; };
+
+		AC36579D4DF6108BDB4651D7 /* PreservationLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B27EAA4B9C35685B53C163 /* PreservationLibrary.swift */; };
+
+		A60B25983863C5A67C03AFDD /* TaskLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2CCDCE76838AE700CF24642 /* TaskLibraryTests.swift */; };
+
+		9F0FE0163E33595D59177EF0 /* TaskLibrarySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2C86DE91661A24EDDB2DA9 /* TaskLibrarySheet.swift */; };
+
+		FF2F57FE0F4F5B9516D385EB /* TaskLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = F455E4710A5DA6014C269824 /* TaskLibrary.swift */; };
+
+		15831F6DDAE9FD614CD5FFA5 /* PreservationRecipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ACCDFA6C2A58D4F042D1910 /* PreservationRecipe.swift */; };
+
+		B65703FFE5AA3EDD8A5962B4 /* PreservationLibraryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3732F682B68A241508A610EC /* PreservationLibraryData.swift */; };
+
+		089507F3BD1007BD5FFAA846 /* PreservationGardenData.swift in Sources */ = {isa = PBXBuildFile; fileRef = C758EC22EFE4D82049C59733 /* PreservationGardenData.swift */; };
+
+		DF8D781D122099932E510F81 /* PreservationMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF07E297A439F5C4A0BF378B /* PreservationMethod.swift */; };
+
 		816D2B302FF17715D9FF3E4F /* ReminderEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64352B1FE3661B74D002077E /* ReminderEngine.swift */; };
 		EEF1E3900B1C002A6025B656 /* ForecastStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3357503710C7E0BCD657797E /* ForecastStore.swift */; };
 		9E9717B945C7CF4723C9DE37 /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B4536B290A1F8BF157041A /* ReminderScheduler.swift */; };
@@ -15,6 +37,8 @@
 		AB12CD34EF56AB78CD90EF12 /* ForecastStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12AB34CD56EF78AB12CD34 /* ForecastStoreTests.swift */; };
 		7E65F62AE38640476DFBA85D /* RemainingServicesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2342BECB523254716665ECF7 /* RemainingServicesTests.swift */; };
 		05f6d198a360b62d5eae5e00 /* ScanCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ba2d700b0b9474fe13266d5 /* ScanCaptureView.swift */; };
+		B3713E729C0F2AC1DCFD1F6C /* ScanMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AC19C51A12BFC873CE08765 /* ScanMesh.swift */; };
+		C55A893FDFC9995E79329539 /* ScanMeshPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B88FBF615F823E6200501CC8 /* ScanMeshPreview.swift */; };
 		06ab4fcfeb5e40a669b502ea /* WeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7a2bbc3e7caae0aa32fd51ee /* WeatherView.swift */; };
 		0840230E8845D87D7F3EE32D /* FrostDateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3396A1EC0565B5FAF2A17D33 /* FrostDateServiceTests.swift */; };
 		1697182c6c0db062459de738 /* TrackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = fe67c5527b66a995067fa440 /* TrackView.swift */; };
@@ -90,6 +114,28 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B823F4323C25E2F881DFB0EB /* GardenMapExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenMapExporterTests.swift; sourceTree = "<group>"; };
+
+		63DBB754EE1E6FB130842437 /* PreservationLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationLibraryTests.swift; sourceTree = "<group>"; };
+
+		707EAE336F7D4AB4DD3CE252 /* PreservationMethodListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationMethodListView.swift; sourceTree = "<group>"; };
+
+		31B27EAA4B9C35685B53C163 /* PreservationLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationLibrary.swift; sourceTree = "<group>"; };
+
+		E2CCDCE76838AE700CF24642 /* TaskLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskLibraryTests.swift; sourceTree = "<group>"; };
+
+		5D2C86DE91661A24EDDB2DA9 /* TaskLibrarySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskLibrarySheet.swift; sourceTree = "<group>"; };
+
+		F455E4710A5DA6014C269824 /* TaskLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskLibrary.swift; sourceTree = "<group>"; };
+
+		2ACCDFA6C2A58D4F042D1910 /* PreservationRecipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationRecipe.swift; sourceTree = "<group>"; };
+
+		3732F682B68A241508A610EC /* PreservationLibraryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationLibraryData.swift; sourceTree = "<group>"; };
+
+		C758EC22EFE4D82049C59733 /* PreservationGardenData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationGardenData.swift; sourceTree = "<group>"; };
+
+		BF07E297A439F5C4A0BF378B /* PreservationMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationMethod.swift; sourceTree = "<group>"; };
+
 		64352B1FE3661B74D002077E /* ReminderEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderEngine.swift; sourceTree = "<group>"; };
 		3357503710C7E0BCD657797E /* ForecastStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastStore.swift; sourceTree = "<group>"; };
 		04B4536B290A1F8BF157041A /* ReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderScheduler.swift; sourceTree = "<group>"; };
@@ -134,6 +180,8 @@
 		99f1b13649cdfc6234b460b7 /* LayoutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditorView.swift; sourceTree = "<group>"; };
 		9C8FBF58AB0D560151F6C03B /* GardenExportTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GardenExportTests.swift; sourceTree = "<group>"; };
 		9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiDARScanner.swift; sourceTree = "<group>"; };
+		2AC19C51A12BFC873CE08765 /* ScanMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanMesh.swift; sourceTree = "<group>"; };
+		B88FBF615F823E6200501CC8 /* ScanMeshPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanMeshPreview.swift; sourceTree = "<group>"; };
 		2B48FD42C8914CC59205665B37A8D269 /* GroundOrientation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroundOrientation.swift; sourceTree = "<group>";};
 		CD0BC5DBDC98E51DBDFAF5F0 /* PlanBlockTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlanBlockTests.swift; sourceTree = "<group>"; };
 		D5F33AA0DF5AA7E322AD593E /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -203,6 +251,11 @@
 				64352B1FE3661B74D002077E /* ReminderEngine.swift */,
 				3357503710C7E0BCD657797E /* ForecastStore.swift */,
 				04B4536B290A1F8BF157041A /* ReminderScheduler.swift */,
+				31B27EAA4B9C35685B53C163 /* PreservationLibrary.swift */,
+				C758EC22EFE4D82049C59733 /* PreservationGardenData.swift */,
+				3732F682B68A241508A610EC /* PreservationLibraryData.swift */,
+				2ACCDFA6C2A58D4F042D1910 /* PreservationRecipe.swift */,
+				F455E4710A5DA6014C269824 /* TaskLibrary.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -228,6 +281,7 @@
 				d1ca2b03eb437883bb4a89b3 /* PlantListView.swift */,
 				c41c39148072fdafa84322dc /* PlantingCalendarView.swift */,
 				7ba2d700b0b9474fe13266d5 /* ScanCaptureView.swift */,
+				B88FBF615F823E6200501CC8 /* ScanMeshPreview.swift */,
 				b21d64af78aed08a1f30957a /* SeedScannerView.swift */,
 				6c35a9f0c87c9ec772e845a0 /* SettingsView.swift */,
 				b9de0c2703f7b6fa03ee3e85 /* SurfaceZoneEditorView.swift */,
@@ -239,6 +293,8 @@
 				6b7b9e4a5b8f7c44aaa5d057ac0d98d0 /* GardenExportView.swift */,
 				27794d7c72ed10bc772d8b6f9bf0cfd5 /* SeasonHistoryView.swift */,
 				5DF864B84AA1623C34EB1CBE /* HarvestForecastView.swift */,
+				707EAE336F7D4AB4DD3CE252 /* PreservationMethodListView.swift */,
+				5D2C86DE91661A24EDDB2DA9 /* TaskLibrarySheet.swift */,
 				9507D3B8770C0174AA89C41E /* BloomSequenceView.swift */,
 				27BCA6623D1854567A44FF82 /* RotationPlannerView.swift */,
 				FA266C9C2C5A32486FD6343A /* WateringPlanView.swift */,
@@ -279,6 +335,9 @@
 				12AB34CD56EF78AB12CD34 /* ForecastStoreTests.swift */,
 				2342BECB523254716665ECF7 /* RemainingServicesTests.swift */,
 				752F892C45A5EAC79C6E4300 /* ScanPipelineTests.swift */,
+				B823F4323C25E2F881DFB0EB /* GardenMapExporterTests.swift */,
+				63DBB754EE1E6FB130842437 /* PreservationLibraryTests.swift */,
+				E2CCDCE76838AE700CF24642 /* TaskLibraryTests.swift */,
 			);
 			path = GardenPlannerTests;
 			sourceTree = "<group>";
@@ -287,6 +346,7 @@
 			isa = PBXGroup;
 			children = (
 				9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */,
+				2AC19C51A12BFC873CE08765 /* ScanMesh.swift */,
 				2B48FD42C8914CC59205665B37A8D269 /* GroundOrientation.swift */,
 				CCA033A04DD62F4739039DBA /* GardenMapMath.swift */,
 				2B97EFA64180A3D337725AF5 /* PointCloudCollector.swift */,
@@ -332,6 +392,7 @@
 				ca62787bd448d325a6b0a01f /* TaskItem.swift */,
 				4d14d833052e6488b32ce09e /* VarietyModel.swift */,
 				093c4cc22009426da250a5b3 /* PlanBlockModel.swift */,
+				BF07E297A439F5C4A0BF378B /* PreservationMethod.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -426,6 +487,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AC36579D4DF6108BDB4651D7 /* PreservationLibrary.swift in Sources */,
+				59E5BB0EDC7CE1A8AA277C81 /* PreservationMethodListView.swift in Sources */,
+				DF8D781D122099932E510F81 /* PreservationMethod.swift in Sources */,
+				089507F3BD1007BD5FFAA846 /* PreservationGardenData.swift in Sources */,
+				B65703FFE5AA3EDD8A5962B4 /* PreservationLibraryData.swift in Sources */,
+				15831F6DDAE9FD614CD5FFA5 /* PreservationRecipe.swift in Sources */,
+				FF2F57FE0F4F5B9516D385EB /* TaskLibrary.swift in Sources */,
+				9F0FE0163E33595D59177EF0 /* TaskLibrarySheet.swift in Sources */,
 				6c012ff2009626e1375d819c /* GardenPlanner.swift in Sources */,
 				839925b0d6a313e849d29722 /* GardenModel.swift in Sources */,
 				17144e720aff98420092d1d6 /* HarvestRecord.swift in Sources */,
@@ -454,6 +523,8 @@
 				181ea707e70432366e1e9b61 /* PlantListView.swift in Sources */,
 				5479cb1e80686a7abb4dd9fa /* PlantingCalendarView.swift in Sources */,
 				05f6d198a360b62d5eae5e00 /* ScanCaptureView.swift in Sources */,
+				B3713E729C0F2AC1DCFD1F6C /* ScanMesh.swift in Sources */,
+				C55A893FDFC9995E79329539 /* ScanMeshPreview.swift in Sources */,
 				bbcf22fe8e988e0ad3c3e323 /* SeedScannerView.swift in Sources */,
 				62553060d9b210844129c2f8 /* SettingsView.swift in Sources */,
 				e8eac8771dd82a41ad5d43e5 /* SurfaceZoneEditorView.swift in Sources */,
@@ -489,6 +560,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AD3949A05BD810DDA84165EB /* GardenMapExporterTests.swift in Sources */,
+				B80039CD3E146FCBBFC7668F /* PreservationLibraryTests.swift in Sources */,
+				A60B25983863C5A67C03AFDD /* TaskLibraryTests.swift in Sources */,
 				0840230E8845D87D7F3EE32D /* FrostDateServiceTests.swift in Sources */,
 				7C140C594363F239D5062B06 /* GardenExportTests.swift in Sources */,
 				8C694BEFB67F68E5BE67B827 /* GeometryTests.swift in Sources */,

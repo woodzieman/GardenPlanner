@@ -91,8 +91,11 @@ struct ScanCaptureView: View {
                 // Scan geometry renderer (audit §A6): the boundary + heightmap
                 // used to be computed, persisted, and CloudKit-synced without
                 // any view ever displaying them; this is where they surface.
+                // 2026-12-17 (mesh detail): the processed scan now also
+                // carries a 3D surface mesh at the selected detail — the card
+                // toggles between the mesh and the 2D heat grid.
                 if let map = scanner.processedMap {
-                    ScanGeometryPreview(boundary: map.boundary, heightmap: map.heightmap)
+                    ScannedGroundCard(map: map)
                 }
 
                 if let message = saveMessage {
@@ -103,6 +106,28 @@ struct ScanCaptureView: View {
                 }
 
                 Spacer()
+
+                // Mesh detail selection (2026-12-17): the grid cell size the
+                // scan is bucketed at — 10 cm (fast) … 1 cm (maximum relief).
+                // Locked once a scan is running (it's read at startCapture and
+                // processToMap); selections that would exceed the sync budget
+                // are auto-coarsened and the effective value shows on the
+                // scanned-ground card.
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Mesh detail")
+                        .font(.caption.weight(.medium))
+                    Picker("Mesh detail", selection: $scanner.selectedDetail) {
+                        ForEach(ScanDetail.allCases) { detail in
+                            Text(detail.label).tag(detail)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .disabled(scanIsBusy)
+                    Text(scanner.selectedDetail.hint)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
 
                 // Battery saver: a lower capture rate is the biggest single
                 // drain reduction (sensor work scales with frame rate).
@@ -213,6 +238,9 @@ struct ScanCaptureView: View {
                 capturedDate: Date(),
                 heightmapData: map.heightmap,
                 boundary: map.boundary,
+                gridCols: map.gridCols,
+                gridRows: map.gridRows,
+                cellSize: map.cellSize,
                 orientation: map.orientation,
                 processed: true
             )
@@ -312,6 +340,15 @@ struct ScanCaptureView: View {
         .background(Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
     }
 
+    /// True while a capture/processing session owns the scan — the detail
+    /// selection is locked then (it's read at start and at processToMap).
+    private var scanIsBusy: Bool {
+        switch scanner.status {
+        case .capturing, .paused, .processing, .pointCloudFull: return true
+        default: return false
+        }
+    }
+
     private var scanButtonTitle: String {
         switch scanner.status {
         case .capturing: return String(localized: "Stop Scan")
@@ -409,6 +446,89 @@ struct ARViewRepresentable: UIViewRepresentable {
     func updateUIView(_ uiView: ARView, context: Context) {}
 }
 
+// MARK: - Scanned ground card (3D mesh / 2D map toggle)
+
+/// "Scanned ground" card for a processed scan: the 3D surface mesh at the
+/// user-selected detail (rotatable, pinch-zoomable) or the 2D elevation heat
+/// grid with the convex-hull boundary, plus a resolution readout — the grid
+/// size, the EFFECTIVE cell size (a too-fine selection is auto-coarsened to
+/// fit the sync budget), and the triangle count.
+private struct ScannedGroundCard: View {
+    let map: GardenMap
+    @State private var mode: Mode = .mesh3D
+
+    enum Mode: String, CaseIterable, Identifiable {
+        case mesh3D = "3D mesh"
+        case map2D = "2D map"
+        var id: String { rawValue }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Scanned ground", systemImage: "square.dashed")
+                .font(.subheadline.weight(.semibold))
+
+            Picker("View", selection: $mode) {
+                ForEach(Mode.allCases) { m in
+                    Text(m.rawValue).tag(m)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            switch mode {
+            case .mesh3D:
+                if let mesh = map.mesh {
+                    ScanMeshPreview(mesh: mesh)
+                        .frame(height: 220)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                } else {
+                    Text("No 3D mesh for this scan — no scanned cell rose above the ground plane.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 90, alignment: .center)
+                }
+            case .map2D:
+                ScanGeometryPreview(
+                    boundary: map.boundary,
+                    heightmap: map.heightmap,
+                    gridCols: map.gridCols,
+                    gridRows: map.gridRows
+                )
+            }
+
+            Text(resolutionSummary)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(10)
+        .background(Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Scanned ground"))
+        .accessibilityValue(Text(resolutionSummary))
+    }
+
+    /// "Grid 240×212 · ~2.6 cm cells · 51k triangles" — the detail actually
+    /// achieved for this scan.
+    private var resolutionSummary: String {
+        var parts: [String] = []
+        if map.gridCols > 0, map.gridRows > 0 {
+            parts.append("Grid \(map.gridCols)×\(map.gridRows)")
+        }
+        if map.cellSize > 0 {
+            parts.append(String(format: "~%.1f cm cells", map.cellSize * 100))
+        }
+        if let mesh = map.mesh {
+            let tris = mesh.triangleCount
+            let formatted = tris >= 1000
+                ? String(format: "%.0fk", Double(tris) / 1000)
+                : "\(tris)"
+            parts.append("\(formatted) triangles")
+        }
+        return parts.isEmpty ? "Scan geometry." : parts.joined(separator: " · ")
+    }
+}
+
 // MARK: - Scan geometry preview (audit §A6)
 
 /// Top-down rendering of a processed scan: an elevation heat grid with the
@@ -418,15 +538,16 @@ struct ARViewRepresentable: UIViewRepresentable {
 /// CloudKit-synced without any view ever displaying them (audit §A6) — this
 /// is the renderer. Scan-local coordinates are correct here: the geometry
 /// belongs to this scan's ground frame, not to the garden plan.
+///
+/// 2026-12-17 (mesh detail): the grid resolution is now explicit — grids are
+/// no longer square (cols/rows come from the area and the selected cell
+/// size), so the old `squareRoot()`-of-the-count guess is gone.
 struct ScanGeometryPreview: View {
     let boundary: [[Double]]
     let heightmap: [Float]
-
-    /// Side length of the height grid (`computeHeightmap` uses 64); derived,
-    /// not hard-coded.
-    private var gridEdge: Int {
-        heightmap.isEmpty ? 0 : Int(Double(heightmap.count).squareRoot().rounded())
-    }
+    /// Explicit grid resolution from the processed scan.
+    let gridCols: Int
+    let gridRows: Int
 
     /// Boundary bounds in projected ground coordinates (normalized overlay space).
     private var boundaryRect: CGRect {
@@ -443,44 +564,34 @@ struct ScanGeometryPreview: View {
     var body: some View {
         let rect = boundaryRect
         let points = boundary.filter { $0.count >= 2 }
-        VStack(alignment: .leading, spacing: 6) {
-            Label("Scanned ground", systemImage: "square.dashed")
-                .font(.subheadline.weight(.semibold))
-
-            Canvas { ctx, size in
-                // Elevation heat grid.
-                if gridEdge > 0, let ui = Self.elevationImage(heightmap, edge: gridEdge) {
-                    let resolved = ctx.resolve(Image(uiImage: ui))
-                    ctx.draw(resolved, in: CGRect(origin: .zero, size: size))
-                }
-                // Convex-hull boundary (dark halo + white line so it reads
-                // against any heat color). Both overlays share the same
-                // normalized mapping, so they stay aligned.
-                guard points.count >= 2 else { return }
-                var path = Path()
-                for (i, p) in points.enumerated() {
-                    let pt = CGPoint(
-                        x: CGFloat((p[0] - rect.minX) / rect.width) * size.width,
-                        // Flip: +z' runs up the screen, matching the image.
-                        y: (1 - CGFloat((p[1] - rect.minY) / rect.height)) * size.height
-                    )
-                    if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
-                }
-                path.closeSubpath()
-                ctx.stroke(path, with: .color(.black.opacity(0.5)), lineWidth: 4)
-                ctx.stroke(path, with: .color(.white), lineWidth: 1.5)
+        Canvas { ctx, size in
+            // Elevation heat grid.
+            if gridCols > 0, gridRows > 0,
+               let ui = Self.elevationImage(heightmap, cols: gridCols, rows: gridRows) {
+                let resolved = ctx.resolve(Image(uiImage: ui))
+                ctx.draw(resolved, in: CGRect(origin: .zero, size: size))
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 170)
-            .background(Color.black.opacity(0.85))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-
-            Text("Boundary and elevation from this scan, top-down in scan coordinates.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            // Convex-hull boundary (dark halo + white line so it reads
+            // against any heat color). Both overlays share the same
+            // normalized mapping, so they stay aligned.
+            guard points.count >= 2 else { return }
+            var path = Path()
+            for (i, p) in points.enumerated() {
+                let pt = CGPoint(
+                    x: CGFloat((p[0] - rect.minX) / rect.width) * size.width,
+                    // Flip: +z' runs up the screen, matching the image.
+                    y: (1 - CGFloat((p[1] - rect.minY) / rect.height)) * size.height
+                )
+                if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            }
+            path.closeSubpath()
+            ctx.stroke(path, with: .color(.black.opacity(0.5)), lineWidth: 4)
+            ctx.stroke(path, with: .color(.white), lineWidth: 1.5)
         }
-        .padding(10)
-        .background(Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .frame(maxWidth: .infinity)
+        .frame(height: 170)
+        .background(Color.black.opacity(0.85))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Scanned ground map"))
         .accessibilityValue(Text("\(points.count) boundary vertices, \(heightmap.count) elevation samples"))
@@ -488,51 +599,37 @@ struct ScanGeometryPreview: View {
 
     /// Height grid → heat-ramp UIImage (green → amber → red with elevation;
     /// cells at or below the ground plane stay dark). Pure and testable.
-    static func elevationImage(_ grid: [Float], edge: Int) -> UIImage? {
-        guard edge > 0, grid.count == edge * edge else { return nil }
+    static func elevationImage(_ grid: [Float], cols: Int, rows: Int) -> UIImage? {
+        guard cols > 0, rows > 0, grid.count == cols * rows else { return nil }
         let maxH = grid.max() ?? 0
         guard maxH > 0 else { return nil }
 
-        let pixels = UnsafeMutablePointer<UInt8>.allocate(capacity: edge * edge * 4)
+        let pixels = UnsafeMutablePointer<UInt8>.allocate(capacity: cols * rows * 4)
         defer { pixels.deallocate() }
-        for gz in 0..<edge {
-            for gx in 0..<edge {
-                let h = grid[gz * edge + gx]
-                // Row (edge-1-gz): +z' points up the screen, matching the
+        for gz in 0..<rows {
+            for gx in 0..<cols {
+                let h = grid[gz * cols + gx]
+                // Row (rows-1-gz): +z' points up the screen, matching the
                 // boundary overlay's flip.
-                let o = ((edge - 1 - gz) * edge + gx) * 4
+                let o = ((rows - 1 - gz) * cols + gx) * 4
                 guard h > 0 else {
                     pixels[o] = 24; pixels[o + 1] = 28; pixels[o + 2] = 24; pixels[o + 3] = 255
                     continue
                 }
                 let t = min(1.0, Double(h) / Double(maxH))
-                let (r, g, b) = ramp(t)
+                let (r, g, b) = elevationRamp(t)
                 pixels[o] = r; pixels[o + 1] = g; pixels[o + 2] = b; pixels[o + 3] = 255
             }
         }
 
-        guard let provider = CGDataProvider(data: Data(bytes: pixels, count: edge * edge * 4) as CFData),
-              let cg = CGImage(width: edge, height: edge, bitsPerComponent: 8, bitsPerPixel: 32,
-                               bytesPerRow: edge * 4, space: CGColorSpaceCreateDeviceRGB(),
+        guard let provider = CGDataProvider(data: Data(bytes: pixels, count: cols * rows * 4) as CFData),
+              let cg = CGImage(width: cols, height: rows, bitsPerComponent: 8, bitsPerPixel: 32,
+                               bytesPerRow: cols * 4, space: CGColorSpaceCreateDeviceRGB(),
                                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
                                provider: provider, decode: nil, shouldInterpolate: true,
                                intent: .defaultIntent)
         else { return nil }
         return UIImage(cgImage: cg)
-    }
-
-    /// green (#2E7D32) → amber (#F9A825) → red (#C62828) two-segment lerp.
-    private static func ramp(_ t: Double) -> (UInt8, UInt8, UInt8) {
-        if t < 0.5 {
-            let u = t / 0.5
-            return (UInt8(46 + Double(249 - 46) * u),
-                    UInt8(125 + Double(168 - 125) * u),
-                    UInt8(50 + Double(37 - 50) * u))
-        }
-        let u = (t - 0.5) / 0.5
-        return (UInt8(249 + Double(198 - 249) * u),
-                UInt8(168 + Double(40 - 168) * u),
-                UInt8(37 + Double(40 - 37) * u))
     }
 }
 

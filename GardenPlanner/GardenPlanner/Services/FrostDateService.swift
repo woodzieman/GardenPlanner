@@ -29,27 +29,77 @@ struct FrostDateService {
         return now < seasonEnd ? thisYear - 1 : thisYear
     }
     
+    // MARK: USDA zone parsing
+
+    /// The zones this approximation covers. Outside 3...10 there is no
+    /// meaningful frost estimate here — the linear model was fitted to the
+    /// contiguous-USDA range.
+    static let supportedZoneRange = 3...10
+
+    /// Fallback when a zone string can't be parsed. Zone 5 is the middle of the
+    /// supported range, so an unparseable value degrades to "roughly average"
+    /// rather than to an edge zone.
+    static let defaultZone = 5
+
+    /// Parse a USDA zone string into a clamped zone number.
+    ///
+    /// The field is free text, and `Int(zone) ?? 5` handled the inputs badly:
+    /// `"5b"` worked only by luck (nil → 5), `"99"` produced a first frost in
+    /// 2029 and a last frost in 2022, and `"abc"` silently became zone 5 with
+    /// no feedback. This takes the leading zone number — so half-zones like
+    /// `"5b"` and `"8a"` still resolve to their integer zone — and clamps to
+    /// the supported range, returning nil only when there is no digit at all.
+    ///
+    /// - Returns: the parsed zone, clamped into `supportedZoneRange`; nil when
+    ///   the string contains no leading digit.
+    static func parseZone(_ raw: String) -> Int? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let firstDigit = trimmed.firstIndex(where: { $0.isNumber }) else { return nil }
+        // Take the whole run of digits, so "10" doesn't parse as "1".
+        let digits = trimmed[firstDigit...].prefix(while: { $0.isNumber })
+        guard let zone = Int(digits) else { return nil }
+        return min(max(zone, supportedZoneRange.lowerBound), supportedZoneRange.upperBound)
+    }
+
+    /// The zone to use for frost maths: the parsed value, or `defaultZone`.
+    static func effectiveZone(_ raw: String) -> Int {
+        parseZone(raw) ?? defaultZone
+    }
+
     /// Get the last spring frost date for a USDA zone.
+    ///
+    /// Linear approximation of USDA median last frost: zone 3 anchors at
+    /// May 15 and each zone warmer pulls it 14 days earlier. The values the
+    /// formula actually produces (not the ones an earlier comment claimed):
+    ///
+    /// | Zone | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+    /// |------|---|---|---|---|---|---|---|---|
+    /// | Last spring frost | May 15 | May 1 | Apr 17 | Apr 3 | Mar 20 | Mar 6 | Feb 20 | Feb 6 |
+    ///
+    /// `FrostDateServiceZoneTableTests` pins this table to the formula, so the
+    /// comment and the math can no longer drift apart (audit N3).
     static func lastSpringFrostDate(for zone: String) -> Date? {
-        // Approximate: based on USDA Zone averages (median last frost)
-        // Zone 3: May 15, Zone 4: May 1, Zone 5: Apr 15,
-        // Zone 6: Apr 1, Zone 7: Mar 15, Zone 8: Mar 1, Zone 9: Feb 15, Zone 10: Feb 1
-        let zoneNum = Int(zone) ?? 5
+        let zoneNum = effectiveZone(zone)
         let baseDate = Calendar.current.date(from: DateComponents(year: springYear(), month: 5, day: 15)) ?? Calendar.current.startOfDay(for: Date())
         let daysOffset = -(zoneNum - 3) * 14  // ~2 weeks per zone
-        
+
         return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate) ?? baseDate
     }
-    
+
     /// Get the first fall frost date for a USDA zone.
+    ///
+    /// Linear approximation of USDA median first frost: zone 3 anchors at
+    /// Sep 15 and each zone warmer pushes it 14 days later. Values the formula
+    /// actually produces:
+    ///
+    /// | Zone | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+    /// |------|---|---|---|---|---|---|---|---|
+    /// | First fall frost | Sep 15 | Sep 29 | Oct 13 | Oct 27 | Nov 10 | Nov 24 | Dec 8 | Dec 22 |
     static func firstFallFrostDate(for zone: String) -> Date? {
-        // Approximate: based on USDA Zone averages (median first frost)
-        // Zone 3: Sep 15, Zone 4: Oct 1, Zone 5: Oct 15,
-        // Zone 6: Nov 1, Zone 7: Nov 15, Zone 8: Dec 1, Zone 9: Dec 15, Zone 10: Jan 1
-        let zoneNum = Int(zone) ?? 5
+        let zoneNum = effectiveZone(zone)
         let baseDate = Calendar.current.date(from: DateComponents(year: fallYear(), month: 9, day: 15)) ?? Calendar.current.startOfDay(for: Date())
         let daysOffset = (zoneNum - 3) * 14  // ~2 weeks per zone
-        
+
         return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate) ?? baseDate
     }
     

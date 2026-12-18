@@ -41,6 +41,14 @@ final class PlantDatabaseService {
     }
     
     /// Decode the bundled plants.json once, falling back to demo data on failure.
+    ///
+    /// Decoding is per-variety, not per-file: one malformed row used to fail
+    /// the whole `Decodable`, which silently replaced all 159 varieties with
+    /// the 8-variety demo set. A single bad `"antagonists": "Potatoes"` (a
+    /// string where the model wants an array) cost the entire database, and
+    /// every feature keyed off it — search, companions, planning, the
+    /// preservation catalog — went dark with nothing but an NSLog to show for
+    /// it. Now a bad row is skipped and named, and the rest still load.
     private func loadCachedVarieties() -> [Variety] {
         guard let url = Bundle.main.url(forResource: "plants", withExtension: "json") else {
             // Release-visible (audit §5.2): a DEBUG-only print hid this exact
@@ -50,24 +58,66 @@ final class PlantDatabaseService {
             _cachedVarieties = demoVarieties
             return demoVarieties
         }
-        
-        do {
-            let data = try Data(contentsOf: url)
-            let decoder = JSONDecoder()
-            decoder.keyDecodingStrategy = .convertFromSnakeCase
-            
-            let wrapped = try decoder.decode(VarietyListWrapper.self, from: data)
-            _cachedVarieties = wrapped.varieties
-            return wrapped.varieties
-        } catch {
-            // Release-visible (audit §5.2): surface the failure instead of
-            // silently degrading to demo data.
-            NSLog("GardenPlanner: failed to load plants.json: \(error.localizedDescription)")
+
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+
+        // The file's own shape first: `varieties` is the only part that needs
+        // decoding, and reading it as raw JSON is what lets a single row fail
+        // on its own.
+        guard let root = try? JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any],
+              let rows = root["varieties"] as? [[String: Any]] else {
+            NSLog("GardenPlanner: plants.json has no \"varieties\" array — using demo data")
             Self.isDegraded = true
             _cachedVarieties = demoVarieties
             return demoVarieties
         }
+
+        var varieties: [Variety] = []
+        varieties.reserveCapacity(rows.count)
+        var skipped: [String] = []
+
+        for row in rows {
+            guard let data = try? JSONSerialization.data(withJSONObject: row) else {
+                skipped.append("<unserialisable row>")
+                continue
+            }
+            do {
+                varieties.append(try decoder.decode(Variety.self, from: data))
+            } catch {
+                // Name the crop and the reason, so the next bad row is a
+                // one-line fix instead of a hunt.
+                let name = (row["name"] as? String) ?? "<unnamed>"
+                NSLog("GardenPlanner: skipping variety \"\(name)\": \(error.localizedDescription)")
+                skipped.append(name)
+            }
+        }
+
+        // Partial load is still a degraded load — say so rather than letting
+        // 150-of-159 look like success.
+        Self.isDegraded = varieties.isEmpty
+        _skippedVarietyNames = skipped
+        if !skipped.isEmpty {
+            NSLog("GardenPlanner: loaded \(varieties.count)/\(rows.count) varieties; skipped \(skipped.count): \(skipped.prefix(8).joined(separator: ", "))")
+        }
+
+        guard !varieties.isEmpty else {
+            Self.isDegraded = true
+            _cachedVarieties = demoVarieties
+            _skippedVarietyNames = skipped
+            return demoVarieties
+        }
+
+        _cachedVarieties = varieties
+        return varieties
     }
+
+    /// Varieties that failed to decode on the last load, by name. Empty in a
+    /// healthy build; `DatasetVersionAgreementTests` asserts it stays that way
+    /// so a future bad row fails a test instead of quietly shrinking the
+    /// database.
+    var skippedVarietyNames: [String] { _skippedVarietyNames }
+    private var _skippedVarietyNames: [String] = []
     
     /// Search varieties by name (case-insensitive substring match).
     func search(query: String) -> [Variety] {

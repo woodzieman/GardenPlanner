@@ -8,6 +8,7 @@ struct PlantDetailView: View {
     let variety: Variety
     @State private var showCompanions = false
     @State private var showAntagonists = false
+    @State private var showPreservation = false
     
     /// Memoized counts — computed once at init to avoid per-body re-filtering.
     @State private var companionCount: Int
@@ -126,6 +127,39 @@ struct PlantDetailView: View {
                         .font(.caption)
                 }
             }
+
+            // Preservation — "eat it or preserve it", one tap from the plant.
+            // Resolved through `PreservationLibrary`, which falls back to a
+            // representative plant from the same category and says so.
+            if let suggestion = PreservationLibrary.suggestion(for: variety.name,
+                                                                category: variety.category) {
+                Section("Preserving") {
+                    Button {
+                        showPreservation = true
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "archivebox")
+                                .foregroundStyle(Color.gardenPrimary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(suggestion.techniqueSummary)
+                                    .font(Font.gardenBody)
+                                    .foregroundStyle(.primary)
+                                Text(subtitle(for: suggestion))
+                                    .font(Font.gardenCaption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    // The SCN-free list is plain rows, but the button collapses
+                    // into one VoiceOver element so it reads as a single action.
+                    .accessibilityElement(children: .combine)
+                }
+            }
         }
         .navigationTitle(variety.name)
         .sheet(isPresented: $showCompanions) {
@@ -140,6 +174,24 @@ struct PlantDetailView: View {
                 plants: PlantDatabaseService.shared.loadVarietiesSync().filter { variety.antagonists.contains($0.name) }
             )
         }
+        .sheet(isPresented: $showPreservation) {
+            if let suggestion = PreservationLibrary.suggestion(for: variety.name,
+                                                                category: variety.category) {
+                PreservationMethodListView(suggestion: suggestion,
+                                           queriedPlant: variety.name)
+            }
+        }
+    }
+
+    /// Says whether these are this crop's own methods or a category stand-in —
+    /// a fallback that doesn't admit it is advice for the wrong plant.
+    private func subtitle(for suggestion: PreservationLibrary.PreservationSuggestion) -> String {
+        let count = suggestion.methods.count
+        let methods = count == 1 ? "method" : "methods"
+        if suggestion.isExact {
+            return "\(count) curated \(methods) for \(variety.name)"
+        }
+        return "General guide for \(suggestion.writtenFor) — no \(variety.name)-specific entry yet"
     }
     
 

@@ -96,18 +96,24 @@ final class PointCloudCollectorTests: XCTestCase {
 final class DepthUnprojectionTests: XCTestCase {
 
     /// Synthetic scene-depth buffer (Float32 meters), same layout ARKit uses.
+    ///
+    /// Uses `OneComponent32Float` ('L00f') with no IOSurface properties — the
+    /// bare 32-bit-float layout `DepthUnprojection.worldPoints` explicitly
+    /// accepts and its own comment names as what the tests synthesize. The old
+    /// helper asked for `DepthFloat32` ('fdep') *plus* IOSurface, the exact
+    /// combination the iOS simulator cannot allocate, so all four unprojection
+    /// tests skipped and the sphere mapping / out-of-range rejection / camera
+    /// translation / stride logic had zero CI coverage (audit N1).
     private func makeDepthBuffer(width: Int, height: Int, fill: (Int, Int) -> Float) throws -> CVPixelBuffer {
         var buffer: CVPixelBuffer?
         let status = CVPixelBufferCreate(
             kCFAllocatorDefault, width, height,
-            kCVPixelFormatType_DepthFloat32,
-            [kCVPixelBufferIOSurfacePropertiesKey: {}] as CFDictionary,
+            kCVPixelFormatType_OneComponent32Float,
+            nil,
             &buffer
         )
-        // fdep + IOSurface buffers cannot be allocated on the iOS simulator
-        // (audit §B1). Skip instead of failing: the unprojection math is
-        // verified against real scene depth on device, and a red suite here
-        // would only ever be noise.
+        // Still skips rather than fails, but only if this format genuinely
+        // can't be allocated anywhere — 'L00f' allocates on the simulator.
         try XCTSkipIf(status != kCVReturnSuccess,
                       "CVPixelBufferCreate returned \(status) — depth buffers unavailable on this simulator")
         let cvBuffer = buffer!
@@ -131,13 +137,45 @@ final class DepthUnprojectionTests: XCTestCase {
         )
     }
 
-    func testUniformDepthMapsOntoSphereOfThatRadius() throws {
+    /// Constant depth is a **plane**, not a sphere — so points off the optical
+    /// axis are legitimately farther from the camera than the measured depth.
+    ///
+    /// This test originally asserted every point sat exactly 2.0 m from the
+    /// origin. It only ever ran on a LiDAR device before (it skipped on the
+    /// simulator — audit N1), and un-skipping it showed the premise was wrong:
+    /// with an identity projection the reconstruction is
+    /// `(-(2nx-1)z, -(1-2ny)z, z)`, whose length is `z·√((2nx-1)² + (1-2ny)² + 1)`
+    /// — 2.0 at the centre and 2√3 ≈ 3.464 at the corners, which is exactly the
+    /// value the failure reported. The math was right; the assertion described
+    /// orthographic projection.
+    func testUniformDepthLiesOnAPlaneAtThatDepth() throws {
         // 32×32 at stride 32 -> stride 1: every pixel is sampled.
-        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in 2.0 })
+        let depth: Float = 2.0
+        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in depth })
         XCTAssertEqual(points.count, 32 * 32)
+
+        // Never closer than the measured depth: the optical axis is the shortest
+        // path to a plane of constant z.
         for p in points {
-            XCTAssertEqual(simd_distance(p, SIMD3<Float>(0, 0, 0)), 2.0, accuracy: 0.001)
+            XCTAssertGreaterThanOrEqual(simd_distance(p, .zero), depth - 0.001,
+                                        "a point is nearer than the depth it came from")
         }
+
+        // Bounded by the corner of the frame: z·√3 for a full [-1,1] NDC sweep.
+        let maxAllowed = depth * sqrt(3)
+        for p in points {
+            XCTAssertLessThanOrEqual(simd_distance(p, .zero), maxAllowed + 0.001,
+                                     "point is beyond the frame corner")
+        }
+
+        // The sample nearest the optical axis sits within a whisker of the depth.
+        //
+        // An earlier version looked for a point at *exactly* (0, 0, depth) and
+        // could never find one: nx = x/(width-1), so an even-sized grid has no
+        // pixel on the axis at all (x would have to be 15.5). Assert closeness.
+        let nearest = points.map { simd_distance($0, SIMD3<Float>.zero) }.min() ?? .infinity
+        XCTAssertEqual(nearest, depth, accuracy: depth * 0.01,
+                       "the on-axis sample should sit at the measured depth")
     }
 
     func testOutOfRangeDepthSamplesAreSkipped() throws {
@@ -150,11 +188,26 @@ final class DepthUnprojectionTests: XCTestCase {
     func testCameraTranslationMovesTheWholeCloud() throws {
         var transform = matrix_identity_float4x4
         transform.columns.3 = SIMD4<Float>(10, 0, 0, 1) // camera at x = 10
-        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in 1.0 }, transform: transform)
+        let depth: Float = 1.0
+        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in depth },
+                               transform: transform)
         XCTAssertEqual(points.count, 32 * 32)
+
         let camera = SIMD3<Float>(10, 0, 0)
+        // Same plane-not-sphere reasoning as the uniform-depth test: every point
+        // is at least `depth` from the camera, none beyond the frame corner, and
+        // the whole cloud is translated by the camera offset (nothing collapses
+        // back to the origin, which is what a dropped transform would do).
         for p in points {
-            XCTAssertEqual(simd_distance(p, camera), 1.0, accuracy: 0.001)
+            let d = simd_distance(p, camera)
+            XCTAssertGreaterThanOrEqual(d, depth - 0.001)
+            XCTAssertLessThanOrEqual(d, depth * sqrt(3) + 0.001)
+            // Inclusive bounds: at the frame edge nx is exactly 1, so x lands
+            // exactly on 9.0 (camera at 10, depth 1). A strict `>` failed on
+            // that one boundary sample while the cloud was in fact correct.
+            XCTAssertGreaterThanOrEqual(p.x, 9.0 - 0.001,
+                                        "cloud must sit around the translated camera, not the origin")
+            XCTAssertLessThanOrEqual(p.x, 11.0 + 0.001)
         }
     }
 
@@ -203,21 +256,122 @@ final class GardenMapMathTests: XCTestCase {
         let bounds: [SIMD2<Double>] = [SIMD2(0, 0), SIMD2(10, 0), SIMD2(10, 10), SIMD2(0, 10)]
         // GroundProjector maps world (x, y, z) -> 2D (-z, x) for an up-facing
         // plane (see testFlatPlaneProjectionIsAxial), so the points sit at
-        // negative z to land inside the bounds. dx = dz = 10/63 ≈ 0.1587,
-        // and both (1.0, *, -1.0) and (1.05, *, -1.05) project into cell (6, 6).
+        // negative z to land inside the bounds. At cellSize 1.0 the grid is
+        // 11×11 nodes with dx = dz = 1.0, and both (1.0, *, -1.0) and
+        // (1.05, *, -1.05) project into cell (1, 1).
         let pts = [
             SIMD3<Float>(1.0, 0.5, -1.0),
             SIMD3<Float>(1.05, 2.0, -1.05),
             SIMD3<Float>(9, -3, -9),   // below the plane: skipped
             SIMD3<Float>(50, 1, -50),  // projects outside the bounds: skipped
         ]
-        let map = GardenMapBuilder.computeHeightmap(points: pts, groundPlane: plane, bounds: bounds)
-        XCTAssertEqual(map.count, 64 * 64)
+        let grid = GardenMapBuilder.computeHeightmap(
+            points: pts, groundPlane: plane, bounds: bounds, cellSize: 1.0
+        )
+        XCTAssertEqual(grid.cols, 11)
+        XCTAssertEqual(grid.rows, 11)
+        XCTAssertEqual(grid.heights.count, 11 * 11)
+        XCTAssertEqual(grid.cellSize, 1.0, accuracy: 1e-9)
         // Max height of the two in-cell points wins.
-        XCTAssertEqual(map[6 * 64 + 6], 2.0, accuracy: 0.001)
-        XCTAssertEqual(map[0], 0) // untouched cell stays empty
+        XCTAssertEqual(grid.heights[1 * 11 + 1], 2.0, accuracy: 0.001)
+        XCTAssertEqual(grid.heights[0], 0) // untouched cell stays empty
         // Degenerate bounds -> empty heightmap, same guard as before the move.
-        XCTAssertTrue(GardenMapBuilder.computeHeightmap(points: pts, groundPlane: plane, bounds: [SIMD2(0, 0), SIMD2(0, 0)]).isEmpty)
+        XCTAssertTrue(GardenMapBuilder.computeHeightmap(
+            points: pts, groundPlane: plane, bounds: [SIMD2(0, 0), SIMD2(0, 0)]
+        ).heights.isEmpty)
+    }
+
+    func testScanDetailCellSizesSpanTenCmToOneCm() {
+        XCTAssertEqual(ScanDetail.cm10.cellSize, 0.10, accuracy: 1e-9)
+        XCTAssertEqual(ScanDetail.cm5.cellSize, 0.05, accuracy: 1e-9)
+        XCTAssertEqual(ScanDetail.cm2.cellSize, 0.02, accuracy: 1e-9)
+        XCTAssertEqual(ScanDetail.cm1.cellSize, 0.01, accuracy: 1e-9)
+        XCTAssertEqual(ScanDetail.allCases.count, 4)
+        // Picker labels read as centimeters.
+        XCTAssertEqual(ScanDetail.cm1.label, "1 cm")
+        XCTAssertEqual(ScanDetail.cm10.label, "10 cm")
+    }
+
+    func testHeightmapHonorsRequestedCellSize() {
+        let plane = Plane(normal: simd_float3(0, 1, 0), distance: 0)
+        let bounds: [SIMD2<Double>] = [SIMD2(0, 0), SIMD2(2, 0), SIMD2(2, 2), SIMD2(0, 2)]
+        // 2 m across at 10 cm → ceil(2 / 0.1) + 1 = 21 nodes per axis.
+        let grid = GardenMapBuilder.computeHeightmap(
+            points: [], groundPlane: plane, bounds: bounds, cellSize: 0.10
+        )
+        XCTAssertEqual(grid.cols, 21)
+        XCTAssertEqual(grid.rows, 21)
+        XCTAssertEqual(grid.heights.count, 21 * 21)
+        XCTAssertEqual(grid.cellSize, 0.10, accuracy: 1e-9)
+    }
+
+    func testHeightmapClampsToCloudKitBudget() {
+        let plane = Plane(normal: simd_float3(0, 1, 0), distance: 0)
+        // 50 m × 50 m at 1 cm would be 5001 × 5001 ≈ 25M cells — the budget
+        // clamp must coarsen it instead of blowing the record size.
+        let bounds: [SIMD2<Double>] = [SIMD2(0, 0), SIMD2(50, 0), SIMD2(50, 50), SIMD2(0, 50)]
+        let grid = GardenMapBuilder.computeHeightmap(
+            points: [], groundPlane: plane, bounds: bounds, cellSize: 0.01
+        )
+        XCTAssertLessThanOrEqual(grid.heights.count, GardenMapBuilder.maxGridSamples)
+        XCTAssertGreaterThan(grid.cellSize, 0.01) // coarsened, as documented
+        XCTAssertGreaterThanOrEqual(grid.cols, 2)
+        XCTAssertGreaterThanOrEqual(grid.rows, 2)
+    }
+
+    func testScanMeshBuildsUpwardFacingTriangles() {
+        // 3×3 flat grid at height 1 over a 2×2 m area → 4 quads → 8 triangles.
+        let heights: [Float] = Array(repeating: 1.0, count: 9)
+        guard let mesh = ScanMesh.build(heights: heights, cols: 3, rows: 3, bounds: (0, 2, 0, 2)) else {
+            return XCTFail("flat grid should build")
+        }
+        XCTAssertEqual(mesh.vertexCount, 9)
+        XCTAssertEqual(mesh.triangleCount, 8)
+        // Every triangle faces up (+y): the edge cross product has y > 0.
+        for t in 0..<(mesh.indices.count / 3) {
+            let a = mesh.vertices[Int(mesh.indices[t * 3])]
+            let b = mesh.vertices[Int(mesh.indices[t * 3 + 1])]
+            let c = mesh.vertices[Int(mesh.indices[t * 3 + 2])]
+            XCTAssertGreaterThan(simd_cross(b - a, c - a).y, 0)
+        }
+        // Flat ground → all normals straight up; indices in range.
+        XCTAssertTrue(mesh.normals.allSatisfy { $0.y > 0.99 })
+        XCTAssertTrue(mesh.indices.allSatisfy { Int($0) < mesh.vertexCount })
+        // Vertex positions land on the grid: node (gx, gz) → (gx, h, gz).
+        XCTAssertEqual(mesh.vertices[4], SIMD3<Float>(1, 1, 1))
+    }
+
+    func testScanMeshClipsToBoundary() {
+        // 5×5 grid over 4×4 m; keep only cells inside the [1,3]×[1,3] hull.
+        let heights: [Float] = Array(repeating: 0.5, count: 25)
+        let hull: [[Double]] = [[1, 1], [3, 1], [3, 3], [1, 3]]
+        guard let mesh = ScanMesh.build(
+            heights: heights, cols: 5, rows: 5, bounds: (0, 4, 0, 4), boundary: hull
+        ) else {
+            return XCTFail("clipped grid should build")
+        }
+        // Cell centers are 0.5, 1.5, 2.5, 3.5 → only (1.5/2.5, 1.5/2.5) are
+        // inside → 2×2 cells → 8 triangles.
+        XCTAssertEqual(mesh.triangleCount, 8)
+    }
+
+    func testScanMeshNilWithoutUsableData() {
+        // No cell above the plane → no mesh.
+        XCTAssertNil(ScanMesh.build(heights: [0, 0, 0, 0], cols: 2, rows: 2, bounds: (0, 1, 0, 1)))
+        // Mismatched dimensions never build.
+        XCTAssertNil(ScanMesh.build(heights: [1, 1, 1], cols: 2, rows: 2, bounds: (0, 1, 0, 1)))
+        // Degenerate bounds never build.
+        XCTAssertNil(ScanMesh.build(heights: [1, 1, 1, 1], cols: 2, rows: 2, bounds: (0, 0, 0, 0)))
+    }
+
+    func testScanMeshPointInPolygon() {
+        let square: [[Double]] = [[0, 0], [2, 0], [2, 2], [0, 2]]
+        XCTAssertTrue(ScanMesh.pointInPolygon(1, 1, square))
+        XCTAssertFalse(ScanMesh.pointInPolygon(2.5, 1, square))
+        XCTAssertFalse(ScanMesh.pointInPolygon(-0.5, -0.5, square))
+        // Winding-agnostic: the same square clockwise still contains (1, 1).
+        let cw: [[Double]] = [[0, 0], [0, 2], [2, 2], [2, 0]]
+        XCTAssertTrue(ScanMesh.pointInPolygon(1, 1, cw))
     }
 
     func testRansacFindsDominantGroundPlane() {

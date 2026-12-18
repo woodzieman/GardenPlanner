@@ -43,9 +43,20 @@ struct GardenMap: Sendable {
     /// Ground orientation in world/north coordinates (nil when unavailable).
     var orientation: GroundOrientation? = nil
     let scanDuration: TimeInterval
+    /// Heightmap resolution (mesh-detail feature 2026-12-17): the grid is no
+    /// longer a fixed 64×64 — `gridCols × gridRows` cells of `cellSize`
+    /// meters are chosen from the user's `ScanDetail` selection and clamped
+    /// to `GardenMapBuilder.maxGridSamples`. Persisted with the scan so the
+    /// mesh can be rebuilt anywhere.
+    let gridCols: Int
+    let gridRows: Int
+    let cellSize: Double
+    /// The 3D surface mesh built from the heightmap (nil when there was no
+    /// usable data). Derived data — rebuilt on demand via `Scan.buildMesh()`.
+    let mesh: ScanMesh?
     /// Axis-aligned bounds of the boundary — computed ONCE at construction
     /// (audit §C4; previously re-scanned the hull on every access).
-    let bounds: (minX: Double, maxX: Double, minZ: Double, maxZ: Double)
+    let bounds: GridBounds
     /// Shoelace area of the boundary polygon — computed ONCE at construction
     /// (audit §C4; read by the save path and a UI string).
     let approximateArea: Double
@@ -54,19 +65,27 @@ struct GardenMap: Sendable {
         boundary: [[Double]],
         heightmap: [Float],
         groundPlane: Plane,
-        orientation: GroundOrientation? = nil,
-        scanDuration: TimeInterval
+        scanDuration: TimeInterval,
+        gridCols: Int,
+        gridRows: Int,
+        cellSize: Double,
+        mesh: ScanMesh? = nil,
+        orientation: GroundOrientation? = nil
     ) {
         self.boundary = boundary
         self.heightmap = heightmap
         self.groundPlane = groundPlane
-        self.orientation = orientation
         self.scanDuration = scanDuration
+        self.gridCols = gridCols
+        self.gridRows = gridRows
+        self.cellSize = cellSize
+        self.mesh = mesh
+        self.orientation = orientation
         self.bounds = GardenMap.computeBounds(boundary)
         self.approximateArea = GardenMap.computeArea(boundary)
     }
 
-    private static func computeBounds(_ boundary: [[Double]]) -> (minX: Double, maxX: Double, minZ: Double, maxZ: Double) {
+    private static func computeBounds(_ boundary: [[Double]]) -> GridBounds {
         guard !boundary.isEmpty else { return (0, 0, 0, 0) }
         var minX: Double = .infinity, maxX: Double = -.infinity
         var minZ: Double = .infinity, maxZ: Double = -.infinity
@@ -282,15 +301,38 @@ enum GardenMapBuilder {
 
     // MARK: Heightmap
 
-    /// Bucket points into a 64×64 grid over the boundary's bounds, tracking
-    /// the max height above the ground plane per cell.
+    /// CloudKit record budget for the heightmap (mesh-detail feature
+    /// 2026-12-17): a grid larger than this is uniformly coarsened so the
+    /// synced `geometryData` blob stays comfortably under the ~1 MB record
+    /// limit even at the finest 1 cm selection. 150 000 Float samples ≈
+    /// 600 KB packed (see `CloudKitGeometry`), plus boundary + metadata.
+    static let maxGridSamples = 150_000
+
+    /// Bucket points into a grid over the boundary's bounds at the requested
+    /// `cellSize` precision, tracking the max height above the ground plane
+    /// per cell. Returns a `HeightGrid` carrying the resolution metadata so
+    /// the mesh builder and renderers never have to guess the layout.
     ///
     /// Points are projected through the SAME `GroundProjector` basis that
     /// produced `bounds` (audit §A2/§C1). The pre-audit code bucketed raw
     /// world `(x, y)` — the row index was *elevation* — against a hull in
     /// projected coordinates, so the grid was scrambled, not merely shifted.
-    static func computeHeightmap(points: [SIMD3<Float>], groundPlane: Plane, bounds: [SIMD2<Double>]) -> [Float] {
-        guard !bounds.isEmpty else { return [] }
+    ///
+    /// Resolution selection: the grid tries to honor `cellSize` exactly
+    /// (`cols = ceil(width / cellSize) + 1` nodes). When that would exceed
+    /// `maxGridSamples` cells — a large garden scanned at 1 cm — the cell
+    /// size is scaled up until the budget fits, and the EFFECTIVE (coarser)
+    /// cell size is reported back in `HeightGrid.cellSize`.
+    static func computeHeightmap(
+        points: [SIMD3<Float>],
+        groundPlane: Plane,
+        bounds: [SIMD2<Double>],
+        cellSize: Double = ScanDetail.cm5.cellSize
+    ) -> HeightGrid {
+        func emptyGrid(_ requested: Double) -> HeightGrid {
+            HeightGrid(heights: [], cols: 0, rows: 0, cellSize: requested, bounds: (0, 0, 0, 0))
+        }
+        guard !bounds.isEmpty else { return emptyGrid(cellSize) }
 
         var minX: Double = .infinity, maxX: Double = -.infinity
         var minZ: Double = .infinity, maxZ: Double = -.infinity
@@ -298,29 +340,55 @@ enum GardenMapBuilder {
             minX = min(minX, p.x); maxX = max(maxX, p.x)
             minZ = min(minZ, p.y); maxZ = max(maxZ, p.y)
         }
-        guard maxX > minX, maxZ > minZ else { return [] }
+        guard maxX > minX, maxZ > minZ else { return emptyGrid(cellSize) }
+
+        let width = maxX - minX
+        let depth = maxZ - minZ
+
+        // Resolution selection with the CloudKit budget clamp.
+        var effective = Swift.max(cellSize, 0.001) // floor: 1 mm cells are never useful
+        var cols = Int(ceil(width / effective)) + 1
+        var rows = Int(ceil(depth / effective)) + 1
+        if cols * rows > maxGridSamples {
+            // Scale the cell size up by the area ratio, then nudge until the
+            // ceil-rounding fits the budget (each +2% step shrinks the grid,
+            // so this terminates quickly).
+            effective *= sqrt(Double(cols * rows) / Double(maxGridSamples))
+            repeat {
+                cols = Int(ceil(width / effective)) + 1
+                rows = Int(ceil(depth / effective)) + 1
+                if cols * rows > maxGridSamples { effective *= 1.02 }
+            } while cols * rows > maxGridSamples
+        }
+        cols = Swift.max(2, cols)
+        rows = Swift.max(2, rows)
+
+        let dx = width / Double(cols - 1)
+        let dz = depth / Double(rows - 1)
 
         let projector = GroundProjector(plane: groundPlane)
-        let gridSize = 64
-        let dx = (maxX - minX) / Double(gridSize - 1)
-        let dz = (maxZ - minZ) / Double(gridSize - 1)
-
         // Bucket points into grid cells, tracking the max height above the plane.
-        var cells = Array(repeating: 0.0, count: gridSize * gridSize)
+        var cells = Array(repeating: 0.0, count: cols * rows)
         for p in points {
             let h = projector.height(of: p)
             guard h > 0 else { continue }
             let q = projector.project(p)
             let gx = Int((q.x - minX) / dx)
             let gz = Int((q.y - minZ) / dz)
-            guard (0..<gridSize).contains(gx), (0..<gridSize).contains(gz) else { continue }
-            let idx = gz * gridSize + gx
+            guard (0..<cols).contains(gx), (0..<rows).contains(gz) else { continue }
+            let idx = gz * cols + gx
             // `h` is already a Double (GroundProjector.height) — cells are
             // Doubles too; the Float conversion happens on the way out.
             cells[idx] = Swift.max(cells[idx], h)
         }
 
-        return cells.map { Float($0) }
+        return HeightGrid(
+            heights: cells.map { Float($0) },
+            cols: cols,
+            rows: rows,
+            cellSize: effective,
+            bounds: (minX, maxX, minZ, maxZ)
+        )
     }
 }
 
@@ -341,11 +409,19 @@ enum GardenMapPipeline {
         let orientation: GroundOrientation
         /// Convex hull as `[x, z]` pairs — the persistence shape (see `Scan`).
         let boundary: [[Double]]
-        let heightmap: [Float]
+        /// Height grid + the resolution metadata (`cols`/`rows`/`cellSize`)
+        /// needed to persist and rebuild it.
+        let grid: HeightGrid
+        /// The 3D surface mesh built from the grid (nil without usable data).
+        let mesh: ScanMesh?
     }
 
+    /// - Parameter detail: the user's mesh-detail selection (grid cell size,
+    ///   10 cm … 1 cm). Auto-coarsened for areas that would exceed
+    ///   `GardenMapBuilder.maxGridSamples`.
     static func process(points: [SIMD3<Float>],
-                        hasNorthReference: Bool) throws -> Result {
+                        hasNorthReference: Bool,
+                        detail: ScanDetail = .cm5) throws -> Result {
         let groundPoints = try GardenMapBuilder.extractGroundPlane(points: points)
 #if DEBUG
         print("  ✓ Ground inliers: \(groundPoints.count) / \(points.count)")
@@ -365,16 +441,35 @@ enum GardenMapPipeline {
 
         let projected = GardenMapBuilder.projectTo2D(points: groundPoints, groundPlane: plane)
         let boundary2D = GardenMapBuilder.computeBoundary(points2D: projected)
-        let heightmap = GardenMapBuilder.computeHeightmap(points: points, groundPlane: plane, bounds: boundary2D)
+        let grid = GardenMapBuilder.computeHeightmap(
+            points: points,
+            groundPlane: plane,
+            bounds: boundary2D,
+            cellSize: detail.cellSize
+        )
+        let boundaryPairs = boundary2D.map { [$0.x, $0.y] }
+        // Build the 3D mesh HERE, off the main actor, in the same detached
+        // pass — triangulating up to 150k cells plus the hull clip test is
+        // far too much work to run inline (audit §C1).
+        let mesh = ScanMesh.build(
+            heights: grid.heights,
+            cols: grid.cols,
+            rows: grid.rows,
+            bounds: grid.bounds,
+            boundary: boundaryPairs
+        )
 #if DEBUG
-        print("  ✓ Boundary: \(boundary2D.count) vertices · projected \(projected.count) · heightmap \(heightmap.count) samples")
+        print("  ✓ Boundary: \(boundary2D.count) vertices · projected \(projected.count)")
+        print("  ✓ Heightmap \(grid.cols)×\(grid.rows) @ ~\(String(format: "%.1f", grid.cellSize * 100)) cm · \(grid.sampleCount) samples (requested \(detail.label))")
+        print("  ✓ Mesh: \(mesh?.triangleCount ?? 0) triangles / \(mesh?.vertexCount ?? 0) vertices")
 #endif
 
         return Result(
             plane: plane,
             orientation: orientation,
-            boundary: boundary2D.map { [$0.x, $0.y] },
-            heightmap: heightmap
+            boundary: boundaryPairs,
+            grid: grid,
+            mesh: mesh
         )
     }
 }

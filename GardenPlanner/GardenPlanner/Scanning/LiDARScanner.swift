@@ -76,6 +76,13 @@ final class LiDARScanner: NSObject {
     /// already subsampled.
     var batterySaver = false
 
+    /// User-selected mesh detail for scans (2026-12-17): the grid cell size
+    /// the scan is bucketed at — 10 cm (fast) … 1 cm (maximum relief).
+    /// Read at `startCapture` (voxel dedup resolution) and `processToMap`
+    /// (grid resolution + mesh). Large areas auto-coarsen to fit the sync
+    /// budget; the effective value comes back on `processedMap.cellSize`.
+    var selectedDetail: ScanDetail = .cm5
+
     // MARK: Capture plumbing (not view state — @ObservationIgnored)
 
     var session: ARSession? = nil
@@ -159,7 +166,16 @@ final class LiDARScanner: NSObject {
 
         // Fresh collector per scan: points from a cancelled scan must not
         // leak into the next one (the pre-§3.2 buffer survived cancellation).
-        await collector.reset()
+        // Voxel dedup must never be COARSER than the selected detail grid,
+        // or fine detail (1–2 cm) is destroyed before bucketing — a fixed
+        // 5 cm voxel would flatten everything the user asked to resolve.
+        collector = PointCloudCollector(
+            voxelCellSize: Swift.min(
+                PointCloudCollector.defaultVoxelCellSize,
+                Float(selectedDetail.cellSize)
+            ),
+            gate: captureGate
+        )
         // Throttled progress snapshots are the only per-frame path to the
         // main actor (audit §3.2).
         await collector.setProgressHandler { [weak self] fill, isFull in
@@ -324,22 +340,29 @@ final class LiDARScanner: NSObject {
         // compass information when Location Services is allowed.
         let hasNorthReference = lastConfig?.worldAlignment == .gravityAndHeading && headingAlignmentAvailable
         let duration = scanDuration
+        // The detail selection is snapshotted here so a mid-processing change
+        // can't mix resolutions inside one scan.
+        let detail = selectedDetail
 
         let result: GardenMapPipeline.Result = try await Task.detached(priority: .userInitiated) {
-            try GardenMapPipeline.process(points: cloud, hasNorthReference: hasNorthReference)
+            try GardenMapPipeline.process(points: cloud, hasNorthReference: hasNorthReference, detail: detail)
         }.value
 
         // Publish on the main actor.
         groundPlane = result.plane
         groundOrientation = result.orientation
-        heightmap = result.heightmap
+        heightmap = result.grid.heights
 
         let map = GardenMap(
             boundary: result.boundary,
-            heightmap: result.heightmap,
+            heightmap: result.grid.heights,
             groundPlane: result.plane,
-            orientation: result.orientation,
-            scanDuration: duration
+            scanDuration: duration,
+            gridCols: result.grid.cols,
+            gridRows: result.grid.rows,
+            cellSize: result.grid.cellSize,
+            mesh: result.mesh,
+            orientation: result.orientation
         )
         processedMap = map
         return map

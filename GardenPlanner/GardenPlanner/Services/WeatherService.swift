@@ -253,11 +253,14 @@ extension WeatherService {
         let minHumidity = window.map(\.humidity).min() ?? 50
         
         let byVariety = Dictionary(grouping: active) { $0.variety?.name ?? $0.varietyName }
-        
-        return byVariety.keys.sorted().map { name in
+
+        // Sorted pairs, not `keys.sorted()` + `byVariety[name]!`: the lookup is
+        // safe by construction today, but a force unwrap on a dictionary read
+        // is a crash waiting for the next refactor (audit E3 residue).
+        return byVariety.sorted { $0.key < $1.key }.map { name, plants in
             advice(
                 for: name,
-                plants: byVariety[name]!,
+                plants: plants,
                 rain3d: rain3d,
                 maxTemp: maxTemp,
                 minHumidity: minHumidity

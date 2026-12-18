@@ -185,3 +185,116 @@ final class FrostDateServiceTests: XCTestCase {
         XCTAssertEqual(w.lastFrost, expected)
     }
 }
+
+// MARK: - USDA zone parsing (audit N3)
+
+/// The zone field is free text. `Int(zone) ?? 5` handled every bad input badly:
+/// "99" produced frost dates in 2022 and 2029 with no feedback at all.
+final class USDAZoneParsingTests: XCTestCase {
+
+    func testPlainZonesParse() {
+        for zone in 3...10 {
+            XCTAssertEqual(FrostDateService.parseZone("\(zone)"), zone)
+        }
+    }
+
+    func testHalfZonesResolveToTheirIntegerZone() {
+        // The real-world input: people type "5b", "8a", "9b".
+        XCTAssertEqual(FrostDateService.parseZone("5b"), 5)
+        XCTAssertEqual(FrostDateService.parseZone("8A"), 8)
+        XCTAssertEqual(FrostDateService.parseZone(" 7a "), 7)
+    }
+
+    func testTwoDigitZoneIsNotTruncatedToOne() {
+        // A leading-digit-only parse would read "10" as "1" and clamp to 3.
+        XCTAssertEqual(FrostDateService.parseZone("10"), 10)
+    }
+
+    func testOutOfRangeZonesAreClamped() {
+        XCTAssertEqual(FrostDateService.parseZone("99"), 10, "must clamp, not produce a 2029 frost date")
+        XCTAssertEqual(FrostDateService.parseZone("1"), 3)
+        XCTAssertEqual(FrostDateService.parseZone("0"), 3)
+        XCTAssertEqual(FrostDateService.parseZone("999"), 10)
+    }
+
+    func testNonNumericInputReturnsNil() {
+        XCTAssertNil(FrostDateService.parseZone("abc"))
+        XCTAssertNil(FrostDateService.parseZone(""))
+        XCTAssertNil(FrostDateService.parseZone("   "))
+        XCTAssertNil(FrostDateService.parseZone("zone five"))
+    }
+
+    func testEffectiveZoneFallsBackToDefault() {
+        XCTAssertEqual(FrostDateService.effectiveZone("abc"), FrostDateService.defaultZone)
+        XCTAssertEqual(FrostDateService.effectiveZone(""), FrostDateService.defaultZone)
+        XCTAssertEqual(FrostDateService.effectiveZone("5b"), 5)
+    }
+
+    // MARK: Frost dates stay in a sane year
+
+    /// The bug that started this: zone "99" gave a first frost of
+    /// Sep 15 + 1,344 days (~2029) and a last frost in 2022 — absurd dates with
+    /// no feedback. Whatever is typed, the result must be a date near *now*.
+    ///
+    /// This deliberately does **not** assert last-frost-before-first-frost: the
+    /// two describe the upcoming growing season, so in December the "last spring
+    /// frost" is next April while the "first fall frost" is this December —
+    /// correctly so. An earlier version asserted that ordering and failed on
+    /// exactly it; the test was wrong, not the service.
+    func testFrostDatesStayWithinASaneWindowForAnyInput() throws {
+        let calendar = Calendar.current
+        let thisYear = calendar.component(.year, from: Date())
+
+        for input in ["3", "5", "5b", "10", "99", "abc", "", "1"] {
+            let spring = try XCTUnwrap(FrostDateService.lastSpringFrostDate(for: input))
+            let fall = try XCTUnwrap(FrostDateService.firstFallFrostDate(for: input))
+
+            let springYear = calendar.component(.year, from: spring)
+            let fallYear = calendar.component(.year, from: fall)
+
+            // Within a year of now, either side — the original bug was years out.
+            XCTAssertLessThan(abs(springYear - thisYear), 2,
+                              "last frost for \(input) landed in \(springYear)")
+            XCTAssertLessThan(abs(fallYear - thisYear), 2,
+                              "first frost for \(input) landed in \(fallYear)")
+
+            // The pair is one growing season or one winter apart depending on
+            // which side of the year "now" falls on. In December the two dates
+            // are ~46 days apart (this December → next February), which is the
+            // *winter*, not a short season. Bound the span rather than assume
+            // which of the two it is — an earlier version demanded 120…300 and
+            // failed on exactly that.
+            let gapDays = abs(calendar.dateComponents([.day], from: spring, to: fall).day ?? 0)
+            XCTAssertGreaterThan(gapDays, 30, "frost dates implausibly close for \(input)")
+            XCTAssertLessThan(gapDays, 330, "frost dates implausibly far apart for \(input)")
+        }
+    }
+
+    /// The doc comments used to claim zone 5 first frost = Oct 15 while the
+    /// formula produced Oct 13 (and zone 10: Jan 1 vs Dec 22). These pin the
+    /// table in the comments to the formula, so they can't drift again.
+    func testDocumentedFrostTableMatchesTheFormula() {
+        let calendar = Calendar.current
+        /// Tuples aren't `Equatable`, so compare as "M/D" strings.
+        func monthDay(_ date: Date) -> String {
+            let c = calendar.dateComponents([.month, .day], from: date)
+            return "\(c.month ?? 0)/\(c.day ?? 0)"
+        }
+
+        // Last spring frost, from the table on `lastSpringFrostDate`.
+        let spring: [Int: String] = [3: "5/15", 4: "5/1", 5: "4/17", 6: "4/3",
+                                     7: "3/20", 8: "3/6", 9: "2/20", 10: "2/6"]
+        for (zone, expected) in spring {
+            let date = FrostDateService.lastSpringFrostDate(for: "\(zone)")!
+            XCTAssertEqual(monthDay(date), expected, "zone \(zone) last frost")
+        }
+
+        // First fall frost, from the table on `firstFallFrostDate`.
+        let fall: [Int: String] = [3: "9/15", 4: "9/29", 5: "10/13", 6: "10/27",
+                                   7: "11/10", 8: "11/24", 9: "12/8", 10: "12/22"]
+        for (zone, expected) in fall {
+            let date = FrostDateService.firstFallFrostDate(for: "\(zone)")!
+            XCTAssertEqual(monthDay(date), expected, "zone \(zone) first frost")
+        }
+    }
+}

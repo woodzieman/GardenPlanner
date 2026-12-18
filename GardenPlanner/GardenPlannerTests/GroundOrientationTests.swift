@@ -200,7 +200,11 @@ final class GroundOrientationTests: XCTestCase {
     func testScanRoundTripsOrientation() throws {
         let o = GroundOrientation(tiltDegrees: 8.5, aspectDegrees: 202.5, hasNorthReference: true,
                                   normal: [0.1, 0.99, -0.38])
-        let scan = try Scan(heightmapData: [0.1, 0.2], boundary: [[0, 0], [1, 0], [1, 1]], orientation: o)
+        // Two samples is not a perfect square, so the grid resolution has to be
+        // stated explicitly — `encode` refuses to guess one (audit §A7). This
+        // also exercises the explicit-resolution path every real scan uses.
+        let scan = try Scan(heightmapData: [0.1, 0.2], boundary: [[0, 0], [1, 0], [1, 1]],
+                            gridCols: 2, gridRows: 1, orientation: o)
         let decoded = try XCTUnwrap(scan.groundOrientation)
         XCTAssertEqual(decoded.tiltDegrees, 8.5)
         XCTAssertEqual(decoded.aspectDegrees ?? -1, 202.5)
