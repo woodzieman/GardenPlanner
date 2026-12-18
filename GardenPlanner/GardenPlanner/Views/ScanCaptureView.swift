@@ -68,8 +68,31 @@ struct ScanCaptureView: View {
                 // Status
                 statusLabel
 
+                // Audit §A4 recovery path: camera access denied/restricted —
+                // send the user where they can fix it instead of a dead end.
+                if scanner.cameraPermissionDenied {
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        Label("Open Settings", systemImage: "gearshape")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityLabel("Open Settings to allow camera access")
+                }
+
                 if let orientation = scanner.groundOrientation {
                     orientationCard(orientation)
+                }
+
+                // Scan geometry renderer (audit §A6): the boundary + heightmap
+                // used to be computed, persisted, and CloudKit-synced without
+                // any view ever displaying them; this is where they surface.
+                if let map = scanner.processedMap {
+                    ScanGeometryPreview(boundary: map.boundary, heightmap: map.heightmap)
                 }
 
                 if let message = saveMessage {
@@ -182,14 +205,23 @@ struct ScanCaptureView: View {
             return
         }
 
-        let scan = Scan(
-            capturedDate: Date(),
-            meshURL: nil,
-            heightmapData: map.heightmap,
-            boundary: map.boundary,
-            orientation: map.orientation,
-            processed: true
-        )
+        let scan: Scan
+        do {
+            // Encoding is throwing now (audit §A7): a geometry blob that
+            // failed to encode must not masquerade as a saved scan.
+            scan = try Scan(
+                capturedDate: Date(),
+                heightmapData: map.heightmap,
+                boundary: map.boundary,
+                orientation: map.orientation,
+                processed: true
+            )
+        } catch {
+            saveMessageIsError = true
+            saveMessage = "Scan geometry could not be encoded: \(error.localizedDescription)"
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            return
+        }
         // Remember the pre-scan state so a failed save can be rolled back exactly.
         let previousScans = target.scans
         let previousScanDate = target.lastScanDate
@@ -366,11 +398,142 @@ struct ARViewRepresentable: UIViewRepresentable {
     let arView: ARView
 
     func makeUIView(context: Context) -> ARView {
-        arView.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 280)
+        // SwiftUI sizes this view to the representable's frame; the old
+        // UIScreen.main-based initial rect was deprecated and wrong in
+        // multi-scene contexts (audit §E5). Autoresizing keeps the ARView
+        // matched to whatever layout gives it.
+        arView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         return arView
     }
 
     func updateUIView(_ uiView: ARView, context: Context) {}
+}
+
+// MARK: - Scan geometry preview (audit §A6)
+
+/// Top-down rendering of a processed scan: an elevation heat grid with the
+/// convex-hull boundary outlined on top.
+///
+/// The heightmap + boundary used to be computed, persisted, and
+/// CloudKit-synced without any view ever displaying them (audit §A6) — this
+/// is the renderer. Scan-local coordinates are correct here: the geometry
+/// belongs to this scan's ground frame, not to the garden plan.
+struct ScanGeometryPreview: View {
+    let boundary: [[Double]]
+    let heightmap: [Float]
+
+    /// Side length of the height grid (`computeHeightmap` uses 64); derived,
+    /// not hard-coded.
+    private var gridEdge: Int {
+        heightmap.isEmpty ? 0 : Int(Double(heightmap.count).squareRoot().rounded())
+    }
+
+    /// Boundary bounds in projected ground coordinates (normalized overlay space).
+    private var boundaryRect: CGRect {
+        var minX = Double.greatestFiniteMagnitude, maxX = -Double.greatestFiniteMagnitude
+        var minY = Double.greatestFiniteMagnitude, maxY = -Double.greatestFiniteMagnitude
+        for p in boundary where p.count >= 2 {
+            minX = min(minX, p[0]); maxX = max(maxX, p[0])
+            minY = min(minY, p[1]); maxY = max(maxY, p[1])
+        }
+        guard minX < maxX, minY < maxY else { return CGRect(x: 0, y: 0, width: 1, height: 1) }
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+
+    var body: some View {
+        let rect = boundaryRect
+        let points = boundary.filter { $0.count >= 2 }
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Scanned ground", systemImage: "square.dashed")
+                .font(.subheadline.weight(.semibold))
+
+            Canvas { ctx, size in
+                // Elevation heat grid.
+                if gridEdge > 0, let ui = Self.elevationImage(heightmap, edge: gridEdge) {
+                    let resolved = ctx.resolve(Image(uiImage: ui))
+                    ctx.draw(resolved, in: CGRect(origin: .zero, size: size))
+                }
+                // Convex-hull boundary (dark halo + white line so it reads
+                // against any heat color). Both overlays share the same
+                // normalized mapping, so they stay aligned.
+                guard points.count >= 2 else { return }
+                var path = Path()
+                for (i, p) in points.enumerated() {
+                    let pt = CGPoint(
+                        x: CGFloat((p[0] - rect.minX) / rect.width) * size.width,
+                        // Flip: +z' runs up the screen, matching the image.
+                        y: (1 - CGFloat((p[1] - rect.minY) / rect.height)) * size.height
+                    )
+                    if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+                }
+                path.closeSubpath()
+                ctx.stroke(path, with: .color(.black.opacity(0.5)), lineWidth: 4)
+                ctx.stroke(path, with: .color(.white), lineWidth: 1.5)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 170)
+            .background(Color.black.opacity(0.85))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+
+            Text("Boundary and elevation from this scan, top-down in scan coordinates.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(10)
+        .background(Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Scanned ground map"))
+        .accessibilityValue(Text("\(points.count) boundary vertices, \(heightmap.count) elevation samples"))
+    }
+
+    /// Height grid → heat-ramp UIImage (green → amber → red with elevation;
+    /// cells at or below the ground plane stay dark). Pure and testable.
+    static func elevationImage(_ grid: [Float], edge: Int) -> UIImage? {
+        guard edge > 0, grid.count == edge * edge else { return nil }
+        let maxH = grid.max() ?? 0
+        guard maxH > 0 else { return nil }
+
+        let pixels = UnsafeMutablePointer<UInt8>.allocate(capacity: edge * edge * 4)
+        defer { pixels.deallocate() }
+        for gz in 0..<edge {
+            for gx in 0..<edge {
+                let h = grid[gz * edge + gx]
+                // Row (edge-1-gz): +z' points up the screen, matching the
+                // boundary overlay's flip.
+                let o = ((edge - 1 - gz) * edge + gx) * 4
+                guard h > 0 else {
+                    pixels[o] = 24; pixels[o + 1] = 28; pixels[o + 2] = 24; pixels[o + 3] = 255
+                    continue
+                }
+                let t = min(1.0, Double(h) / Double(maxH))
+                let (r, g, b) = ramp(t)
+                pixels[o] = r; pixels[o + 1] = g; pixels[o + 2] = b; pixels[o + 3] = 255
+            }
+        }
+
+        guard let provider = CGDataProvider(data: Data(bytes: pixels, count: edge * edge * 4) as CFData),
+              let cg = CGImage(width: edge, height: edge, bitsPerComponent: 8, bitsPerPixel: 32,
+                               bytesPerRow: edge * 4, space: CGColorSpaceCreateDeviceRGB(),
+                               bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                               provider: provider, decode: nil, shouldInterpolate: true,
+                               intent: .defaultIntent)
+        else { return nil }
+        return UIImage(cgImage: cg)
+    }
+
+    /// green (#2E7D32) → amber (#F9A825) → red (#C62828) two-segment lerp.
+    private static func ramp(_ t: Double) -> (UInt8, UInt8, UInt8) {
+        if t < 0.5 {
+            let u = t / 0.5
+            return (UInt8(46 + Double(249 - 46) * u),
+                    UInt8(125 + Double(168 - 125) * u),
+                    UInt8(50 + Double(37 - 50) * u))
+        }
+        let u = (t - 0.5) / 0.5
+        return (UInt8(249 + Double(198 - 249) * u),
+                UInt8(168 + Double(40 - 168) * u),
+                UInt8(37 + Double(40 - 37) * u))
+    }
 }
 
 // G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.

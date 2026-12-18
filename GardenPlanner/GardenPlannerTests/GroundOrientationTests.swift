@@ -200,7 +200,7 @@ final class GroundOrientationTests: XCTestCase {
     func testScanRoundTripsOrientation() throws {
         let o = GroundOrientation(tiltDegrees: 8.5, aspectDegrees: 202.5, hasNorthReference: true,
                                   normal: [0.1, 0.99, -0.38])
-        let scan = Scan(heightmapData: [0.1, 0.2], boundary: [[0, 0], [1, 0], [1, 1]], orientation: o)
+        let scan = try Scan(heightmapData: [0.1, 0.2], boundary: [[0, 0], [1, 0], [1, 1]], orientation: o)
         let decoded = try XCTUnwrap(scan.groundOrientation)
         XCTAssertEqual(decoded.tiltDegrees, 8.5)
         XCTAssertEqual(decoded.aspectDegrees ?? -1, 202.5)
@@ -210,8 +210,8 @@ final class GroundOrientationTests: XCTestCase {
         XCTAssertEqual(scan.boundary?.count, 3)
     }
 
-    func testScanWithoutOrientation() {
-        let scan = Scan(heightmapData: [0.1], boundary: [[0, 0], [1, 0], [1, 1]])
+    func testScanWithoutOrientation() throws {
+        let scan = try Scan(heightmapData: [0.1], boundary: [[0, 0], [1, 0], [1, 1]])
         XCTAssertNil(scan.groundOrientation)
     }
 

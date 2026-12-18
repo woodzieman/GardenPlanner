@@ -1,0 +1,401 @@
+import Foundation
+import os
+import ARKit
+import simd
+import CoreVideo
+
+// MARK: - Capture gate
+
+/// One-shot latch between "start" and "stop": opened by `startCapture`,
+/// closed exactly once by `stopCapture`/`cancelCapture`.
+///
+/// ARKit delivers frames on its own delegate queue. Without a latch, a frame
+/// can be mid-`Task { await collector.add(...) }` when stop fires, so its
+/// points land in the collector *after* the cloud was published —
+/// `pointCloud` and the actor then disagree, and the next capture inherits a
+/// dirty accumulator (the §3.2 "stale scan" class of bug).
+///
+/// Thread-safe via `os_unfair_lock` (NOT `NSLock` — `unfairLock.lock()` can
+/// deadlock when re-entered on some paths). Non-isolated `@unchecked
+/// Sendable` so the ARKit delegate callbacks and the collector actor can
+/// both touch it without tripping Swift 6 strict-concurrency isolation.
+final class CaptureGate: @unchecked Sendable {
+    private let lock = os_unfair_lock_t.allocate(capacity: 1)
+    /// Named `latched`, not `open`: a stored `open` collides with the
+    /// `open()` method below and Swift rejects the redeclaration.
+    private var latched = false
+
+    init() {
+        lock.initialize(to: os_unfair_lock())
+    }
+
+    deinit {
+        lock.deinitialize(count: 1)
+    }
+
+    func open() {
+        os_unfair_lock_lock(lock)
+        latched = true
+        os_unfair_lock_unlock(lock)
+    }
+
+    /// Idempotent; returns whether this call actually flipped it closed.
+    @discardableResult
+    func close() -> Bool {
+        os_unfair_lock_lock(lock)
+        defer { os_unfair_lock_unlock(lock) }
+        guard latched else { return false }
+        latched = false
+        return true
+    }
+
+    var isOpen: Bool {
+        os_unfair_lock_lock(lock)
+        defer { os_unfair_lock_unlock(lock) }
+        return latched
+    }
+}
+
+// MARK: - Coalescing frame slot (audit §C2)
+
+/// Bounded hand-off between the ARSession delegate queue and the serial
+/// collector.
+///
+/// The pre-audit pipeline spawned an unstructured `Task` per frame — ~60
+/// allocations a second, no cancellation handle, and no backpressure, so a
+/// slow collector grew an unbounded queue of pending appends. Frames are
+/// interchangeable for a point cloud, so when the collector is behind the
+/// newest frame simply REPLACES the pending one: bounded memory, bounded
+/// latency, and dropping the oldest frame costs coverage density, never
+/// correctness. The collector additionally re-checks `CaptureGate` inside
+/// `add` (audit §C2's in-flight-Task race).
+final class CoalescingFrameSlot: @unchecked Sendable {
+    private let lock = NSLock()
+    private var pending: [SIMD3<Float>]?
+
+    func replace(with points: [SIMD3<Float>]) {
+        lock.lock()
+        pending = points
+        lock.unlock()
+    }
+
+    /// Take the newest pending batch, if any.
+    func take() -> [SIMD3<Float>]? {
+        lock.lock()
+        defer { lock.unlock() }
+        let next = pending
+        pending = nil
+        return next
+    }
+}
+
+// MARK: - Collector
+
+/// Serializes the per-frame world-space point append.
+///
+/// A `Task`-per-frame pipeline races: two frames' appends can interleave and
+/// produce a torn count, or a stop-triggered `Task` can read `points` while
+/// another is mid-append. Routing every append through one actor makes the
+/// accumulator single-writer by construction, and its `isFull` latch is the
+/// one place the point budget is enforced.
+///
+/// 2026-12-17 audit remediation:
+/// - §A1: `defaultMaxPoints` raised 30k → 300k (30k filled in under a second
+///   of walking at the default stride, so a scan could never cover a
+///   garden), plus optional voxel dedup so re-walked ground doesn't re-append
+///   the same surface (§F4).
+/// - §C2: the optional `gate` is re-checked INSIDE `add`, on the actor's
+///   executor — an append that begins after `stopCapture` closed the gate is
+///   dropped, and one already executing completes before the drain (actor
+///   serialization), so nothing can land in the collector after the cloud is
+///   published.
+actor PointCloudCollector {
+    /// Hard cap on stored points so ARKit can't balloon memory mid-scan.
+    /// Raised from 30 000 (audit §A1): at the default stride a full depth
+    /// frame contributes ~1 000 points, so 30k filled in under a second of
+    /// walking. 300k ≈ 3.6 MB of `SIMD3<Float>` — with voxel dedup below,
+    /// minutes of continuous walking on a full LiDAR device, long enough to
+    /// cover a garden.
+    static let defaultMaxPoints = 300_000
+    /// Voxel edge (meters) for spatial dedup (audit §A1/§F4): at most one
+    /// point per ~5 cm cell survives, so walking back over already-scanned
+    /// ground doesn't re-append the same surface and the cap fills with
+    /// coverage, not duplicates. 0 disables dedup.
+    static let defaultVoxelCellSize: Float = 0.05
+    /// Throttles `onProgress` to at most one call per interval. The collector
+    /// is an actor; calling the handler directly would run it on the actor
+    /// executor, so `LiDARScanner` hands over a `@MainActor`-hop wrapper
+    /// instead.
+    static let defaultPublishInterval: TimeInterval = 0.25
+
+    private(set) var points: [SIMD3<Float>] = []
+    private(set) var isFull = false
+
+    private let maxPoints: Int
+    private let publishInterval: TimeInterval
+    private let voxelCellSize: Float
+    /// Occupied voxel cells for dedup — touched only on the actor's executor,
+    /// so no extra locking is needed.
+    private var seenVoxels: Set<VoxelCell> = []
+    /// Capture latch, re-checked inside `add` (audit §C2).
+    private let gate: CaptureGate?
+    private var lastPublish: TimeInterval = 0
+
+    var onProgress: (@Sendable (Double, Bool) -> Void)?
+
+    init(maxPoints: Int = PointCloudCollector.defaultMaxPoints,
+         publishInterval: TimeInterval = PointCloudCollector.defaultPublishInterval,
+         voxelCellSize: Float = 0,
+         gate: CaptureGate? = nil) {
+        self.maxPoints = maxPoints
+        self.publishInterval = publishInterval
+        self.voxelCellSize = voxelCellSize
+        self.gate = gate
+    }
+
+    /// Wire up the progress callback. Must be called before the first `add`
+    /// so a fresh scan starts from zero, not from a stale fraction.
+    func setProgressHandler(_ handler: (@Sendable (Double, Bool) -> Void)?) {
+        onProgress = handler
+    }
+
+    /// Append one frame's world-space points. Honors `isFull` and the capture
+    /// gate, then throttles the progress publish.
+    func add(_ batch: [SIMD3<Float>]) {
+        guard !batch.isEmpty else { return }
+        guard !isFull else { return }
+        // Gate re-checked INSIDE the actor (audit §C2): an append that
+        // starts after `stopCapture` closed the gate is dropped; one already
+        // executing completes before the drain, so no point can land in the
+        // collector after the cloud is published.
+        if let gate, !gate.isOpen { return }
+
+        for p in batch {
+            guard points.count < maxPoints else { break }
+            if voxelCellSize > 0 {
+                let cell = VoxelCell(p, edge: voxelCellSize)
+                guard !seenVoxels.contains(cell) else { continue }
+                seenVoxels.insert(cell)
+            }
+            points.append(p)
+        }
+
+        if points.count >= maxPoints {
+            isFull = true
+            publish(force: true)
+        } else {
+            publish(force: false)
+        }
+    }
+
+    /// Reset for a fresh scan, clearing every latch. Called by `startCapture`.
+    func reset() {
+        points.removeAll(keepingCapacity: true)
+        isFull = false
+        seenVoxels.removeAll(keepingCapacity: false)
+        lastPublish = 0
+    }
+
+    /// Return the accumulated points and clear — the stop-capture handoff.
+    func drain() -> [SIMD3<Float>] {
+        defer { reset() }
+        return points
+    }
+
+    /// Fill fraction (0...1) of the point budget.
+    var fillFraction: Double {
+        guard maxPoints > 0 else { return 0 }
+        return min(1.0, Double(points.count) / Double(maxPoints))
+    }
+
+    private func publish(force: Bool) {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard force || (now - lastPublish) >= publishInterval else { return }
+        lastPublish = now
+        onProgress?(fillFraction, isFull)
+    }
+}
+
+// MARK: - Voxel cell
+
+/// Quantized voxel key: at most one point per `edge`-meter cube (audit §F4).
+/// First point seen in a cell wins, so re-walked ground doesn't re-append the
+/// same surface and the point budget fills with coverage instead of
+/// duplicates.
+struct VoxelCell: Hashable {
+    let x: Int32
+    let y: Int32
+    let z: Int32
+
+    init(_ p: SIMD3<Float>, edge: Float) {
+        x = Self.quantized(p.x, edge)
+        y = Self.quantized(p.y, edge)
+        z = Self.quantized(p.z, edge)
+    }
+
+    /// Nearest-cell quantization. `DepthUnprojection` already rejects
+    /// non-finite inputs, and garden-scale scans stay many orders of
+    /// magnitude inside Int32 at 5 cm (±107 000 km); the guard is belt and
+    /// suspenders so a pathological input can never trap the conversion.
+    private static func quantized(_ v: Float, _ edge: Float) -> Int32 {
+        let r = (v / edge).rounded()
+        guard r.isFinite, abs(r) <= 2_000_000_000 else { return 0 }
+        return Int32(r)
+    }
+}
+
+// MARK: - Depth unprojection
+
+/// Turns a scene-depth `CVPixelBuffer` into world-space points using the
+/// camera's projection matrix (the ARKit `unprojectPoint` math, hand-rolled
+/// so it stays unit-testable without an `ARFrame`).
+enum DepthUnprojection {
+    /// Unproject depth pixels into world coordinates.
+    ///
+    /// `cameraTransform` is `frame.camera.transform` — the camera-to-world
+    /// matrix — applied AFTER building the camera-space point, matching
+    /// `ARCamera.unprojectPoint`.
+    ///
+    /// Stride sampling: when the buffer is wider than `width`, only every
+    /// `stride`-th pixel is read to keep the per-frame point count bounded.
+    ///
+    /// 2026-12-17 audit remediation (§C3): the base address is now read under
+    /// `CVPixelBufferLockBaseAddress(.readOnly)` (as ARKit's own samples do),
+    /// the pixel format is guarded instead of assumed, and the row stride is
+    /// derived from `MemoryLayout<Float>` rather than a hard-coded 4 bytes.
+    static func worldPoints(depthMap: CVPixelBuffer,
+                            projectionMatrix: simd_float4x4,
+                            cameraTransform: simd_float4x4) -> [SIMD3<Float>] {
+        // Depth is 32-bit float meters; fail loudly (empty batch) on a format
+        // change rather than reading garbage. 'fdep' is what ARKit scene
+        // depth delivers; 'L00f' is the bare 32-bit-float layout the unit
+        // tests synthesize (the 'fdep' + IOSurface combination fails to
+        // allocate on the iOS 27 simulator — audit §B1).
+        let format = CVPixelBufferGetPixelFormatType(depthMap)
+        guard format == kCVPixelFormatType_DepthFloat32
+            || format == kCVPixelFormatType_OneComponent32Float else { return [] }
+
+        let width = CVPixelBufferGetWidth(depthMap)
+        let height = CVPixelBufferGetHeight(depthMap)
+
+        // Lock read-only around the pixel access (audit §C3).
+        guard CVPixelBufferLockBaseAddress(depthMap, .readOnly) == kCVReturnSuccess,
+              let base = CVPixelBufferGetBaseAddress(depthMap) else { return [] }
+        defer { CVPixelBufferUnlockBaseAddress(depthMap, .readOnly) }
+
+        let rowFloats = CVPixelBufferGetBytesPerRow(depthMap) / MemoryLayout<Float>.size
+        guard width > 0, height > 0, rowFloats >= width else { return [] }
+
+        let basePtr = base.assumingMemoryBound(to: Float.self)
+
+        // Stride sampling — keep the per-frame point count bounded.
+        // `stepX`/`stepY`, not `stride`: a local named `stride` shadows the
+        // standard-library `stride(from:to:by:)` and the loops below then try
+        // to *call* an Int.
+        let stepX = max(1, width / 32)
+        let stepY = max(1, height / 32)
+
+        var worldPoints: [SIMD3<Float>] = []
+        worldPoints.reserveCapacity((width / stepX) * (height / stepY))
+
+        for y in Swift.stride(from: 0, to: height, by: stepY) {
+            for x in Swift.stride(from: 0, to: width, by: stepX) {
+                let z = basePtr[y * rowFloats + x]
+                guard z.isFinite, z > 0.001, z < 25 else { continue }
+
+                // Normalized device coords (ARKit depth: [0,1] over the full frame).
+                let nx = Float(x) / Float(width - 1)
+                let ny = Float(y) / Float(height - 1)
+
+                // Build the camera-space ray from the projection matrix.
+                let clip = SIMD4<Float>(
+                    (2 * nx - 1) * z,
+                    (1 - 2 * ny) * z,
+                    -z,
+                    -1
+                )
+                let camPoint = projectionMatrix.inverse * clip
+                guard abs(camPoint.w) > 0.0001 else { continue }
+                let cameraSpace = SIMD3<Float>(camPoint.x / camPoint.w,
+                                               camPoint.y / camPoint.w,
+                                               camPoint.z / camPoint.w)
+
+                // Transform to world space.
+                let worldPoint = cameraTransform * SIMD4<Float>(cameraSpace, 1)
+                let wp = SIMD3<Float>(worldPoint.x, worldPoint.y, worldPoint.z)
+                guard wp.x.isFinite, wp.y.isFinite, wp.z.isFinite else { continue }
+
+                worldPoints.append(wp)
+            }
+        }
+
+        return worldPoints
+    }
+}
+
+// MARK: - ARSession forwarder
+
+/// Nonisolated forwarder for `ARSession` callbacks.
+///
+/// `@Observable` isolates `LiDARScanner` to the main actor; storing a closure
+/// that touches it in a plain `let` would capture a non-Sendable value
+/// across isolation. `@ObservationIgnored` excludes the property from
+/// observation, and this `@unchecked Sendable` box — holding only a
+/// `@Sendable` closure — lets the ARKit delegate queue reach the main actor
+/// without tripping strict concurrency.
+///
+/// 2026-12-17 audit remediation:
+/// - §A3: every callback is FORWARDED to `chainedDelegate` — the session
+///   delegate that existed before capture took over (RealityKit's `ARView`
+///   manages its own session delegate for rendering) — so the viewfinder
+///   keeps working while we capture, instead of the two owners fighting over
+///   the session. The scanner restores it on stop/cancel.
+/// - §A4: `session(_:didFailWithError:)` is now implemented. It wasn't
+///   before, so a denied camera permission or a dead session left the UI
+///   stuck on "Scanning…" forever with zero points.
+final class LiDARSessionForwarder: NSObject, ARSessionDelegate {
+    private let onFrame: @Sendable (ARFrame) -> Void
+    private let onFailure: (@Sendable (Error) -> Void)?
+
+    /// The session delegate that existed before capture took over (audit
+    /// §A3). Weak: it's owned by `ARView`/the session, not by us.
+    weak var chainedDelegate: ARSessionDelegate?
+
+    init(onFrame: @escaping @Sendable (ARFrame) -> Void,
+         onFailure: (@Sendable (Error) -> Void)? = nil) {
+        self.onFrame = onFrame
+        self.onFailure = onFailure
+        super.init()
+    }
+
+    func session(_ session: ARSession, didUpdate frame: ARFrame) {
+        onFrame(frame)
+        chainedDelegate?.session?(session, didUpdate: frame)
+    }
+
+    /// ARKit reports camera/tracking failures here (audit §A4).
+    func session(_ session: ARSession, didFailWithError error: Error) {
+        onFailure?(error)
+        chainedDelegate?.session?(session, didFailWithError: error)
+    }
+
+    func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
+        chainedDelegate?.session?(session, didAdd: anchors)
+    }
+
+    func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
+        chainedDelegate?.session?(session, didUpdate: anchors)
+    }
+
+    func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
+        chainedDelegate?.session?(session, didRemove: anchors)
+    }
+
+    func sessionWasInterrupted(_ session: ARSession) {
+        chainedDelegate?.sessionWasInterrupted?(session)
+    }
+
+    func sessionInterruptionEnded(_ session: ARSession) {
+        chainedDelegate?.sessionInterruptionEnded?(session)
+    }
+}

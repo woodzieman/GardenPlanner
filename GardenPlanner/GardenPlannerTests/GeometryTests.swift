@@ -35,22 +35,22 @@ final class GeometryTests: XCTestCase {
     // MARK: - Scan boundary area + CloudKit geometry blob
 
     func testScanBoundaryAreaRoundTripsThroughBlob() throws {
-        let scan = Scan(heightmapData: [1, 2, 3, 4], boundary: [[0, 0], [3, 0], [3, 4], [0, 4]])
+        let scan = try Scan(heightmapData: [1, 2, 3, 4], boundary: [[0, 0], [3, 0], [3, 4], [0, 4]])
         XCTAssertEqual(try XCTUnwrap(scan.boundaryArea), 12.0, accuracy: 1e-9)
         // Geometry survives the CloudKit-safe Data blob encode/decode.
         XCTAssertEqual(scan.heightmap, [1, 2, 3, 4])
         XCTAssertEqual(scan.boundary?.count, 4)
     }
 
-    func testScanBoundaryAreaNilWhenMissingOrDegenerate() {
-        XCTAssertNil(Scan().boundaryArea)
-        XCTAssertNil(Scan(heightmapData: [1], boundary: [[0, 0], [1, 1]]).boundaryArea)
+    func testScanBoundaryAreaNilWhenMissingOrDegenerate() throws {
+        XCTAssertNil(try Scan().boundaryArea)
+        XCTAssertNil(try Scan(heightmapData: [1], boundary: [[0, 0], [1, 1]]).boundaryArea)
     }
 
-    func testCloudKitGeometryRoundTrip() {
+    func testCloudKitGeometryRoundTrip() throws {
         let hm: [Float] = [0.5, -1.25, 3, 0]
         let bd: [[Double]] = [[0, 0], [1, 0], [0.5, 1]]
-        let data = CloudKitGeometry.encode(heightmap: hm, boundary: bd)
+        let data = try CloudKitGeometry.encode(heightmap: hm, boundary: bd)
         XCTAssertEqual(CloudKitGeometry.heightmap(from: data), hm)
         XCTAssertEqual(CloudKitGeometry.boundary(from: data), bd)
     }

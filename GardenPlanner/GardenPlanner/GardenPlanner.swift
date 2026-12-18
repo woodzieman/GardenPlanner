@@ -19,19 +19,35 @@ struct GardenPlannerApp: App {
 // MARK: - SwiftData + CloudKit
 
 extension GardenPlannerApp {
+    /// What building the container actually produced: the store plus which
+    /// degradation tiers tripped along the way. Computed ONCE at first
+    /// access and read by `AppState` as pure computed properties (audit
+    /// §E3 — no mutable global, no `nonisolated(unsafe)`).
+    struct ContainerSetup {
+        let container: ModelContainer
+        /// CloudKit container failed → local-only storage (GUI #18).
+        let cloudKitDegraded: Bool
+        /// Even on-disk stores failed → in-memory, session-only (audit §E2).
+        let storageDegraded: Bool
+    }
+
     /// A single CloudKit-enabled container that syncs *all* models to each user's
     /// private CloudKit database — full-content sync. This replaces the old
     /// garden-names-only SyncRepository (see CODE_AUDIT §5.1/§5.6).
-    static let modelContainer: ModelContainer = {
+    static let containerSetup: ContainerSetup = {
         // `cloudKitDatabase: .private(...)` opts every registered model into automatic
         // CloudKit sync against the app's own private database (no public account).
         let config = ModelConfiguration(cloudKitDatabase: .private("iCloud.com.josephwoods.GardenPlanner"))
         do {
-            return try ModelContainer(
-                for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
-                SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
-                HarvestRecord.self, PlanBlock.self,
-                configurations: config
+            return ContainerSetup(
+                container: try ModelContainer(
+                    for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                    SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                    HarvestRecord.self, PlanBlock.self,
+                    configurations: config
+                ),
+                cloudKitDegraded: false,
+                storageDegraded: false
             )
         } catch {
             // Never crash-loop at launch (audit 2026-12-16 §3.2). Degrade to a
@@ -39,13 +55,16 @@ extension GardenPlannerApp {
             // running and local data is intact for when sync is fixed.
             // GUI #18: surface the fallback instead of failing silently — the
             // Gardens tab banner and Settings → Sync read this flag.
-            AppState.cloudKitSyncDegraded = true
             NSLog("GardenPlanner: CloudKit container failed (\(error.localizedDescription)) — falling back to local-only storage")
             do {
-                return try ModelContainer(
-                    for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
-                    SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
-                    HarvestRecord.self, PlanBlock.self
+                return ContainerSetup(
+                    container: try ModelContainer(
+                        for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                        SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                        HarvestRecord.self, PlanBlock.self
+                    ),
+                    cloudKitDegraded: true,
+                    storageDegraded: false
                 )
             } catch {
                 // The failed CloudKit attempt can leave default.store carrying
@@ -57,19 +76,47 @@ extension GardenPlannerApp {
                 // issue (HANDOFF top priority) is fixed.
                 NSLog("GardenPlanner: default store unusable (\(error.localizedDescription)) — creating isolated fallback store")
                 do {
-                    return try ModelContainer(
-                        for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
-                        SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
-                        HarvestRecord.self, PlanBlock.self,
-                        configurations: ModelConfiguration("LocalFallback", cloudKitDatabase: .none)
+                    return ContainerSetup(
+                        container: try ModelContainer(
+                            for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                            SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                            HarvestRecord.self, PlanBlock.self,
+                            configurations: ModelConfiguration("LocalFallback", cloudKitDatabase: .none)
+                        ),
+                        cloudKitDegraded: true,
+                        storageDegraded: false
                     )
                 } catch {
-                    // A genuinely corrupt/unbuildable local store is unrecoverable.
-                    fatalError("Failed to build local ModelContainer: \(error.localizedDescription)")
+                    // Tier 4 (audit §E2): in-memory store. Building an
+                    // `isStoredInMemoryOnly` container does no disk or CloudKit
+                    // I/O, so this tier cannot fail in practice — a degraded
+                    // (session-only) app with a visible banner beats the old
+                    // crash-loop-at-launch.
+                    NSLog("GardenPlanner: local stores unusable (\(error.localizedDescription)) — falling back to in-memory storage; data will NOT persist")
+                    do {
+                        return ContainerSetup(
+                            container: try ModelContainer(
+                                for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
+                                SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
+                                HarvestRecord.self, PlanBlock.self,
+                                configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+                            ),
+                            cloudKitDegraded: true,
+                            storageDegraded: true
+                        )
+                    } catch {
+                        // Unreachable: an in-memory container has no I/O to
+                        // fail on. If SwiftData itself is broken, no
+                        // configuration would have worked — surface the launch
+                        // failure once instead of looping.
+                        fatalError("ModelContainer unavailable even in-memory: \(error.localizedDescription)")
+                    }
                 }
             }
         }
     }()
+
+    static let modelContainer: ModelContainer = containerSetup.container
 }
 
 // MARK: - Root Navigation
@@ -247,7 +294,10 @@ struct GardenListView: View {
             // Audit §5.2 (remainder): the plant-database fallback now gets the
             // same visible treatment as the CloudKit one, not just a settings row.
             .safeAreaInset(edge: .top, spacing: 0) {
-                if AppState.cloudKitSyncDegraded {
+                if AppState.storageDegraded {
+                    // Audit §E2: session-only storage — say so plainly.
+                    StorageDegradedBanner()
+                } else if AppState.cloudKitSyncDegraded {
                     CloudKitDegradedBanner()
                 }
                 if PlantDatabaseService.isDegraded {
@@ -712,9 +762,17 @@ extension UnitSystem {
 
 struct AppState {
     /// True when the CloudKit-enabled ModelContainer failed validation and the
-    /// app fell back to local-only storage (GUI #18). Written once during
-    /// container initialization; read by the Gardens banner and Settings → Sync.
-    nonisolated(unsafe) static var cloudKitSyncDegraded = false
+    /// app fell back to local-only storage (GUI #18). Read by the Gardens
+    /// banner and Settings → Sync. A pure computed view of the one-time
+    /// container setup — no mutable global state (audit §E3: the old
+    /// `nonisolated(unsafe) static var` was only ever written from the
+    /// container closure, so it never needed to be writable at all).
+    static var cloudKitSyncDegraded: Bool { GardenPlannerApp.containerSetup.cloudKitDegraded }
+
+    /// True when even the on-disk stores failed and the app is running on an
+    /// in-memory container (audit §E2): nothing persists beyond this session.
+    /// The Gardens banner says so plainly.
+    static var storageDegraded: Bool { GardenPlannerApp.containerSetup.storageDegraded }
     
     /// G-12: re-validate the CloudKit container without relaunching. Builds a
     /// throwaway in-memory container against the same private database — the

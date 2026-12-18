@@ -11,7 +11,7 @@ import simd
 /// (Apple, `ARWorldAlignment.gravityAndHeading`). With `.gravity`-only
 /// alignment (non-LiDAR fallback) Y is still up but compass directions are
 /// unknown: `aspectDegrees` is nil and `hasNorthReference` is false.
-struct GroundOrientation: Codable, Equatable {
+struct GroundOrientation: Codable, Equatable, Sendable {
     /// Angle between the ground-plane normal and vertical, in degrees (0 = flat).
     var tiltDegrees: Double
     /// Compass bearing (0..<360, true north = 0) of the steepest downhill

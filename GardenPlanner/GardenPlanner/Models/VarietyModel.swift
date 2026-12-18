@@ -326,7 +326,6 @@ class Scan: Identifiable {
     // CloudKit does not support unique constraints; UUIDs are already globally unique.
     var id: UUID = UUID()
     var capturedDate: Date = Date()
-    var meshURL: String?   // Local URL to saved .reality file
 
     // Geometry is stored as a single CloudKit-syncable Data blob so it does not
     // block NSPersistentCloudKitContainer (arbitrary-size arrays are problematic).
@@ -339,25 +338,30 @@ class Scan: Identifiable {
     
     @Relationship(inverse: \Garden.scans) var garden: Garden?
     
+    /// Throwing (audit §A7): an encode failure used to store empty `Data`
+    /// that decoded as "this scan has no geometry" — indistinguishable from
+    /// a scan without geometry, while the save still reported success.
+    /// Callers surface the failure instead (see `ScanCaptureView.saveScan`).
+    ///
+    /// (`meshURL` was removed in the same pass — audit §E4: nothing ever
+    /// wrote or read it; it was a dead attribute in every synced record.)
     init(
         id: UUID = UUID(),
         capturedDate: Date = Date(),
-        meshURL: String? = nil,
         heightmapData: [Float]? = nil,
         boundary: [[Double]]? = nil,
         orientation: GroundOrientation? = nil,
         processed: Bool = false
-    ) {
+    ) throws {
         self.id = id
         self.capturedDate = capturedDate
-        self.meshURL = meshURL
         self.processed = processed
         // Persist geometry (heightmap + boundary) as a single Data blob.
         if let heightmapData, let boundary {
-            self.geometryData = CloudKitGeometry.encode(heightmap: heightmapData, boundary: boundary)
+            self.geometryData = try CloudKitGeometry.encode(heightmap: heightmapData, boundary: boundary)
         }
         if let orientation {
-            self.orientationData = try? PropertyListEncoder().encode(orientation)
+            self.orientationData = try PropertyListEncoder().encode(orientation)
         }
     }
 
@@ -385,9 +389,13 @@ class Scan: Identifiable {
 
 internal enum CloudKitGeometry {
     /// Encodes heightmap + boundary into a single CloudKit-safe Data blob.
-    static func encode(heightmap: [Float], boundary: [[Double]]) -> Data {
+    ///
+    /// Throws on encode failure (audit §A7) — callers decide what a failure
+    /// means; it never silently degrades to empty `Data` that decodes as
+    /// "this scan has no geometry".
+    static func encode(heightmap: [Float], boundary: [[Double]]) throws -> Data {
         let payload = GeometryBundle(heightmap: heightmap, boundary: boundary)
-        return (try? PropertyListEncoder().encode(payload)) ?? Data()
+        return try PropertyListEncoder().encode(payload)
     }
 
     static func heightmap(from data: Data) -> [Float]? {

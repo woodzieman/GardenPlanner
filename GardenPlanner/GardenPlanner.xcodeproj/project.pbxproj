@@ -74,6 +74,9 @@
 		92D33E38C6A34488838BDA67C8808021 /* GroundOrientation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B48FD42C8914CC59205665B37A8D269 /* GroundOrientation.swift */;};
 		fa9c766424214e80693e8a07 /* BarcodeMatcherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ddd054ef0d403722478b0c6 /* BarcodeMatcherService.swift */; };
 		fd7df19818cd4311b81e0ca4 /* PlanBlockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093c4cc22009426da250a5b3 /* PlanBlockModel.swift */; };
+		875FB95C1581C5FD51884429 /* ScanPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752F892C45A5EAC79C6E4300 /* ScanPipelineTests.swift */; };
+		3009EF5BBCB9AF9CACB1FEFE /* GardenMapMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA033A04DD62F4739039DBA /* GardenMapMath.swift */; };
+		0215881BD6AC02BE23772828 /* PointCloudCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B97EFA64180A3D337725AF5 /* PointCloudCollector.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -157,6 +160,9 @@
 		f905b7544d5e015e67144319 /* WeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherService.swift; sourceTree = "<group>"; };
 		f942309ff0f3901f56030266 /* PlantDatabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlantDatabaseService.swift; sourceTree = "<group>"; };
 		fe67c5527b66a995067fa440 /* TrackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackView.swift; sourceTree = "<group>"; };
+		752F892C45A5EAC79C6E4300 /* ScanPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanPipelineTests.swift; sourceTree = "<group>"; };
+		CCA033A04DD62F4739039DBA /* GardenMapMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenMapMath.swift; sourceTree = "<group>"; };
+		2B97EFA64180A3D337725AF5 /* PointCloudCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointCloudCollector.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -272,6 +278,7 @@
 				5A737540E342108DB0595DD0 /* ReminderEngineTests.swift */,
 				12AB34CD56EF78AB12CD34 /* ForecastStoreTests.swift */,
 				2342BECB523254716665ECF7 /* RemainingServicesTests.swift */,
+				752F892C45A5EAC79C6E4300 /* ScanPipelineTests.swift */,
 			);
 			path = GardenPlannerTests;
 			sourceTree = "<group>";
@@ -281,6 +288,8 @@
 			children = (
 				9dd1d00467a5b639aa6866fd /* LiDARScanner.swift */,
 				2B48FD42C8914CC59205665B37A8D269 /* GroundOrientation.swift */,
+				CCA033A04DD62F4739039DBA /* GardenMapMath.swift */,
+				2B97EFA64180A3D337725AF5 /* PointCloudCollector.swift */,
 			);
 			path = Scanning;
 			sourceTree = "<group>";
@@ -471,6 +480,8 @@
 				EEF1E3900B1C002A6025B656 /* ForecastStore.swift in Sources */,
 				9E9717B945C7CF4723C9DE37 /* ReminderScheduler.swift in Sources */,
 				7A0EEE9C5F55C62CBA823690 /* RemindersView.swift in Sources */,
+				3009EF5BBCB9AF9CACB1FEFE /* GardenMapMath.swift in Sources */,
+				0215881BD6AC02BE23772828 /* PointCloudCollector.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -488,6 +499,7 @@
 				F231954654E5C0C605B7CC19 /* ReminderEngineTests.swift in Sources */,
 				AB12CD34EF56AB78CD90EF12 /* ForecastStoreTests.swift in Sources */,
 				7E65F62AE38640476DFBA85D /* RemainingServicesTests.swift in Sources */,
+				875FB95C1581C5FD51884429 /* ScanPipelineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -618,7 +630,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlanner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -688,7 +700,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.3.1;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlanner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

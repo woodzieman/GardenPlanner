@@ -17,6 +17,13 @@ ROOT_DIR = File.expand_path("..", __dir__)
 XCODE_PROJ = File.join(ROOT_DIR, "GardenPlanner", "GardenPlanner.xcodeproj")
 BUNDLE_ID = "com.josephwoods.GardenPlanner"
 
+# The external TestFlight group — referenced by *id*, not name: four beta
+# groups are all named "Joe", and only this one carries the external tester
+# (woodzieman@gmail.com) plus the public link (testflight.apple.com/join/qtHPgX2p).
+EXTERNAL_GROUP_ID = "e3d96fb1-7921-4aa6-8392-371d2f535254"
+
+DEFAULT_CHANGELOG = "Rebuilt scan pipeline: serial point-cloud collector with a 30k-point cap, RANSAC ground-plane fitting, and garden-map heightmap + boundary math. VoiceOver support for the map editor and AR scan preview. Services migrated to @Observable for reliable UI updates."
+
 platform PLATFORM do
 
   # =========================================================================
@@ -53,12 +60,48 @@ platform PLATFORM do
       api_key: api_key,
       app_identifier: BUNDLE_ID,
       skip_waiting_for_build_processing: true,
-      # false = internal testing (no Beta Review needed). Flip to true once
-      # external testers + export compliance are configured in App Store Connect.
+      # Upload-only lane: with skip_waiting, pilot returns before it can
+      # distribute, so external delivery is its own step — run
+      # `fastlane distribute` once the build finishes processing in ASC.
+      # (Export compliance is already configured:
+      # INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO.)
       distribute_external: false
     )
     
     UI.message("✅ TestFlight upload complete!")
+  end
+
+  # =========================================================================
+  # EXTERNAL DISTRIBUTION LANE (TestFlight external group)
+  # Distributes an already-uploaded build (latest, or ARGV[0] = build number)
+  # to the external group and submits it for Beta App Review when ready.
+  # Optional ARGV[1] overrides the changelog (What's New) text.
+  # =========================================================================
+  desc "Distribute an uploaded build to the external TestFlight group (args: build_number?, changelog?)"
+  lane :distribute do
+    build_number = (ARGV[0] && !ARGV[0].empty?) ? ARGV[0] : nil
+    changelog = (ARGV[1] && !ARGV[1].empty?) ? ARGV[1] : DEFAULT_CHANGELOG
+
+    asc = JSON.parse(File.read(File.join(__dir__, "app_store_connect_api_key.json")))
+    api_key = app_store_connect_api_key(
+      key_id: asc["key_id"],
+      issuer_id: asc["issuer_id"],
+      key_filepath: asc["key"]
+    )
+
+    pilot_options = {
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      distribute_only: true,
+      distribute_external: true,
+      groups: [EXTERNAL_GROUP_ID],
+      changelog: changelog,
+      submit_beta_review: true
+    }
+    pilot_options[:build_number] = build_number if build_number
+
+    pilot(pilot_options)
+    UI.message("✅ Build #{build_number || '(latest)'} distributed to the external TestFlight group!")
   end
 
   # =========================================================================

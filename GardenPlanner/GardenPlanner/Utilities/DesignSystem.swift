@@ -184,6 +184,26 @@ struct CloudKitDegradedBanner: View {
     }
 }
 
+/// Audit §E2: even the on-disk stores failed to build, so the app is running
+/// on an in-memory container. Nothing changed this session will persist —
+/// say so plainly instead of crash-looping at launch (the old tier-3 path
+/// ended in `fatalError`).
+struct StorageDegradedBanner: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .accessibilityHidden(true)
+            Text("Storage is unavailable — changes made now won't be saved. Restart the app, and free up device storage or reinstall if this persists.")
+                .font(.caption)
+            Spacer()
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 6)
+        .background(Color.gardenWarning.opacity(0.15))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Preview support (G-9, GUI audit 2026-12-17)
 
 /// Seeded, in-memory stores for `#Preview` blocks. Mirrors the graceful
