@@ -37,7 +37,11 @@ class PlantInstance: Identifiable {
         // Direct-sow crops go straight into the garden — no transplant step.
         guard variety.sowMethod == .indoorStart, let plantedDate = plantedDate else { return nil }
         let calendar = Calendar.current
-        return calendar.date(byAdding: .day, value: -variety.transplantOffset, to: plantedDate)
+        // `transplantOffset` is signed relative to the frost dates (v2.1.0+):
+        // positive lands after the anchor frost, so the back-cast from the
+        // recorded planting date adds it. The old subtraction predated the
+        // signed convention.
+        return calendar.date(byAdding: .day, value: variety.transplantOffset, to: plantedDate)
     }
     
     var sowDate: Date? {

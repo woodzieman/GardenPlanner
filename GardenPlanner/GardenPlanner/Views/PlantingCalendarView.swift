@@ -93,9 +93,15 @@ struct PlantingCalendarView: View {
         let indoor = variety.sowMethod == .indoorStart
 
         return VStack(alignment: .leading, spacing: 6) {
-            Text(variety.name)
-                .font(.body)
-                .fontWeight(.medium)
+            HStack(spacing: 6) {
+                Text(variety.name)
+                    .font(.body)
+                    .fontWeight(.medium)
+                if variety.plantingSeason != .spring {
+                    seasonChip(variety.plantingSeason)
+                }
+                Spacer(minLength: 0)
+            }
 
             // Timeline bar: indoor-start shows Sow + Transplant + Harvest;
             // direct-sow shows Sow + Harvest only (no transplant step).
@@ -151,6 +157,18 @@ struct PlantingCalendarView: View {
             }
         }
         .padding(.vertical, 2)
+    }
+
+    /// Small capsule for the two non-spring seasons, so a fall planting never
+    /// reads like a spring one at a glance.
+    private func seasonChip(_ season: PlantingSeason) -> some View {
+        let tint: Color = season == .fall ? .orange : .green
+        return Text(season.label)
+            .font(.caption2)
+            .foregroundStyle(tint)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(tint.opacity(0.15)))
     }
 
     private func plantedCropRow(_ plant: PlantInstance) -> some View {

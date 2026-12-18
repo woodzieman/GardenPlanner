@@ -12,9 +12,10 @@ final class PlantDatabaseService {
 
     private init() {}
     /// Bumped with the bundled dataset (plants.json `version`) so Settings →
-    /// About and the file agree. 2.1.0 = timing offsets made explicit, real
-    /// plant geometry, corrected categories, +38 varieties.
-    static let version = "2.1.0"
+    /// About and the file agree. 2.2.0 = planting seasons; fall plantings
+    /// (garlic, spring bulbs) anchor to the first frost. 2.1.0 = timing
+    /// offsets made explicit, real plant geometry, +38 varieties.
+    static let version = "2.2.0"
 
     /// Session cache — the bundled database is static, so decoding once and
     /// reusing keeps search and list views fast.

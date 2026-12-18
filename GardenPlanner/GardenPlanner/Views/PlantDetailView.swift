@@ -75,6 +75,16 @@ struct PlantDetailView: View {
                     Text(variety.waterNeed.displayValue)
                         .foregroundStyle(Color.gardenInfo)
                 }
+
+                // Only the non-default seasons get a row — spring is implied.
+                if variety.plantingSeason != .spring {
+                    HStack {
+                        Text("Planting Season")
+                        Spacer()
+                        Text(variety.plantingSeason.label)
+                            .foregroundStyle(variety.plantingSeason == .fall ? Color.gardenWarning : Color.gardenInfo)
+                    }
+                }
             }
             
             // Companion planting
@@ -96,16 +106,15 @@ struct PlantDetailView: View {
             
             // Planting guidance
             Section("Planting Guide") {
-                // Guidance follows the variety's actual sow method (audit §4.6) and
-                // speaks in signed days relative to the last frost. The previous text
-                // said "Transplant N days before harvest" — never what transplantOffset
-                // means — and told hardy direct-sow crops to go in `sowOffset` days
-                // early, which put lettuce 60 days before a Kansas last frost.
+                // Guidance follows the variety's actual sow method (audit §4.6)
+                // and its planting season (v2.2.0): signed days relative to the
+                // anchor frost — last spring frost, or first fall frost for fall
+                // plantings like garlic and the spring bulbs.
                 Text(plantingPhrase(for: variety))
                     .font(.caption)
 
                 if variety.sowMethod == .indoorStart {
-                    Text("Set out \(frostPhrase(variety.transplantOffset))")
+                    Text("Set out \(frostPhrase(variety.transplantOffset, frost: variety.plantingSeason.frostName))")
                         .font(.caption)
                 }
                 
@@ -135,12 +144,12 @@ struct PlantDetailView: View {
     
 
     
-    /// Signed days relative to the last frost, phrased for a human.
-    private func frostPhrase(_ days: Int) -> String {
+    /// Signed days relative to the anchor frost, phrased for a human.
+    private func frostPhrase(_ days: Int, frost: String = "last frost") -> String {
         switch days {
-        case ..<0: return "\(abs(days)) days before last frost"
-        case 0:    return "at last frost"
-        default:   return "\(days) days after last frost"
+        case ..<0: return "\(abs(days)) days before \(frost)"
+        case 0:    return "at \(frost)"
+        default:   return "\(days) days after \(frost)"
         }
     }
 
@@ -152,11 +161,12 @@ struct PlantDetailView: View {
     }
 
     private func plantingPhrase(for v: Variety) -> String {
+        let frost = v.plantingSeason.frostName
         if v.sowMethod == .indoorStart {
-            return "Start indoors \(v.sowOffset) days before last frost"
+            return "Start indoors \(v.sowOffset) days before \(frost)"
         }
         let verb = v.sowMethod == .plantMaterial || isVegetative(v) ? "Plant" : "Direct sow"
-        return "\(verb) \(frostPhrase(v.directSowBuffer))"
+        return "\(verb) \(frostPhrase(v.directSowBuffer, frost: frost))"
     }
 
     private var spacingString: String {

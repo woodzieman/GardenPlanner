@@ -327,23 +327,36 @@ enum ReminderEngine {
         return calendar.dateComponents([.day], from: a, to: b).day ?? 0
     }
 
-    /// Target sowing date for a variety under the current climate phase.
-    /// Indoor-start crops are sown `sowOffset` days before the (adjusted) last
-    /// frost; direct-sow crops land on the variety's frost buffer.
-    static func sowTarget(for variety: Variety, context: ReminderContext) -> Date? {
-        guard let lastFrost = context.adjustedLastFrost else { return nil }
-        if variety.sowMethod == .indoorStart {
-            return context.calendar.date(byAdding: .day, value: -variety.sowOffset, to: lastFrost)
+    /// The frost date a variety's offsets run from: the (adjusted) first fall
+    /// frost for fall plantings — garlic, spring bulbs — the (adjusted) last
+    /// spring frost for everything else. Falls back to the last frost when the
+    /// context carries no first-frost date, so a fall crop degrades to spring
+    /// timing instead of disappearing from the reminder list.
+    static func anchorFrost(for variety: Variety, context: ReminderContext) -> Date? {
+        if variety.plantingSeason.anchorsToFirstFrost, let first = context.adjustedFirstFrost {
+            return first
         }
-        return context.calendar.date(byAdding: .day, value: variety.directSowBuffer, to: lastFrost)
+        return context.adjustedLastFrost
     }
 
-    /// Target transplant date for an indoor-start variety (nil for direct sow).
-    /// `transplantOffset` is signed relative to the last frost: positive lands
-    /// after it, negative before.
+    /// Target sowing date for a variety under the current climate phase.
+    /// Indoor-start crops are sown `sowOffset` days before the anchor frost;
+    /// outdoor crops land on the variety's frost buffer. The anchor is the
+    /// first fall frost for fall plantings, the last spring frost otherwise.
+    static func sowTarget(for variety: Variety, context: ReminderContext) -> Date? {
+        guard let anchor = anchorFrost(for: variety, context: context) else { return nil }
+        if variety.sowMethod == .indoorStart {
+            return context.calendar.date(byAdding: .day, value: -variety.sowOffset, to: anchor)
+        }
+        return context.calendar.date(byAdding: .day, value: variety.directSowBuffer, to: anchor)
+    }
+
+    /// Target transplant date for an indoor-start variety (nil for outdoor
+    /// crops). `transplantOffset` is signed relative to the anchor frost (see
+    /// `anchorFrost`): positive lands after it, negative before.
     static func transplantTarget(for variety: Variety, context: ReminderContext) -> Date? {
-        guard variety.sowMethod == .indoorStart, let lastFrost = context.adjustedLastFrost else { return nil }
-        return context.calendar.date(byAdding: .day, value: variety.transplantOffset, to: lastFrost)
+        guard variety.sowMethod == .indoorStart, let anchor = anchorFrost(for: variety, context: context) else { return nil }
+        return context.calendar.date(byAdding: .day, value: variety.transplantOffset, to: anchor)
     }
 
     /// First day of the gradual acclimation window.
@@ -518,7 +531,7 @@ enum ReminderEngine {
             var detail: String
             if isIndoor {
                 let weeks = max(1, Int((Double(variety.sowOffset) / 7).rounded()))
-                let frostCopy = frostPhrase(context: context)
+                let frostCopy = frostPhrase(context: context, for: variety)
                 detail = "Sow indoors by \(shortDate(target, calendar: cal)) — about \(weeks) week\(weeks == 1 ? "" : "s") before \(frostCopy)."
                 if let transplant = transplantTarget(for: variety, context: context) {
                     let toHarvest = cal.date(byAdding: .day, value: variety.daysToMature, to: target)
@@ -528,18 +541,27 @@ enum ReminderEngine {
                 }
             } else {
                 let buffer = variety.directSowBuffer
+                let isFall = variety.plantingSeason.anchorsToFirstFrost
+                let frostName = variety.plantingSeason.frostName
                 let timing: String
                 if buffer < 0 {
-                    timing = "hardy enough for \(abs(buffer)) day\(abs(buffer) == 1 ? "" : "s") before the last frost"
+                    timing = isFall
+                        ? "goes in \(abs(buffer)) day\(abs(buffer) == 1 ? "" : "s") before the \(frostName)"
+                        : "hardy enough for \(abs(buffer)) day\(abs(buffer) == 1 ? "" : "s") before the \(frostName)"
                 } else if buffer > 0 {
-                    timing = "needs soil warm — \(buffer) day\(buffer == 1 ? "" : "s") after the last frost"
+                    timing = isFall
+                        ? "\(buffer) day\(buffer == 1 ? "" : "s") after the \(frostName)"
+                        : "needs soil warm — \(buffer) day\(buffer == 1 ? "" : "s") after the \(frostName)"
                 } else {
-                    timing = "wait until after the last frost"
+                    timing = isFall ? "around the \(frostName)" : "wait until after the \(frostName)"
                 }
-                detail = "Sow directly in the garden by \(shortDate(target, calendar: cal)) — \(timing) (\(frostPhrase(context: context)))."
+                let placement = variety.sowMethod == .plantMaterial
+                    ? "Plant in the garden"
+                    : "Sow directly in the garden"
+                detail = "\(placement) by \(shortDate(target, calendar: cal)) — \(timing) (\(frostPhrase(context: context, for: variety)))."
             }
             if overdue {
-                detail += " The window slipped — sow now if you still want a harvest this season."
+                detail += " The window slipped — \(verb.lowercased()) now if you still want a harvest this season."
             }
 
             // Weather sanity check for the sowing day itself.
@@ -701,17 +723,23 @@ enum ReminderEngine {
         return base
     }
 
-    /// "your El Niño-adjusted last frost (Apr 8)" vs "your last frost (Apr 15)".
-    private static func frostPhrase(context: ReminderContext) -> String {
-        guard let frost = context.adjustedLastFrost else { return "the last frost" }
+    /// "your El Niño-adjusted last frost (Apr 8)" vs "your last frost (Apr 15)"
+    /// — with the first-frost twin for fall plantings, quoted from whichever
+    /// frost the variety's offsets actually run from.
+    private static func frostPhrase(context: ReminderContext, for variety: Variety) -> String {
+        let isFall = variety.plantingSeason.anchorsToFirstFrost && context.adjustedFirstFrost != nil
+        let name = isFall ? "first frost" : "last frost"
+        guard let frost = isFall ? context.adjustedFirstFrost : context.adjustedLastFrost else {
+            return "the \(name)"
+        }
         let day = shortDate(frost)
+        let shift = isFall ? context.phase.firstFrostShiftDays + context.extraShiftDays : context.totalShiftDays
         switch context.phase {
         case .normal:
-            return context.extraShiftDays == 0 ? "your last frost (\(day))" : "your adjusted last frost (\(day))"
+            return context.extraShiftDays == 0 ? "your \(name) (\(day))" : "your adjusted \(name) (\(day))"
         default:
-            let shift = context.totalShiftDays
             let arrow = shift < 0 ? "earlier" : "later"
-            return "your \(context.phase.label)-adjusted last frost (\(day), \(abs(shift)) days \(arrow))"
+            return "your \(context.phase.label)-adjusted \(name) (\(day), \(abs(shift)) days \(arrow))"
         }
     }
 }

@@ -122,30 +122,41 @@ extension PlantingWindow {
             ?? FrostDateService.firstFallFrostDate(for: usdaZone)
     }
 
-    /// Sow date. Indoor-start crops are sown `sowOffset` days before the last frost,
-    /// inside; direct-sow crops are placed in the ground `directSowBuffer` days
-    /// relative to the last frost (hardy crops before, tender crops at/after).
-    var sowDate: Date? {
-        guard let lastFrost = lastFrost else { return nil }
-        if variety.sowMethod == .indoorStart {
-            return calendar.date(byAdding: .day, value: -variety.sowOffset, to: lastFrost)
-        }
-        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: lastFrost)
+    /// The frost date this variety's offsets are measured from (v2.2.0):
+    /// the first fall frost for fall plantings — garlic, spring bulbs — the
+    /// last spring frost for everything else. Falls back to the last frost
+    /// when no first-frost date is configured, so a fall crop degrades to
+    /// spring timing instead of disappearing.
+    var anchorFrost: Date? {
+        variety.plantingSeason.anchorsToFirstFrost ? (firstFrost ?? lastFrost) : lastFrost
     }
 
-    /// Transplant date: `transplantOffset` days relative to the last frost —
+    /// Sow date. Indoor-start crops are sown `sowOffset` days before the anchor
+    /// frost, inside; outdoor crops are placed in the ground `directSowBuffer`
+    /// days relative to it (hardy crops before, tender crops at/after). The
+    /// anchor is the first fall frost for fall plantings.
+    var sowDate: Date? {
+        guard let anchor = anchorFrost else { return nil }
+        if variety.sowMethod == .indoorStart {
+            return calendar.date(byAdding: .day, value: -variety.sowOffset, to: anchor)
+        }
+        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: anchor)
+    }
+
+    /// Transplant date: `transplantOffset` days relative to the anchor frost —
     /// signed, so positive is *after* it (tomatoes, peppers, eggplant) and
-    /// negative is before (brassica transplants). Nil for direct-sow crops.
+    /// negative is before (brassica transplants). Nil for outdoor crops.
     var transplantDate: Date? {
         guard variety.sowMethod == .indoorStart else { return nil }
-        guard let lastFrost = lastFrost else { return nil }
-        return calendar.date(byAdding: .day, value: variety.transplantOffset, to: lastFrost)
+        guard let anchor = anchorFrost else { return nil }
+        return calendar.date(byAdding: .day, value: variety.transplantOffset, to: anchor)
     }
 
-    /// For direct-sow crops, the date they can be sown straight into the ground.
+    /// For direct-sow and plant-material crops, the date they go straight
+    /// into the ground.
     var directSowDate: Date? {
-        guard variety.sowMethod.isOutdoor, let lastFrost = lastFrost else { return nil }
-        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: lastFrost)
+        guard variety.sowMethod.isOutdoor, let anchor = anchorFrost else { return nil }
+        return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: anchor)
     }
 
     /// Label for the sow step in the timeline (Start indoors / Sow outside).

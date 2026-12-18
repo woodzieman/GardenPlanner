@@ -191,7 +191,9 @@ struct RemindersView: View {
             ?? FrostDateService.lastSpringFrostDate(for: profile.usdaZone)
         guard let base else { return nil }
 
-        let context = ReminderContext(lastFrost: base, phase: phase, extraShiftDays: extraShift)
+        let firstBase = FrostDateService.parseFrostDate(profile.firstFrostDate ?? "", calendar: calendar)
+            ?? FrostDateService.firstFallFrostDate(for: profile.usdaZone)
+        let context = ReminderContext(lastFrost: base, firstFrost: firstBase, phase: phase, extraShiftDays: extraShift)
         guard let adjusted = context.adjustedLastFrost else { return nil }
 
         let baseText = ReminderEngine.shortDate(base, calendar: calendar)

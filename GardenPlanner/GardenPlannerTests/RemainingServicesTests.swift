@@ -27,6 +27,28 @@ final class PlantDatabaseServiceTests: XCTestCase {
         XCTAssertTrue(db.loadVarietiesSync().allSatisfy { !$0.name.isEmpty })
     }
 
+    /// v2.2.0: rows written before planting seasons existed — and SwiftData
+    /// stores persisted with them — carry no `plantingSeason`; the tolerant
+    /// decoder must default to spring rather than fail the whole file.
+    func testPlantingSeasonDecodesWithSpringDefault() throws {
+        let legacy = Data(#"{"name":"Legacy Row"}"#.utf8)
+        let legacyVariety = try JSONDecoder().decode(Variety.self, from: legacy)
+        XCTAssertEqual(legacyVariety.plantingSeason, .spring)
+
+        let fall = Data(#"{"name":"Tulips","plantingSeason":"fall"}"#.utf8)
+        let fallVariety = try JSONDecoder().decode(Variety.self, from: fall)
+        XCTAssertEqual(fallVariety.plantingSeason, .fall)
+    }
+
+    /// Invariant, not a hard-coded list: fall plantings are outdoor material
+    /// with an explicit offset — they anchor to the first frost, and an
+    /// indoor-start or offset-less fall row would schedule nowhere sensible.
+    func testFallPlantingsAreOutdoorWithExplicitOffsets() {
+        let fall = db.loadVarietiesSync().filter { $0.plantingSeason == .fall }
+        XCTAssertTrue(fall.allSatisfy { $0.sowMethod != .indoorStart && $0.directSowOffset != nil },
+                      "every fall planting must be outdoor material with an explicit offset")
+    }
+
     func testSearchIsCaseInsensitiveSubstring() throws {
         let all = db.loadVarietiesSync()
         let first = try XCTUnwrap(all.first)

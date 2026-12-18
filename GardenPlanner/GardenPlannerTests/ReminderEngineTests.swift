@@ -42,6 +42,8 @@ final class ReminderEngineTests: XCTestCase {
         tolerance: FrostTolerance = .tender,
         sowOffset: Int = 60,
         transplantOffset: Int = 0,
+        directSowOffset: Int? = nil,
+        plantingSeason: PlantingSeason = .spring,
         sowStart: String? = "Start indoors 6-8 weeks before last frost",
         plantingType: String? = "Transplant"
     ) -> Variety {
@@ -50,7 +52,8 @@ final class ReminderEngineTests: XCTestCase {
             spacing: 20, depth: 2, daysToMature: 70,
             sunReq: .fullSun, moistureReq: .moderate,
             frostTolerance: tolerance, waterNeed: .moderate,
-            sowOffset: sowOffset, transplantOffset: transplantOffset,
+            sowOffset: sowOffset, directSowOffset: directSowOffset,
+            transplantOffset: transplantOffset, plantingSeason: plantingSeason,
             harvestWindow: 70, sfgPerSquare: 1,
             sowStart: sowStart, plantingType: plantingType
         )
@@ -142,6 +145,78 @@ final class ReminderEngineTests: XCTestCase {
         XCTAssertEqual(carrots.sowMethod, .directSow)
         XCTAssertEqual(carrots.directSowBuffer, -30)
         XCTAssertEqual(ReminderEngine.sowTarget(for: carrots, context: context()), date(2027, 3, 16))
+    }
+
+    // MARK: - Planting seasons (v2.2.0)
+
+    /// The point of the fix: fall plantings target the FIRST frost, so the app
+    /// stops telling people to plant garlic at the last spring frost.
+    func testFallSowTargetAnchorsToFirstFrost() throws {
+        let garlic = variety("Garlic", tolerance: .hardy, sowOffset: 0,
+                             directSowOffset: -30, plantingSeason: .fall,
+                             sowStart: "Plant cloves 4-5 weeks before ground freezes (fall)",
+                             plantingType: "Sets (cloves)")
+        XCTAssertEqual(garlic.sowMethod, .plantMaterial)
+        // Context: last frost Apr 15 2027, first frost Oct 15 2027.
+        XCTAssertEqual(
+            ReminderEngine.sowTarget(for: garlic, context: context()),
+            date(2027, 9, 15)   // Oct 15 − 30 days, NOT Apr 15 − 30
+        )
+    }
+
+    /// The user's fine-tune and the ENSO phase apply to the fall frost too —
+    /// La Niña pulls the first frost a week earlier.
+    func testFallTargetHonoursFirstFrostShift() throws {
+        let garlic = variety("Garlic", tolerance: .hardy, sowOffset: 0,
+                             directSowOffset: -30, plantingSeason: .fall,
+                             sowStart: "Plant cloves in fall", plantingType: "Sets (cloves)")
+        let ctx = context(phase: .laNina, extraShiftDays: 3)
+        // Oct 15 − 7 (La Niña) − 3 (fine-tune) − 30 (buffer)
+        XCTAssertEqual(
+            ReminderEngine.sowTarget(for: garlic, context: ctx),
+            date(2027, 9, 11)
+        )
+    }
+
+    /// No first frost in the context → a fall crop degrades to the last-frost
+    /// anchor instead of vanishing from the reminder list.
+    func testFallSowTargetFallsBackToLastFrostWithoutFirstFrost() throws {
+        let garlic = variety("Garlic", tolerance: .hardy, sowOffset: 0,
+                             directSowOffset: -30, plantingSeason: .fall,
+                             sowStart: "Plant cloves in fall", plantingType: "Sets (cloves)")
+        let ctx = ReminderContext(today: today, lastFrost: date(2027, 4, 15), firstFrost: nil)
+        XCTAssertEqual(
+            ReminderEngine.sowTarget(for: garlic, context: ctx),
+            date(2027, 3, 16)   // Apr 15 − 30
+        )
+    }
+
+    /// "Spring or fall" perennials schedule from spring like everything else.
+    func testEvergreenSowTargetMatchesSpring() throws {
+        let hosta = variety("Hostas", tolerance: .hardy,
+                            directSowOffset: -7, plantingSeason: .evergreen,
+                            sowStart: "Plant division in spring or fall",
+                            plantingType: "Transplant (division)")
+        XCTAssertEqual(
+            ReminderEngine.sowTarget(for: hosta, context: context()),
+            date(2027, 4, 8)    // Apr 15 − 7
+        )
+    }
+
+    /// The fall nudge speaks autumn: "Plant" (not "Sow") and first-frost copy —
+    /// the exact bug that made tulip reminders useless in April.
+    func testFallSeedReminderUsesFirstFrostCopy() throws {
+        let garlic = variety("Garlic", tolerance: .hardy, sowOffset: 0,
+                             directSowOffset: -30, plantingSeason: .fall,
+                             sowStart: "Plant cloves 4-5 weeks before ground freezes (fall)",
+                             plantingType: "Sets (cloves)")
+        // Sep 1 2027 → inside the 30-day look-ahead of the Sep 15 target.
+        let set = ReminderEngine.reminders(plants: [], seeds: [garlic], context: context(on: date(2027, 9, 1)))
+        let reminder = try XCTUnwrap(set.reminders.first)
+        XCTAssertTrue(reminder.title.hasPrefix("Plant Garlic"), reminder.title)
+        XCTAssertTrue(reminder.detail.contains("first frost"), reminder.detail)
+        XCTAssertTrue(reminder.detail.contains("Plant in the garden"), reminder.detail)
+        XCTAssertFalse(reminder.detail.contains("last frost"), reminder.detail)
     }
 
     func testSeedReminderAppearsInsideWindowAndGoesOverdue() {

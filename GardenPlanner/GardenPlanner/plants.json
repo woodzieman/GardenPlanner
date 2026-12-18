@@ -15,6 +15,7 @@
       "sowOffset": 0,
       "directSowOffset": 14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "80-90 days",
       "companions": [
         "Corn",
@@ -47,6 +48,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "60 days",
       "companions": [
         "Squash",
@@ -80,6 +82,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Showy flower spikes",
       "companions": [
         "Squash",
@@ -113,6 +116,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Fall berries (from year 2)",
       "companions": [
         "\u2014"
@@ -143,6 +147,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring and fall after 2nd year",
       "companions": [
         "Kohlrabi",
@@ -178,6 +183,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "35-45 days",
       "companions": [
         "Radishes",
@@ -210,6 +216,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Year 3+: April-June (do not harvest years 1-2)",
       "companions": [
         "Tomatoes",
@@ -256,6 +263,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "60-75 days for cutting",
       "companions": [
         "Corn",
@@ -288,6 +296,7 @@
       "waterNeed": "moderate",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers in 8-10 weeks",
       "companions": [
         "Hostas",
@@ -320,6 +329,7 @@
       "sowOffset": 42,
       "directSowOffset": 14,
       "transplantOffset": 14,
+      "plantingSeason": "spring",
       "harvestWindow": "60-70 days",
       "companions": [
         "Tomatoes",
@@ -351,6 +361,7 @@
       "waterNeed": "high",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 70-80 days",
       "companions": [
         "Coneflowers",
@@ -383,6 +394,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-70 days",
       "companions": [
         "Lettuce",
@@ -428,6 +440,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers from summer to frost",
       "companions": [
         "Impatiens",
@@ -460,6 +473,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "July-August (established)",
       "companions": [
         "Garlic"
@@ -490,6 +504,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Summer-fall (self-sows)",
       "companions": [
         "\u2014"
@@ -520,6 +535,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "July-August (established)",
       "companions": [
         "\u2014"
@@ -550,6 +566,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Summer-fall (weeks of bloom)",
       "companions": [
         "\u2014"
@@ -580,6 +597,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Spring flowers April-May",
       "companions": [
         "Hostas",
@@ -612,6 +630,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "June-July (from year 2)",
       "companions": [
         "Blueberries"
@@ -642,6 +661,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "40-55 days",
       "companions": [
         "Beans",
@@ -686,6 +706,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers 6-8 weeks",
       "companions": [
         "Strawberries",
@@ -720,6 +741,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Colorful bracts nearly year-round in warm zones",
       "companions": [
         "Agave",
@@ -751,6 +773,7 @@
       "waterNeed": "moderate",
       "sowOffset": 45,
       "transplantOffset": -14,
+      "plantingSeason": "spring",
       "harvestWindow": "65-80 days",
       "companions": [
         "Beets",
@@ -797,6 +820,7 @@
       "waterNeed": "moderate",
       "sowOffset": 56,
       "transplantOffset": -7,
+      "plantingSeason": "spring",
       "harvestWindow": "85-110 days",
       "companions": [
         "Beets",
@@ -843,6 +867,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers early-mid summer",
       "companions": [
         "Echinacea",
@@ -875,6 +900,7 @@
       "waterNeed": "moderate",
       "sowOffset": 49,
       "transplantOffset": -14,
+      "plantingSeason": "spring",
       "harvestWindow": "65-100 days",
       "companions": [
         "Beets",
@@ -922,6 +948,7 @@
       "waterNeed": "high",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Foliage all season",
       "companions": [
         "Begonias",
@@ -954,6 +981,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers 6-8 weeks",
       "companions": [
         "Squash",
@@ -986,6 +1014,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers in 7-8 weeks",
       "companions": [
         "Wheatgrass",
@@ -1018,6 +1047,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "54-80 days",
       "companions": [
         "Lettuce",
@@ -1063,6 +1093,7 @@
       "waterNeed": "moderate",
       "sowOffset": 45,
       "transplantOffset": -14,
+      "plantingSeason": "spring",
       "harvestWindow": "45-80 days",
       "companions": [
         "Beets",
@@ -1109,6 +1140,7 @@
       "sowOffset": 84,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "110-130 days",
       "companions": [
         "Beans",
@@ -1140,6 +1172,7 @@
       "sowOffset": 84,
       "directSowOffset": 0,
       "transplantOffset": 7,
+      "plantingSeason": "spring",
       "harvestWindow": "110-130 days",
       "companions": [
         "Cabbage",
@@ -1171,6 +1204,7 @@
       "sowOffset": 63,
       "directSowOffset": -14,
       "transplantOffset": 14,
+      "plantingSeason": "spring",
       "harvestWindow": "55-65 days",
       "companions": [
         "Basil",
@@ -1203,6 +1237,7 @@
       "waterNeed": "low",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "45-75 days",
       "companions": [
         "Beans",
@@ -1236,6 +1271,7 @@
       "waterNeed": "moderate",
       "sowOffset": 42,
       "transplantOffset": -14,
+      "plantingSeason": "spring",
       "harvestWindow": "48-80 days",
       "companions": [
         "Beans",
@@ -1281,6 +1317,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring through fall (perennial)",
       "companions": [
         "Carrots",
@@ -1313,6 +1350,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "40-50 days",
       "companions": [
         "Spinach",
@@ -1344,6 +1382,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers vary by type: early, mid, late",
       "companions": [
         "Roses",
@@ -1376,6 +1415,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Zinnias",
@@ -1408,6 +1448,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-60 days",
       "companions": [
         "Beans",
@@ -1453,6 +1494,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring flowers; self-sows",
       "companions": [
         "Roses",
@@ -1485,6 +1527,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "September (established vines)",
       "companions": [
         "Nasturtiums"
@@ -1515,6 +1558,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers summer",
       "companions": [
         "Black-Eyed Susans",
@@ -1547,6 +1591,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Foliage year-round; flower spikes summer",
       "companions": [
         "Hostas",
@@ -1579,6 +1624,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 7-8 weeks",
       "companions": [
         "Black-Eyed Susans",
@@ -1611,6 +1657,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers 7-8 weeks",
       "companions": [
         "Wheat",
@@ -1643,6 +1690,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Spring flowers",
       "companions": [
         "Hostas",
@@ -1675,6 +1723,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers in 8-9 weeks",
       "companions": [
         "Zinnias",
@@ -1707,6 +1756,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "45-65 days",
       "companions": [
         "Beans",
@@ -1754,6 +1804,7 @@
       "waterNeed": "low",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "Spring bloom March-April",
       "companions": [
         "Tulips",
@@ -1769,7 +1820,7 @@
       "sowStart": "Plant bulbs in fall, Oct-Nov",
       "usdaZones": "3-8",
       "note": "K-State notes: deer/rabbit resistant",
-      "directSowOffset": 0
+      "directSowOffset": -14
     },
     {
       "id": "e4e954df-c34f-4850-b268-154100233aa4",
@@ -1786,6 +1837,7 @@
       "waterNeed": "high",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 12-14 weeks",
       "companions": [
         "Zinnias",
@@ -1818,6 +1870,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers June-July",
       "companions": [
         "Coneflowers",
@@ -1850,6 +1903,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Lavender",
@@ -1882,6 +1936,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-60 days",
       "companions": [
         "Cucumbers",
@@ -1914,6 +1969,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Foliage throughout growing season",
       "companions": [
         "Marigolds",
@@ -1946,6 +2002,7 @@
       "waterNeed": "moderate",
       "sowOffset": 77,
       "transplantOffset": 21,
+      "plantingSeason": "spring",
       "harvestWindow": "50-75 days",
       "companions": [
         "Beans",
@@ -1992,6 +2049,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "80-100 days",
       "companions": [
         "Carrots",
@@ -2028,6 +2086,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "80-90 days",
       "companions": [
         "Cabbage",
@@ -2073,6 +2132,7 @@
       "waterNeed": "high",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Foliage spring-fall; no true flowers (spores)",
       "companions": [
         "Hostas",
@@ -2105,6 +2165,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Zinnias",
@@ -2137,6 +2198,7 @@
       "sowOffset": 45,
       "directSowOffset": -14,
       "transplantOffset": -14,
+      "plantingSeason": "spring",
       "harvestWindow": "50-60 days",
       "companions": [
         "Onions",
@@ -2168,6 +2230,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Sedums",
@@ -2200,6 +2263,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring and fall (perennial)",
       "companions": [
         "Carrots"
@@ -2230,6 +2294,7 @@
       "waterNeed": "low",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "July-August (planted fall)",
       "companions": [
         "Beets",
@@ -2276,6 +2341,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers late summer-fall",
       "companions": [
         "Asters",
@@ -2308,6 +2374,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-60 days",
       "companions": [
         "Corn",
@@ -2345,6 +2412,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "55-70 days",
       "companions": [
         "Corn",
@@ -2382,6 +2450,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 12-14 weeks",
       "companions": [
         "Lupines",
@@ -2414,6 +2483,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "First fall after planting (8-10 months)",
       "companions": [
         "Tomatoes",
@@ -2455,6 +2525,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flower spikes summer",
       "companions": [
         "Ferns",
@@ -2487,6 +2558,7 @@
       "waterNeed": "low",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "Spring bloom March-April",
       "companions": [
         "Daffodils",
@@ -2502,7 +2574,7 @@
       "sowStart": "Plant bulbs in fall",
       "usdaZones": "3-8",
       "note": "K-State notes for school gardens",
-      "directSowOffset": 0
+      "directSowOffset": -14
     },
     {
       "id": "1f9d5e91-9d69-4136-8141-abb70071ef0b",
@@ -2519,6 +2591,7 @@
       "waterNeed": "high",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers late spring-fall",
       "companions": [
         "Hostas",
@@ -2551,6 +2624,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers from summer to frost",
       "companions": [
         "Begonias",
@@ -2583,6 +2657,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring flowers",
       "companions": [
         "Roses",
@@ -2615,6 +2690,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers late summer",
       "companions": [
         "Echinacea",
@@ -2647,6 +2723,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "70-80 days",
       "companions": [
         "Tomatoes",
@@ -2678,6 +2755,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "55-65 days",
       "companions": [
         "Beets",
@@ -2725,6 +2803,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "40-80 days",
       "companions": [
         "Beans",
@@ -2769,6 +2848,7 @@
       "waterNeed": "moderate",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Roses",
@@ -2801,6 +2881,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers for drying mid-summer",
       "companions": [
         "Roses",
@@ -2833,6 +2914,7 @@
       "waterNeed": "moderate",
       "sowOffset": 95,
       "transplantOffset": -14,
+      "plantingSeason": "spring",
       "harvestWindow": "75-120 days",
       "companions": [
         "Carrots",
@@ -2878,6 +2960,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "45-65 days",
       "companions": [
         "Radishes",
@@ -2923,6 +3006,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers summer; spike blooms top down",
       "companions": [
         "Echinacea",
@@ -2955,6 +3039,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Spring bloom",
       "companions": [
         "Roses",
@@ -2987,6 +3072,7 @@
       "waterNeed": "moderate",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "Summer flowers",
       "companions": [
         "Roses",
@@ -3002,7 +3088,7 @@
       "sowStart": "Plant bulbs in fall",
       "usdaZones": "3-9",
       "note": "",
-      "directSowOffset": 0
+      "directSowOffset": -14
     },
     {
       "id": "86feaf21-6713-4c7e-a296-f5782d9e02e5",
@@ -3019,6 +3105,7 @@
       "waterNeed": "moderate",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "Spring flowers April",
       "companions": [
         "Hostas",
@@ -3034,7 +3121,7 @@
       "sowStart": "Plant pips in fall",
       "usdaZones": "3-8",
       "note": "TOXIC to humans and pets; shade groundcover",
-      "directSowOffset": 0
+      "directSowOffset": -14
     },
     {
       "id": "22d11b26-0b01-492d-af1c-1a3cb148f9a6",
@@ -3051,6 +3138,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "65-75 days",
       "companions": [
         "Corn",
@@ -3088,6 +3176,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers from summer to frost",
       "companions": [
         "Marigolds",
@@ -3120,6 +3209,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers 8-9 weeks",
       "companions": [
         "Poppies",
@@ -3152,6 +3242,7 @@
       "sowOffset": 0,
       "directSowOffset": 14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "65-80 days (vine)",
       "companions": [
         "\u2014"
@@ -3182,6 +3273,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 7-8 weeks",
       "companions": [
         "Tomatoes",
@@ -3215,6 +3307,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Late summer-fall",
       "companions": [
         "\u2014"
@@ -3245,6 +3338,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "60-90 days",
       "companions": [
         "Corn",
@@ -3291,6 +3385,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers summer",
       "companions": [
         "Butterfly Weed",
@@ -3323,6 +3418,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Continuous (perennial)",
       "companions": [
         "Cabbage",
@@ -3354,6 +3450,7 @@
       "waterNeed": "moderate",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Sunflowers",
@@ -3386,6 +3483,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "40-60 days",
       "companions": [
         "Beans",
@@ -3430,6 +3528,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 8-9 weeks",
       "companions": [
         "Tomatoes",
@@ -3463,6 +3562,7 @@
       "sowOffset": 0,
       "directSowOffset": 14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "60-75 days (trailing)",
       "companions": [
         "\u2014"
@@ -3493,6 +3593,7 @@
       "waterNeed": "low",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-60 days",
       "companions": [
         "Corn",
@@ -3538,6 +3639,7 @@
       "waterNeed": "moderate",
       "sowOffset": 70,
       "transplantOffset": -21,
+      "plantingSeason": "spring",
       "harvestWindow": "90-120 days",
       "companions": [
         "Carrots",
@@ -3575,6 +3677,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Summer through fall",
       "companions": [
         "Peppers",
@@ -3607,6 +3710,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers early summer",
       "companions": [
         "Coneflowers",
@@ -3639,6 +3743,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring through fall in cool weather",
       "companions": [
         "Daffodils",
@@ -3672,6 +3777,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "100-120 days",
       "companions": [
         "Carrots",
@@ -3716,6 +3822,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-80 days",
       "companions": [
         "Carrots",
@@ -3762,6 +3869,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Late spring flowers",
       "companions": [
         "Roses",
@@ -3794,6 +3902,7 @@
       "waterNeed": "moderate",
       "sowOffset": 77,
       "transplantOffset": 14,
+      "plantingSeason": "spring",
       "harvestWindow": "50-110 days",
       "companions": [
         "Tomatoes",
@@ -3840,6 +3949,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers from summer to frost",
       "companions": [
         "Dahlias",
@@ -3872,6 +3982,7 @@
       "sowOffset": 0,
       "directSowOffset": 14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-60 days",
       "companions": [
         "Radishes",
@@ -3904,6 +4015,7 @@
       "sowOffset": 0,
       "directSowOffset": 14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "105-120 days",
       "companions": [
         "Beans (Bush)",
@@ -3935,6 +4047,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 8-9 weeks",
       "companions": [
         "Sedums",
@@ -3967,6 +4080,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "70-90 days",
       "companions": [
         "Beans",
@@ -4014,6 +4128,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "85-130 days",
       "companions": [
         "Corn",
@@ -4059,6 +4174,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "25-40 days",
       "companions": [
         "Lettuce",
@@ -4095,6 +4211,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "July-August (established)",
       "companions": [
         "Garlic"
@@ -4125,6 +4242,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring, April-June, year 3+",
       "companions": [
         "Kale",
@@ -4170,6 +4288,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 14,
+      "plantingSeason": "spring",
       "harvestWindow": "Evergreen with protection",
       "companions": [
         "Carrots",
@@ -4201,6 +4320,7 @@
       "waterNeed": "high",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers from spring to frost; cut for arrangements",
       "companions": [
         "Lavender",
@@ -4234,6 +4354,7 @@
       "sowOffset": 0,
       "directSowOffset": 14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "70-80 days",
       "companions": [
         "Corn",
@@ -4266,6 +4387,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "90-120 days",
       "companions": [
         "Beets",
@@ -4310,6 +4432,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "Fall bloom; stigmas = saffron spice",
       "companions": [
         "Dahlia",
@@ -4324,7 +4447,7 @@
       "sowStart": "Plant corms in fall; bloom in 6-8 weeks",
       "usdaZones": "5-8",
       "note": "K-State notes: planted early fall, blooms in 6-8 weeks",
-      "directSowOffset": 0
+      "directSowOffset": -14
     },
     {
       "name": "Sage",
@@ -4341,6 +4464,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Fall through spring",
       "companions": [
         "Carrots",
@@ -4372,6 +4496,7 @@
       "waterNeed": "low",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Fall after hard frost (100+ days)",
       "companions": [
         "Radishes",
@@ -4407,6 +4532,7 @@
       "sowOffset": 49,
       "directSowOffset": -14,
       "transplantOffset": -14,
+      "plantingSeason": "spring",
       "harvestWindow": "75-85 days",
       "companions": [
         "Onions",
@@ -4439,6 +4565,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "evergreen",
       "harvestWindow": "Flowers late summer-fall",
       "companions": [
         "Sages",
@@ -4471,6 +4598,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "June (from year 3)",
       "companions": [
         "\u2014"
@@ -4501,6 +4629,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "95-110 days",
       "companions": [
         "Carrots",
@@ -4533,6 +4662,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 8-9 weeks",
       "companions": [
         "Pansies",
@@ -4565,6 +4695,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "50-60 days",
       "companions": [
         "Carrots",
@@ -4597,6 +4728,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Spring flowers; groundcover",
       "companions": [
         "Sedums",
@@ -4629,6 +4761,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "Earliest spring flowers; one of first to bloom",
       "companions": [
         "Crocuses",
@@ -4644,7 +4777,7 @@
       "sowStart": "Plant 'in the green' bulbs in summer/fall",
       "usdaZones": "3-7",
       "note": "",
-      "directSowOffset": 0
+      "directSowOffset": -14
     },
     {
       "id": "b0c7e29f-601b-4e80-9d1a-f373e04020a4",
@@ -4661,6 +4794,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "90-120 days",
       "companions": [
         "Corn",
@@ -4698,6 +4832,7 @@
       "sowOffset": 0,
       "directSowOffset": 14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "95-110 days",
       "companions": [
         "Corn",
@@ -4729,6 +4864,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "25-40 days",
       "companions": [
         "Beans",
@@ -4773,6 +4909,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Lavender",
@@ -4805,6 +4942,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "June-July (established crowns)",
       "companions": [
         "Basil",
@@ -4836,6 +4974,7 @@
       "waterNeed": "moderate",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Foliage all season",
       "companions": [
         "Petunias",
@@ -4868,6 +5007,7 @@
       "waterNeed": "low",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Zinnias",
@@ -4900,6 +5040,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "45-55 days",
       "companions": [
         "Corn",
@@ -4936,6 +5077,7 @@
       "waterNeed": "moderate",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 8-10 weeks",
       "companions": [
         "Beans",
@@ -4971,6 +5113,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers in 6-8 weeks",
       "companions": [
         "Marigolds",
@@ -5002,6 +5145,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "68-90 days",
       "companions": [
         "Beans",
@@ -5047,6 +5191,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 10-12 weeks",
       "companions": [
         "Radishes",
@@ -5089,6 +5234,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "90-105 days",
       "companions": [
         "Radishes",
@@ -5132,6 +5278,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "40-65 days",
       "companions": [
         "Beans",
@@ -5174,6 +5321,7 @@
       "sowOffset": 0,
       "directSowOffset": -14,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Evergreen in mild winters",
       "companions": [
         "Cabbage",
@@ -5205,6 +5353,7 @@
       "waterNeed": "moderate",
       "sowOffset": 56,
       "transplantOffset": 14,
+      "plantingSeason": "spring",
       "harvestWindow": "60-75 days",
       "companions": [
         "Tomatoes",
@@ -5250,6 +5399,7 @@
       "waterNeed": "high",
       "sowOffset": 63,
       "transplantOffset": 14,
+      "plantingSeason": "spring",
       "harvestWindow": "52-120 days",
       "companions": [
         "Basil",
@@ -5298,6 +5448,7 @@
       "waterNeed": "low",
       "sowOffset": 45,
       "transplantOffset": 0,
+      "plantingSeason": "fall",
       "harvestWindow": "Spring bloom; deadhead after bloom",
       "companions": [
         "Daffodils",
@@ -5313,7 +5464,7 @@
       "sowStart": "Plant bulbs in fall",
       "usdaZones": "3-8",
       "note": "K-State notes for school gardens",
-      "directSowOffset": 0
+      "directSowOffset": -14
     },
     {
       "id": "1a7dcca8-1cb6-4873-aa69-ea5bce6cf7b6",
@@ -5330,6 +5481,7 @@
       "waterNeed": "moderate",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "40-50 days",
       "companions": [
         "Beans",
@@ -5374,6 +5526,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers summer-fall",
       "companions": [
         "Echinacea",
@@ -5406,6 +5559,7 @@
       "waterNeed": "moderate",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers from summer to frost",
       "companions": [
         "Begonias",
@@ -5438,6 +5592,7 @@
       "sowOffset": 0,
       "directSowOffset": -21,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "40-50 days (cut-and-come-again)",
       "companions": [
         "\u2014"
@@ -5468,6 +5623,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "65-90 days",
       "companions": [
         "Corn",
@@ -5513,6 +5669,7 @@
       "waterNeed": "high",
       "sowOffset": 0,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "80-105 days",
       "companions": [
         "Corn",
@@ -5549,6 +5706,7 @@
       "waterNeed": "low",
       "sowOffset": 60,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers summer",
       "companions": [
         "Echinacea",
@@ -5581,6 +5739,7 @@
       "waterNeed": "moderate",
       "sowOffset": 30,
       "transplantOffset": 0,
+      "plantingSeason": "spring",
       "harvestWindow": "Flowers 7-8 weeks",
       "companions": [
         "Marigolds",
@@ -5599,8 +5758,8 @@
       "directSowOffset": 14
     }
   ],
-  "version": "2.1.0",
+  "version": "2.2.0",
   "plantCount": 159,
-  "source": "USDA Plants Database, State University Extension Services, Public seed catalogs; v2.1.0 adds culinary herbs, berries/grapes, cool-season greens and Kansas natives",
-  "lastUpdated": "2026-12-18"
+  "source": "USDA Plants Database, State University Extension Services, Public seed catalogs; v2.1.0 adds culinary herbs, berries/grapes, cool-season greens and Kansas natives; v2.2.0 adds planting seasons \u2014 fall plantings anchor to the first frost",
+  "lastUpdated": "2026-12-17"
 }

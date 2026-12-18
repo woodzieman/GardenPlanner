@@ -67,6 +67,7 @@ final class FrostDateServiceTests: XCTestCase {
         sowOffset: Int = 14,
         directSowOffset: Int? = nil,
         transplantOffset: Int = 7,
+        plantingSeason: PlantingSeason = .spring,
         daysToMature: Int = 60
     ) -> Variety {
         Variety(
@@ -75,16 +76,16 @@ final class FrostDateServiceTests: XCTestCase {
             sunReq: .fullSun, moistureReq: .moderate,
             frostTolerance: frostTolerance, waterNeed: .moderate,
             sowOffset: sowOffset, directSowOffset: directSowOffset,
-            transplantOffset: transplantOffset,
+            transplantOffset: transplantOffset, plantingSeason: plantingSeason,
             harvestWindow: 30, sfgPerSquare: 1,
             sowStart: sowStart, plantingType: plantingType
         )
     }
 
-    private func window(for variety: Variety, lastFrost: String? = "Apr 15") -> PlantingWindow {
+    private func window(for variety: Variety, lastFrost: String? = "Apr 15", firstFrost: String? = nil) -> PlantingWindow {
         PlantingWindow(
             variety: variety, usdaZone: "5",
-            lastFrostDate: lastFrost, firstFrostDate: nil,
+            lastFrostDate: lastFrost, firstFrostDate: firstFrost,
             lightLevel: 50, zoneType: .gardenBed
         )
     }
@@ -120,6 +121,41 @@ final class FrostDateServiceTests: XCTestCase {
         let w = window(for: late)
         let lastFrost = try XCTUnwrap(w.lastFrost)
         XCTAssertEqual(w.sowDate, Calendar.current.date(byAdding: .day, value: 14, to: lastFrost))
+    }
+
+    // MARK: - Planting seasons (v2.2.0)
+
+    /// Fall plantings anchor to the FIRST frost: garlic and the spring bulbs
+    /// must be scheduled in autumn, never pinned to the spring last frost.
+    func testFallVarietyWindowAnchorsToFirstFrost() throws {
+        let variety = makeVariety(plantingType: "Bulbs (fall planted)", directSowOffset: -14,
+                                  plantingSeason: .fall)
+        let w = window(for: variety, firstFrost: "Oct 15")
+        let firstFrost = try XCTUnwrap(w.firstFrost)
+        let expected = Calendar.current.date(byAdding: .day, value: -14, to: firstFrost)
+        XCTAssertEqual(w.sowDate, expected)
+        XCTAssertEqual(w.directSowDate, expected)
+        XCTAssertNil(w.transplantDate)  // outdoor material — no transplant step
+    }
+
+    /// No custom first frost in the profile → the USDA-zone first-fall-frost
+    /// approximation takes over; the window still lands in autumn.
+    func testFallVarietyUsesZoneFirstFrostWhenNoCustomDate() throws {
+        let variety = makeVariety(plantingType: "Sets (cloves)", directSowOffset: -30,
+                                  plantingSeason: .fall)
+        let w = window(for: variety)
+        let firstFrost = try XCTUnwrap(w.firstFrost)
+        XCTAssertEqual(w.sowDate, Calendar.current.date(byAdding: .day, value: -30, to: firstFrost))
+    }
+
+    /// "Spring or fall" perennials schedule from the last frost like everything
+    /// else — the autumn option lives in the sowing note.
+    func testEvergreenVarietyAnchorsToLastFrost() throws {
+        let variety = makeVariety(plantingType: "Transplant (divisions)", directSowOffset: -7,
+                                  plantingSeason: .evergreen)
+        let w = window(for: variety, firstFrost: "Oct 15")
+        let lastFrost = try XCTUnwrap(w.lastFrost)
+        XCTAssertEqual(w.sowDate, Calendar.current.date(byAdding: .day, value: -7, to: lastFrost))
     }
 
     func testTenderDirectSowWindow() throws {

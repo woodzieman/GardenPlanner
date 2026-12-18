@@ -35,6 +35,7 @@ P = pathlib.Path(__file__).resolve().parent.parent / "GardenPlanner" / "GardenPl
 # name -> directSowOffset (days relative to FIRST fall frost; negative = before)
 FALL = {
     "Garlic": -30,
+    "Tulips": -14,
     "Daffodils": -14,
     "Hyacinths": -14,
     "Lilies": -14,
@@ -62,7 +63,8 @@ FALL_HINT = re.compile(r"\b(fall|autumn)\b", re.I)
 
 
 def main() -> int:
-    d = json.loads(P.read_text())
+    with open(P) as fh:
+        d = json.load(fh)
     rows = d["varieties"]
     by_name = {r["name"]: r for r in rows}
 
@@ -82,7 +84,7 @@ def main() -> int:
         print(f"FAIL: fall/autumn hints without an explicit season decision: {unclassified}")
         return 1
 
-    changed = {"fall": [], "evergreen": [], "offset": []}
+    changed = {"fall": [], "evergreen": [], "spring": [], "offset": []}
     for r in rows:
         name = r["name"]
         if name in FALL:
@@ -93,7 +95,7 @@ def main() -> int:
             season, offset = "spring", None
 
         if r.get("plantingSeason") != season:
-            changed["fall" if season == "fall" else "evergreen"].append(name)
+            changed[season].append(name)
         if offset is not None and r.get("directSowOffset") != offset:
             changed["offset"].append(f"{name}: {r.get('directSowOffset')} -> {offset}")
             r["directSowOffset"] = offset
@@ -135,6 +137,8 @@ def main() -> int:
     print(f"OK: {len(rows)} rows, version {d['version']}")
     print(f"  fall:      {len(changed['fall'])} retagged {changed['fall']}")
     print(f"  evergreen: {len(changed['evergreen'])} retagged {changed['evergreen']}")
+    if changed["spring"]:
+        print(f"  spring:    {len(changed['spring'])} tagged (was untagged)")
     print(f"  offsets:   {changed['offset'] or 'unchanged'}")
     return 0
 
