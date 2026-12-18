@@ -339,9 +339,11 @@ enum ReminderEngine {
     }
 
     /// Target transplant date for an indoor-start variety (nil for direct sow).
+    /// `transplantOffset` is signed relative to the last frost: positive lands
+    /// after it, negative before.
     static func transplantTarget(for variety: Variety, context: ReminderContext) -> Date? {
         guard variety.sowMethod == .indoorStart, let lastFrost = context.adjustedLastFrost else { return nil }
-        return context.calendar.date(byAdding: .day, value: -variety.transplantOffset, to: lastFrost)
+        return context.calendar.date(byAdding: .day, value: variety.transplantOffset, to: lastFrost)
     }
 
     /// First day of the gradual acclimation window.
@@ -498,6 +500,9 @@ enum ReminderEngine {
 
             let isIndoor = variety.sowMethod == .indoorStart
             let kind: ReminderKind = isIndoor ? .startSeeds : .directSow
+            // Sets, crowns and divisions are planted, not sown — the nudge should
+            // not tell someone to sow an asparagus crown.
+            let verb = (isIndoor || variety.sowMethod == .directSow) ? "Sow" : "Plant"
             // Nudge `leadDays` ahead of the target — but never in the past.
             let leadDate = cal.date(byAdding: .day, value: -max(0, context.leadDays), to: target) ?? target
             let notifyDate = max(today, leadDate)
@@ -507,7 +512,7 @@ enum ReminderEngine {
             if isIndoor {
                 title = overdue ? "Start \(variety.name) seeds — running late" : "Start \(variety.name) seeds"
             } else {
-                title = "Sow \(variety.name) outside"
+                title = "\(verb) \(variety.name) outside"
             }
 
             var detail: String
@@ -523,9 +528,14 @@ enum ReminderEngine {
                 }
             } else {
                 let buffer = variety.directSowBuffer
-                let timing = buffer < 0
-                    ? "hardy enough for \(abs(buffer)) day\(abs(buffer) == 1 ? "" : "s") before the last frost"
-                    : "wait until after the last frost"
+                let timing: String
+                if buffer < 0 {
+                    timing = "hardy enough for \(abs(buffer)) day\(abs(buffer) == 1 ? "" : "s") before the last frost"
+                } else if buffer > 0 {
+                    timing = "needs soil warm — \(buffer) day\(buffer == 1 ? "" : "s") after the last frost"
+                } else {
+                    timing = "wait until after the last frost"
+                }
                 detail = "Sow directly in the garden by \(shortDate(target, calendar: cal)) — \(timing) (\(frostPhrase(context: context)))."
             }
             if overdue {

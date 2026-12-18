@@ -11,7 +11,10 @@ final class PlantDatabaseService {
     static let shared = PlantDatabaseService()
 
     private init() {}
-    static let version = "2.0.0"
+    /// Bumped with the bundled dataset (plants.json `version`) so Settings →
+    /// About and the file agree. 2.1.0 = timing offsets made explicit, real
+    /// plant geometry, corrected categories, +38 varieties.
+    static let version = "2.1.0"
 
     /// Session cache — the bundled database is static, so decoding once and
     /// reusing keeps search and list views fast.

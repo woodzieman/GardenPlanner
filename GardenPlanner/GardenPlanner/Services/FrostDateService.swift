@@ -133,17 +133,18 @@ extension PlantingWindow {
         return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: lastFrost)
     }
 
-    /// Transplant date: `transplantOffset` days before the last frost (0 = at last frost).
-    /// Nil for direct-sow crops, which go straight into the garden.
+    /// Transplant date: `transplantOffset` days relative to the last frost —
+    /// signed, so positive is *after* it (tomatoes, peppers, eggplant) and
+    /// negative is before (brassica transplants). Nil for direct-sow crops.
     var transplantDate: Date? {
         guard variety.sowMethod == .indoorStart else { return nil }
         guard let lastFrost = lastFrost else { return nil }
-        return calendar.date(byAdding: .day, value: -variety.transplantOffset, to: lastFrost)
+        return calendar.date(byAdding: .day, value: variety.transplantOffset, to: lastFrost)
     }
 
     /// For direct-sow crops, the date they can be sown straight into the ground.
     var directSowDate: Date? {
-        guard variety.sowMethod == .directSow, let lastFrost = lastFrost else { return nil }
+        guard variety.sowMethod.isOutdoor, let lastFrost = lastFrost else { return nil }
         return calendar.date(byAdding: .day, value: variety.directSowBuffer, to: lastFrost)
     }
 

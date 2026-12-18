@@ -96,18 +96,16 @@ struct PlantDetailView: View {
             
             // Planting guidance
             Section("Planting Guide") {
-                // Guidance follows the variety's actual sow method (audit §4.6):
-                // direct-sow crops never get "sow indoors" advice.
+                // Guidance follows the variety's actual sow method (audit §4.6) and
+                // speaks in signed days relative to the last frost. The previous text
+                // said "Transplant N days before harvest" — never what transplantOffset
+                // means — and told hardy direct-sow crops to go in `sowOffset` days
+                // early, which put lettuce 60 days before a Kansas last frost.
+                Text(plantingPhrase(for: variety))
+                    .font(.caption)
+
                 if variety.sowMethod == .indoorStart {
-                    Text("Sow indoors \(variety.sowOffset) days before last frost")
-                        .font(.caption)
-                    Text("Transplant \(variety.transplantOffset) days before harvest")
-                        .font(.caption)
-                } else if variety.frostTolerance == .hardy {
-                    Text("Direct sow about \(variety.sowOffset) days before last frost (hardy crop)")
-                        .font(.caption)
-                } else {
-                    Text("Direct sow at or after last frost (tender crop)")
+                    Text("Set out \(frostPhrase(variety.transplantOffset))")
                         .font(.caption)
                 }
                 
@@ -137,6 +135,30 @@ struct PlantDetailView: View {
     
 
     
+    /// Signed days relative to the last frost, phrased for a human.
+    private func frostPhrase(_ days: Int) -> String {
+        switch days {
+        case ..<0: return "\(abs(days)) days before last frost"
+        case 0:    return "at last frost"
+        default:   return "\(days) days after last frost"
+        }
+    }
+
+    /// Sets, crowns, slips, divisions and bare-root stock are planted, not sown.
+    private func isVegetative(_ v: Variety) -> Bool {
+        let t = (v.plantingType ?? "").lowercased()
+        return ["set", "crown", "division", "slip", "tuber", "cutting", "bare-root", "bare root", "pip", "offset", "corm"]
+            .contains { t.contains($0) }
+    }
+
+    private func plantingPhrase(for v: Variety) -> String {
+        if v.sowMethod == .indoorStart {
+            return "Start indoors \(v.sowOffset) days before last frost"
+        }
+        let verb = v.sowMethod == .plantMaterial || isVegetative(v) ? "Plant" : "Direct sow"
+        return "\(verb) \(frostPhrase(v.directSowBuffer))"
+    }
+
     private var spacingString: String {
         if variety.spacing < 15 {
             return "\(variety.spacing) cm"

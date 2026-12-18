@@ -16,8 +16,16 @@ struct Variety: Identifiable, Codable, Hashable {
     let moistureReq: MoistureRequirement
     let frostTolerance: FrostTolerance
     let waterNeed: WaterNeed  // liters per week
-    let sowOffset: Int        // days before transplant (negative = sow earlier)
-    let transplantOffset: Int // days before harvest to transplant
+    let sowOffset: Int        // indoor starts: days BEFORE last frost to sow inside
+    /// Direct-sow crops: signed days relative to the last frost — negative is
+    /// before it (hardy cool-season crops), positive is after it (tender crops).
+    /// nil falls back to the pre-2.1 heuristic (`hardy ? -sowOffset : 0`), which
+    /// is what test and demo varieties still use.
+    let directSowOffset: Int?
+    /// Signed days relative to the last frost to set transplants out — negative
+    /// before, positive after. Was 0 for every row until v2.1.0, which pinned
+    /// every transplant reminder to the last-frost date itself.
+    let transplantOffset: Int
     let harvestWindow: Int    // days from transplant to harvest window
     let harvestWindowText: String?  // original display text from plants.json (e.g. "60-70 days")
     let companions: [String]
@@ -42,6 +50,7 @@ struct Variety: Identifiable, Codable, Hashable {
         frostTolerance: FrostTolerance,
         waterNeed: WaterNeed,
         sowOffset: Int,
+        directSowOffset: Int? = nil,
         transplantOffset: Int,
         harvestWindow: Int,
         harvestWindowText: String? = nil,
@@ -66,6 +75,7 @@ struct Variety: Identifiable, Codable, Hashable {
         self.frostTolerance = frostTolerance
         self.waterNeed = waterNeed
         self.sowOffset = sowOffset
+        self.directSowOffset = directSowOffset
         self.transplantOffset = transplantOffset
         self.harvestWindow = harvestWindow
         self.companions = companions
@@ -97,6 +107,7 @@ struct Variety: Identifiable, Codable, Hashable {
         self.frostTolerance = try c.decodeIfPresent(FrostTolerance.self, forKey: .frostTolerance) ?? .hardy
         self.waterNeed = try c.decodeIfPresent(WaterNeed.self, forKey: .waterNeed) ?? .moderate
         self.sowOffset = try c.decodeIfPresent(Int.self, forKey: .sowOffset) ?? 0
+        self.directSowOffset = try c.decodeIfPresent(Int.self, forKey: .directSowOffset)
         self.transplantOffset = try c.decodeIfPresent(Int.self, forKey: .transplantOffset) ?? 0
         self.companions = try c.decodeIfPresent([String].self, forKey: .companions) ?? []
         self.antagonists = try c.decodeIfPresent([String].self, forKey: .antagonists) ?? []
@@ -229,31 +240,55 @@ extension WaterNeed {
 enum SowMethod: String, Codable, CaseIterable {
     case indoorStart  // started indoors, then transplanted outside
     case directSow    // sown directly in the garden
+    /// Vegetative planting material — sets, crowns, slips, divisions, tubers,
+    /// bulbs, bare-root stock. Planted rather than sown, but timed against the
+    /// last frost exactly like a direct sow. Without this case, asparagus, garlic
+    /// and the berry crowns all resolved to "indoor start" with a zero-day lead.
+    case plantMaterial
 
     /// Human-readable label used by the planting calendar.
     var label: String {
         switch self {
         case .indoorStart: return "Start indoors"
         case .directSow: return "Sow outside"
+        case .plantMaterial: return "Plant"
         }
     }
+
+    /// True when the crop goes into the ground relative to the last frost
+    /// rather than being started inside.
+    var isOutdoor: Bool { self != .indoorStart }
 }
 
 extension Variety {
-    /// Whether to start indoors and later transplant, or sow directly in the garden.
+    /// Markers that mean the crop is propagated vegetatively rather than from
+    /// seed. Checked after the direct-sow hints, so "Transplant or direct sow"
+    /// still resolves to .directSow.
+    static let vegetativeMarkers = [
+        "set", "crown", "division", "slip", "tuber", "cutting", "bare-root",
+        "bare root", "bulb", "pip", "offset", "corm", "root", "planted"
+    ]
+
+    /// How this variety gets into the garden: started inside, sown directly, or
+    /// planted as sets / crowns / divisions / tubers.
     var sowMethod: SowMethod {
         let hint = ((sowStart ?? "") + " " + (plantingType ?? "")).lowercased()
         if hint.contains("direct sow") || hint.contains("directly") {
             return .directSow
         }
+        if Self.vegetativeMarkers.contains(where: { hint.contains($0) }) {
+            return .plantMaterial
+        }
         return .indoorStart
     }
 
-    /// For direct-sow crops: days relative to the last frost to place them in the
-    /// ground. Hardy direct-sow crops go in some days *before* the last frost;
-    /// tender ones go in at/after last frost (0). Ignored for indoor-start crops.
+    /// For direct-sow and plant-material crops: signed days relative to the last
+    /// frost to put them in the ground (negative = before, positive = after).
+    /// Ignored for indoor-start crops. The v2.1.0 database carries this
+    /// explicitly; without it the old guess applies, which put hardy crops
+    /// `sowOffset` days early and tender crops exactly on the frost date.
     var directSowBuffer: Int {
-        frostTolerance == .hardy ? -sowOffset : 0
+        directSowOffset ?? (frostTolerance == .hardy ? -sowOffset : 0)
     }
 
     /// Plain-text sowing guidance, for display in the calendar.

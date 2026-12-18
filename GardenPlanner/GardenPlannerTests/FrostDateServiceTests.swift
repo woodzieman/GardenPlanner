@@ -65,6 +65,7 @@ final class FrostDateServiceTests: XCTestCase {
         plantingType: String? = nil,
         frostTolerance: FrostTolerance = .hardy,
         sowOffset: Int = 14,
+        directSowOffset: Int? = nil,
         transplantOffset: Int = 7,
         daysToMature: Int = 60
     ) -> Variety {
@@ -73,7 +74,8 @@ final class FrostDateServiceTests: XCTestCase {
             spacing: 10, depth: 1, daysToMature: daysToMature,
             sunReq: .fullSun, moistureReq: .moderate,
             frostTolerance: frostTolerance, waterNeed: .moderate,
-            sowOffset: sowOffset, transplantOffset: transplantOffset,
+            sowOffset: sowOffset, directSowOffset: directSowOffset,
+            transplantOffset: transplantOffset,
             harvestWindow: 30, sfgPerSquare: 1,
             sowStart: sowStart, plantingType: plantingType
         )
@@ -97,8 +99,27 @@ final class FrostDateServiceTests: XCTestCase {
         // Replicate the implementation's exact op chain so DST can't skew equality.
         let expectedSow = try XCTUnwrap(cal.date(byAdding: .day, value: -14, to: lastFrost))
         XCTAssertEqual(w.sowDate, expectedSow)
-        XCTAssertEqual(w.transplantDate, cal.date(byAdding: .day, value: -7, to: lastFrost))
+        // transplantOffset is signed relative to the last frost: +7 sets out a
+        // week AFTER it. The pre-2.1 math subtracted, which is why a data set
+        // full of 0s pinned every transplant reminder to the frost date itself.
+        XCTAssertEqual(w.transplantDate, cal.date(byAdding: .day, value: 7, to: lastFrost))
         XCTAssertEqual(w.harvestDate, cal.date(byAdding: .day, value: 60, to: expectedSow))
+    }
+
+    /// v2.1.0: an explicit directSowOffset overrides the frost-tolerance guess in
+    /// both directions — hardy crops go in before the frost, tender crops after.
+    func testExplicitDirectSowOffsetWinsOverHeuristic() throws {
+        let early = makeVariety(plantingType: "Seed (direct sow)", frostTolerance: .tender,
+                                sowOffset: 60, directSowOffset: -21)
+        XCTAssertEqual(early.directSowBuffer, -21)
+
+        let late = makeVariety(plantingType: "Seed (direct sow)", frostTolerance: .hardy,
+                               sowOffset: 60, directSowOffset: 14)
+        XCTAssertEqual(late.directSowBuffer, 14)
+
+        let w = window(for: late)
+        let lastFrost = try XCTUnwrap(w.lastFrost)
+        XCTAssertEqual(w.sowDate, Calendar.current.date(byAdding: .day, value: 14, to: lastFrost))
     }
 
     func testTenderDirectSowWindow() throws {

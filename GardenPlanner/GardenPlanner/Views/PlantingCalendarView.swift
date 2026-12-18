@@ -100,9 +100,11 @@ struct PlantingCalendarView: View {
             // Timeline bar: indoor-start shows Sow + Transplant + Harvest;
             // direct-sow shows Sow + Harvest only (no transplant step).
             HStack(spacing: 4) {
+                // Segment widths are magnitudes; the sign of a direct-sow offset says
+                // before/after the last frost, which the date row below states.
                 timelineSegment(
                     label: window.sowStepLabel,
-                    days: indoor ? variety.sowOffset : variety.directSowBuffer,
+                    days: indoor ? variety.sowOffset : abs(variety.directSowBuffer),
                     totalDays: variety.daysToMature,
                     color: .blue
                 )
@@ -110,7 +112,7 @@ struct PlantingCalendarView: View {
                 if indoor {
                     timelineSegment(
                         label: "Transplant",
-                        days: max(1, variety.transplantOffset),
+                        days: max(1, abs(variety.transplantOffset)),
                         totalDays: variety.daysToMature,
                         color: .orange
                     )
