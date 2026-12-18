@@ -239,8 +239,7 @@ struct OnboardingView: View {
         profile.firstFrostDate = firstFrostDate
         profile.units = units
         #if os(iOS)
-        profile.hasLiDAR = ARWorldTrackingConfiguration.isSupported
-            && ARWorldTrackingConfiguration.supportsFrameSemantics([.sceneDepth])
+        profile.hasLiDAR = DeviceDiagnostics.sceneDepthAvailable
         #endif
         
         do {
@@ -258,8 +257,7 @@ struct OnboardingView: View {
     
     private func checkLiDARStatus() -> String {
         #if os(iOS)
-        if ARWorldTrackingConfiguration.isSupported
-            && ARWorldTrackingConfiguration.supportsFrameSemantics([.sceneDepth]) {
+        if DeviceDiagnostics.sceneDepthAvailable {
             return "✅ Depth scanning available — LiDAR scan unlocked (LiDAR on Pro models, stereo elsewhere)"
         } else if ARWorldTrackingConfiguration.isSupported {
             return "⚠ AR tracking available, but no scene depth — limited scan"

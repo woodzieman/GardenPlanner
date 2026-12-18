@@ -289,14 +289,7 @@ struct SettingsView: View {
     }
     
     /// Live device check for scene-depth (LiDAR/stereo) capture support.
-    static var isSceneDepthAvailable: Bool {
-        #if os(iOS)
-        return ARWorldTrackingConfiguration.isSupported
-            && ARWorldTrackingConfiguration.supportsFrameSemantics([.sceneDepth])
-        #else
-        return false
-        #endif
-    }
+    static var isSceneDepthAvailable: Bool { DeviceDiagnostics.sceneDepthAvailable }
     
     private func deleteAllData() {
         // Gardens cascade to zones/plants/scans; the standalone record types

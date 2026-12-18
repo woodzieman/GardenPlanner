@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3b7cd9122344112ee682d45a /* ContainerSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0583b7e1229e0cfccb07f404 /* ContainerSetup.swift */; };
+		148b768400f78a5d925e2b28 /* DeviceDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */; };
+		ed6c2f7cd0ccab6d174c8a0b /* ClimatePhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27bc6978679933c718c68304 /* ClimatePhase.swift */; };
+		a4320d2cf17b35a20f1b9f98 /* PlantEnums.swift in Sources */ = {isa = PBXBuildFile; fileRef = a0a83442909ad97d23c8fb5d /* PlantEnums.swift */; };
+		2875dccbe09620be839a44ef /* ScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6da05cafa03d73469ac6d85d /* ScanModel.swift */; };
 		AD3949A05BD810DDA84165EB /* GardenMapExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B823F4323C25E2F881DFB0EB /* GardenMapExporterTests.swift */; };
 
 		B80039CD3E146FCBBFC7668F /* PreservationLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DBB754EE1E6FB130842437 /* PreservationLibraryTests.swift */; };
@@ -114,6 +119,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0583b7e1229e0cfccb07f404 /* ContainerSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerSetup.swift; sourceTree = "<group>"; };
+		d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDiagnostics.swift; sourceTree = "<group>"; };
+		27bc6978679933c718c68304 /* ClimatePhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClimatePhase.swift; sourceTree = "<group>"; };
+		a0a83442909ad97d23c8fb5d /* PlantEnums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlantEnums.swift; sourceTree = "<group>"; };
+		6da05cafa03d73469ac6d85d /* ScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanModel.swift; sourceTree = "<group>"; };
 		B823F4323C25E2F881DFB0EB /* GardenMapExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenMapExporterTests.swift; sourceTree = "<group>"; };
 
 		63DBB754EE1E6FB130842437 /* PreservationLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationLibraryTests.swift; sourceTree = "<group>"; };
@@ -256,7 +266,8 @@
 				3732F682B68A241508A610EC /* PreservationLibraryData.swift */,
 				2ACCDFA6C2A58D4F042D1910 /* PreservationRecipe.swift */,
 				F455E4710A5DA6014C269824 /* TaskLibrary.swift */,
-			);
+			27bc6978679933c718c68304 /* ClimatePhase.swift */,
+);
 			path = Services;
 			sourceTree = "<group>";
 		};
@@ -265,7 +276,9 @@
 			children = (
 				76b935c237ee91b5f103ff18 /* DesignSystem.swift */,
 				bcf7b1f273d14920b65bff59 /* GardenMapExporter.swift */,
-			);
+			0583b7e1229e0cfccb07f404 /* ContainerSetup.swift */,
+d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
+);
 			path = Utilities;
 			sourceTree = "<group>";
 		};
@@ -393,7 +406,9 @@
 				4d14d833052e6488b32ce09e /* VarietyModel.swift */,
 				093c4cc22009426da250a5b3 /* PlanBlockModel.swift */,
 				BF07E297A439F5C4A0BF378B /* PreservationMethod.swift */,
-			);
+			a0a83442909ad97d23c8fb5d /* PlantEnums.swift */,
+6da05cafa03d73469ac6d85d /* ScanModel.swift */,
+);
 			path = Models;
 			sourceTree = "<group>";
 		};
@@ -553,7 +568,12 @@
 				7A0EEE9C5F55C62CBA823690 /* RemindersView.swift in Sources */,
 				3009EF5BBCB9AF9CACB1FEFE /* GardenMapMath.swift in Sources */,
 				0215881BD6AC02BE23772828 /* PointCloudCollector.swift in Sources */,
-			);
+			3b7cd9122344112ee682d45a /* ContainerSetup.swift in Sources */,
+			148b768400f78a5d925e2b28 /* DeviceDiagnostics.swift in Sources */,
+			ed6c2f7cd0ccab6d174c8a0b /* ClimatePhase.swift in Sources */,
+			a4320d2cf17b35a20f1b9f98 /* PlantEnums.swift in Sources */,
+			2875dccbe09620be839a44ef /* ScanModel.swift in Sources */,
+);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A9EBC763BCE786AAAC502DB6 /* Sources */ = {
