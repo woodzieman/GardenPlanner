@@ -29,7 +29,7 @@ Build and upload to TestFlight (requires API key)
 [bundle exec] fastlane ios distribute
 ```
 
-Distribute an uploaded build to the external TestFlight group (args: build_number?, changelog?)
+Distribute an uploaded build to the external TestFlight group (BUILD_NUMBER=<n>, CHANGELOG=<text>)
 
 ### ios upload_ipa
 

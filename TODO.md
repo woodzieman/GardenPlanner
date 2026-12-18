@@ -57,24 +57,26 @@ behind the library) or a missing surface, before committing.
 
 ## 2. 🔒 Blocked on you — user action
 
-### 1. Fresh App Store Connect API key (the only thing blocking the TestFlight upload)
+### 1. TestFlight upload — ✅ shipped (2026-12-18)
 
-Every `.p8` on disk returns `401 NOT_AUTHORIZED`. The two keys that were once
-committed at the repo root still exist in git history — **revoke them** in the
-portal if you haven't.
+Build 13 was uploaded to TestFlight via the `beta` lane.
 
-1. App Store Connect → *Users and Access* → *Integrations* → *App Store Connect
-   API* → *Team Keys* → **Generate API Key** (App Manager role).
-2. Note the **Key ID** and the **Issuer ID** (the UUID on that same page —
-   *not* the team ID; a team ID there causes a silent 401 at upload).
-3. Save the `.p8` to `~/.private/keys/` (outside the repo) and fill in
-   `fastlane/app_store_connect_api_key.json` (gitignored) — template in README.
-4. Upload: `HOME=/Users/josephwoods fastlane beta` from the repo root.
+**Root cause of the 401s, for the record:** the verification script was
+building JWTs *without* the `aud` claim (`appstoreconnect-v1`). Apple's current
+spec requires `aud`, and fastlane's own `spaceship` gem signs it in correctly
+— so every `.p8` on disk "failed" (401) under the old script even though the
+key files were fine. With the `aud` claim, both `UKA927W4GY` (App Manager, the
+active key) and `898G972AN3` respond 200 — verified against `/v1/apps`.
 
-**This now matters more than it did:** external testers are on build 12, which
-predates the timing-model and planting-season commits (audit N6). They are
-running a build where garlic and tulips are still scheduled in April. Ship 13
-as soon as §1 is green and the key exists.
+The two keys that were once committed at the repo root still exist in git
+history — **revoke them** in the portal.
+
+Note: `fastlane/app_store_connect_api_key.json` is gitignored and holds the
+new key; the `.p8` lives at `~/.private/keys/` outside the repo.
+
+**Distribution is still a separate step** — `BUILD_NUMBER=13 fastlane distribute`
+(or upload_ipa) to push build 13 to the external group + Beta App Review.
+The upload lane intentionally does not distribute.
 
 ### 2. LiDAR-device pass (needs a LiDAR iPhone/iPad)
 

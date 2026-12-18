@@ -9,11 +9,12 @@ preserve-and-store recipes for what you actually harvest.
 - **Stack:** SwiftUI + SwiftData + CloudKit (private DB), ARKit scene depth
 - **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 17+**
 - **Plant database:** **159 varieties** (dataset v2.2.0), bundled as `plants.json`
-- **Current release:** **2.4.0 (build 12)** — on TestFlight. The tree is *ahead*
-  of it: 3 commits are unshipped (plant-timing model v2.1.0, planting seasons
-  v2.2.0, audit pass #2) plus uncommitted work — the preservation library, task
-  library, and scan-mesh preview. Testers on build 12 therefore still see garlic
-  and tulips scheduled in April; see TODO.md → *Blocked on you* §1 for the upload.
+- **Current release:** **2.4.0 (build 13)** — uploaded to TestFlight 2026-12-18.
+  Build 13 ships the three unshipped commits (plant-timing model v2.1.0,
+  planting seasons v2.2.0, audit pass #2) plus the preservation library, task
+  library, and scan-mesh preview. External delivery (distribution to the
+  external group + Beta App Review submission) is a separate `fastlane distribute`
+  step with the build number pinned.
 - **Tests:** **259 green, 0 failures** across 14 files in `GardenPlannerTests` —
   verified 2026-12-17 (iPhone 18 Pro simulator, Xcode 27.2)
 
@@ -29,9 +30,9 @@ reminder never re-fires). The engine is a set of pure functions over the
 forecast snapshot, covered by `ReminderEngineTests` without a device, a
 network, or a database.
 
-## 🥫 Preservation, task library, scan mesh (uncommitted)
+## 🥫 Preservation, task library, scan mesh (shipped in build 13)
 
-Three features exist on disk but are **not yet committed**:
+Three features, committed in `7fbb13f` and shipped in TestFlight build 13:
 
 - **Preservation library** — a curated catalog of preserve-and-store recipes
   (canning, freezing, fermenting, drying) keyed to real varieties, reachable from
@@ -43,7 +44,6 @@ Three features exist on disk but are **not yet committed**:
 - **Scan mesh preview** — renders a scan's persisted heightmap and convex hull.
 
 All three are wired into their parent views (verified by reference, not by eye).
-Commit them once the suite is green — see TODO.md §4.
 
 ## Repo layout
 
