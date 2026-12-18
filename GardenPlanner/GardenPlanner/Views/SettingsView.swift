@@ -48,6 +48,7 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "person.crop.circle")
                                 .foregroundStyle(.blue)
+                                .accessibilityHidden(true)
                             Text("Edit Profile")
                         }
                     }
@@ -134,6 +135,7 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "square.on.square")
                                 .foregroundStyle(.green)
+                                .accessibilityHidden(true)
                             Text("Manage Gardens (\(gardens.count))")
                         }
                     }
@@ -271,6 +273,8 @@ struct SettingsView: View {
                 Text("This will delete all gardens, zones, plantings, and records. This cannot be undone.")
             }
         }
+        // Audit §A2/§A5: cap content width on iPad / landscape.
+        .maxContentWidth()
     }
     
     /// Whether the user is signed into iCloud and this app may sync to it.
@@ -306,9 +310,14 @@ struct SettingsView: View {
         
         // Reset onboarding flag so user re-enters onboarding
         hasCompletedOnboarding = false
-        
-        // Reset app storage
+
+        // Reset app storage — also drop the shared garden selection so the
+        // app doesn't keep pointing at a deleted garden, and clear the
+        // dismissed next-steps card so the fresh onboarding re-shows it
+        // (audit 2026-12-18, B5: the reset used to leave both behind).
         UserDefaults.standard.removeObject(forKey: "selectedTab")
+        UserDefaults.standard.removeObject(forKey: GardenSelection.storageKey)
+        UserDefaults.standard.removeObject(forKey: "nextStepsCardDismissed")
 
         // Reminder preferences + any notifications already scheduled.
         ReminderSettings.reset()
@@ -344,6 +353,9 @@ struct EditProfileSheet: View {
     /// Set when the typed zone has no digit in it, so the fallback is explained
     /// instead of applied silently (audit N3).
     @State private var zoneWarning: String?
+    /// Set when either frost date is unparseable — the save is blocked and
+    /// the field shows the reason (audit 2026-12-18, B3).
+    @State private var frostWarning: String?
     
     var body: some View {
         NavigationStack {
@@ -370,7 +382,16 @@ struct EditProfileSheet: View {
                     }
                     
                     TextField("Last Spring Frost (MM DD)", text: $lastFrostDate)
+                    frostCaption(text: lastFrostDate, label: "Last spring frost")
+
                     TextField("First Fall Frost (MM DD)", text: $firstFrostDate)
+                    frostCaption(text: firstFrostDate, label: "First fall frost")
+
+                    if let frostWarning {
+                        Text(frostWarning)
+                            .font(.caption)
+                            .foregroundStyle(Color.gardenWarning)
+                    }
                     
                     Stepper("Household Size: \(householdSize)", value: $householdSize, in: 1...20)
                 }
@@ -397,7 +418,25 @@ struct EditProfileSheet: View {
         }
     }
     
+    @ViewBuilder
+    private func frostCaption(text: String, label: String) -> some View {
+        if FrostDateService.parseFrostDate(text, calendar: .current) == nil {
+            Text("\(label): \"\(text)\" isn't a date — use e.g. Apr 15")
+                .font(.caption)
+                .foregroundStyle(Color.gardenWarning)
+        }
+    }
+
     private func saveProfile() {
+        // B3: reject unparseable frost dates instead of silently storing a
+        // string the frost maths can't read.
+        if FrostDateService.parseFrostDate(lastFrostDate, calendar: .current) == nil
+            || FrostDateService.parseFrostDate(firstFrostDate, calendar: .current) == nil {
+            frostWarning = "Fix the frost dates above — both need an e.g. Apr 15 format."
+            return
+        }
+        frostWarning = nil
+
         guard let garden = gardens.first else { return }
         garden.profile?.location = location
         // Store the *normalised* zone, not whatever was typed. "5b" saves as
@@ -449,6 +488,9 @@ struct ManageGardensSheet: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    // B8: one combined VoiceOver element — the row previously
+                    // exposed name and stats as separate elements.
+                    .accessibilityElement(children: .combine)
                     // G-3: the delete affordance is discoverable (swipe or
                     // long-press), not hidden in a bare tap gesture.
                     .contextMenu {

@@ -31,6 +31,8 @@ struct PlanLibraryView: View {
             }
         }
         .navigationTitle("Plan Library")
+        // Audit §A2/§A5: cap content width on iPad / landscape.
+        .maxContentWidth()
     }
 
     private var emptyState: some View {

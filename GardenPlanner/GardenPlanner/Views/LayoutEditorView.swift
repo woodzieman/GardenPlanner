@@ -39,6 +39,8 @@ struct LayoutEditorView: View {
                 )
             }
         }
+        // Audit §A2/§A5: cap content width on iPad / landscape.
+        .maxContentWidth()
     }
     
     private func gardenEditor(_ garden: Garden) -> some View {

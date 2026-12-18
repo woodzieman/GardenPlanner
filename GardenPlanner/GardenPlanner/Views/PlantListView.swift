@@ -89,99 +89,119 @@ struct PlantListView: View {
                         isLoading = false
                     }
             } else {
-                List {
-                // Filters
-                Section("Filters") {
-                    // G-8: scope toggle — curated library vs your placed plants.
-                    Picker("Scope", selection: $scope) {
-                        ForEach(PlantScope.allCases) { option in
-                            Text(option.rawValue).tag(option)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityLabel("Show library varieties or my placed plants")
-
-                    Picker("Category", selection: $selectedCategory) {
-                        Text("All").tag(nil as PlantCategory?)
-                        ForEach(PlantCategory.allCases, id: \.self) { cat in
-                            let icon = categoryIcon(cat)
-                            Text("\(icon) \(cat.rawValue)").tag(cat as PlantCategory?)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-
-                    // G-8: sort control.
-                    Picker("Sort by", selection: $sortOrder) {
-                        ForEach(PlantSort.allCases) { option in
-                            Text(option.rawValue).tag(option)
-                        }
-                    }
-                    .accessibilityLabel("Sort results")
-
-                    Toggle(isOn: $pollinatorOnly) {
-                        Label("Pollinator-friendly only", systemImage: "flower")
-                    }
-                    .accessibilityLabel("Show only pollinator-friendly plants")
-                }
-                
-                // Results
-                if scope == .library {
-                    ForEach(filteredVarieties) { variety in
-                        NavigationLink {
-                            PlantDetailView(variety: variety)
-                        } label: {
-                            varietyRow(variety)
-                        }
-                    }
-                } else {
-                    if myPlantRows.isEmpty {
-                        Text("Nothing placed yet — add plants in the Layout editor, or relax the filters.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(myPlantRows) { instance in
-                        if let variety = resolvedVariety(for: instance) {
-                            NavigationLink {
-                                PlantDetailView(variety: variety)
-                            } label: {
-                                myPlantRow(instance)
-                            }
-                        } else {
-                            myPlantRow(instance)
-                        }
-                    }
-                }
+                plantLibraryList
             }
-            .navigationTitle("Plant Library")
-            // GUI #19: system search field (cancel button, keyboard dismiss,
-            // search-suggestion support) replaces the hand-rolled text field.
-            .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search plants")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        isShowingScanner = true
-                    } label: {
-                        Label("Scan Seed", systemImage: "barcode.viewfinder")
-                    }
-                    .accessibilityLabel("Scan a seed packet barcode")
-                }
-            }
-            .sheet(isPresented: $isShowingScanner) {
-                SeedScannerView { record in
-#if DEBUG
-                    print("Seed record saved: \(record.barcode)")
-#endif
-                }
-            }
-            .badge(scope == .library ? filteredVarieties.count : myPlantRows.count)
         }
-        } // else isLoading
+        // Audit §A2/§A5: cap content width on iPad / landscape.
+        .maxContentWidth()
         .onChange(of: searchQuery) { _, _ in updateFiltered() }
         .onChange(of: selectedCategory) { _, _ in updateFiltered() }
         .onChange(of: pollinatorOnly) { _, _ in updateFiltered() }
         .onChange(of: sortOrder) { _, _ in updateFiltered() }
     }
     
+
+    // Extracted so the tab-root .maxContentWidth() wrapper doesn't
+    // force the compiler to type-check the whole library list in one shot.
+    private var plantLibraryList: some View {
+        List {
+            filterSection
+            if scope == .library {
+                libraryResults
+            } else {
+                myPlantResults
+            }
+        }
+    .navigationTitle("Plant Library")
+    // GUI #19: system search field (cancel button, keyboard dismiss,
+    // search-suggestion support) replaces the hand-rolled text field.
+    .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search plants")
+    .toolbar {
+        ToolbarItem(placement: .navigationBarTrailing) {
+            Button {
+                isShowingScanner = true
+            } label: {
+                Label("Scan Seed", systemImage: "barcode.viewfinder")
+            }
+            .accessibilityLabel("Scan a seed packet barcode")
+        }
+    }
+    .sheet(isPresented: $isShowingScanner) {
+        SeedScannerView { record in
+            #if DEBUG
+            print("Seed record saved: \(record.barcode)")
+            #endif
+        }
+    }
+    .badge(scope == .library ? filteredVarieties.count : myPlantRows.count)
+    }
+
+    // Filter controls, split out so the List body type-checks quickly.
+    private var filterSection: some View {
+        Section("Filters") {
+            // G-8: scope toggle — curated library vs your placed plants.
+            Picker("Scope", selection: $scope) {
+                ForEach(PlantScope.allCases) { option in
+                    Text(option.rawValue).tag(option)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel("Show library varieties or my placed plants")
+
+            Picker("Category", selection: $selectedCategory) {
+                Text("All").tag(nil as PlantCategory?)
+                ForEach(PlantCategory.allCases, id: \.self) { cat in
+                    let icon = categoryIcon(cat)
+                    Text("\(icon) \(cat.rawValue)").tag(cat as PlantCategory?)
+                }
+            }
+            .pickerStyle(.navigationLink)
+
+            // G-8: sort control.
+            Picker("Sort by", selection: $sortOrder) {
+                ForEach(PlantSort.allCases) { option in
+                    Text(option.rawValue).tag(option)
+                }
+            }
+            .accessibilityLabel("Sort results")
+
+            Toggle(isOn: $pollinatorOnly) {
+                Label("Pollinator-friendly only", systemImage: "flower")
+            }
+            .accessibilityLabel("Show only pollinator-friendly plants")
+        }
+    }
+
+    private var libraryResults: some View {
+        ForEach(filteredVarieties) { variety in
+            NavigationLink {
+                PlantDetailView(variety: variety)
+            } label: {
+                varietyRow(variety)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var myPlantResults: some View {
+        if myPlantRows.isEmpty {
+            Text("Nothing placed yet — add plants in the Layout editor, or relax the filters.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        ForEach(myPlantRows) { instance in
+            if let variety = resolvedVariety(for: instance) {
+                NavigationLink {
+                    PlantDetailView(variety: variety)
+                } label: {
+                    myPlantRow(instance)
+                }
+            } else {
+                myPlantRow(instance)
+            }
+        }
+    }
+
     /// G-8: row for a placed plant — name, quantity, zone, status.
     private func myPlantRow(_ instance: PlantInstance) -> some View {
         HStack(spacing: 12) {

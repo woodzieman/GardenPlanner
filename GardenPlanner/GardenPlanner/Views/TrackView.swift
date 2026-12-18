@@ -133,6 +133,8 @@ struct TrackView: View {
             }
             .navigationTitle("Track Season")
         }
+        // Audit §A2/§A5: cap content width on iPad / landscape.
+        .maxContentWidth()
     }
 }
 

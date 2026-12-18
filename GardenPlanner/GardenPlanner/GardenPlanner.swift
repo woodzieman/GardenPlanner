@@ -226,6 +226,20 @@ struct MainTabView: View {
             // that receives the synced library does not seed duplicates.
             PlanBlock.seedIfNeeded(modelContext)
         }
+        // Audit §B6: the degraded-service banners live at the tab-root level
+        // so every tab shows them (previously pinned to the Gardens tab only,
+        // hiding sync-off / storage-degraded from Plants/Layout/Track/Settings).
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if AppState.storageDegraded {
+                // Audit §E2: session-only storage — say so plainly.
+                StorageDegradedBanner()
+            } else if AppState.cloudKitSyncDegraded {
+                CloudKitDegradedBanner()
+            }
+            if PlantDatabaseService.isDegraded {
+                PlantDatabaseDegradedBanner()
+            }
+        }
     }
 }
 
@@ -290,20 +304,8 @@ struct GardenListView: View {
             } message: { _ in
                 Text("This cannot be undone.")
             }
-            // GUI #18: never hide a sync fallback from the user.
-            // Audit §5.2 (remainder): the plant-database fallback now gets the
-            // same visible treatment as the CloudKit one, not just a settings row.
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if AppState.storageDegraded {
-                    // Audit §E2: session-only storage — say so plainly.
-                    StorageDegradedBanner()
-                } else if AppState.cloudKitSyncDegraded {
-                    CloudKitDegradedBanner()
-                }
-                if PlantDatabaseService.isDegraded {
-                    PlantDatabaseDegradedBanner()
-                }
-            }
+            // Degraded-service banners live at the tab-root level
+            // (MainTabView) so they show on every tab — see audit §B6.
             .navigationTitle("My Gardens")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -319,6 +321,8 @@ struct GardenListView: View {
                 AddGardenSheet()
             }
         }
+        // Audit §A2: cap content at a comfortable measure on iPad / landscape.
+        .maxContentWidth()
     }
     
     // MARK: - Next steps card (GUI improvement #20)
@@ -432,6 +436,10 @@ struct AddGardenSheet: View {
     /// exist on disk.
     @State private var showSaveError = false
     @State private var saveErrorMessage = ""
+    /// Existing gardens, so a new garden can clone the user's real setup
+    /// (zone / frost dates / units / household size) instead of shipping
+    /// default USDA-zone-5 settings. Audit §B4.
+    @Query(sort: \Garden.name) private var gardens: [Garden]
     
     var body: some View {
         NavigationStack {
@@ -475,6 +483,21 @@ struct AddGardenSheet: View {
     /// "Create" can be retried cleanly.
     private func createGarden() {
         let garden = Garden(name: name, details: descriptionText)
+        // Audit §B4: clone the shared setup (zone/frost dates/units/household
+        // size) from an existing garden — a second garden that silently ran
+        // on USDA-zone-5 defaults would give wrong planting dates. Location is
+        // deliberately NOT cloned: it belongs to the profile of the first
+        // garden and is edited in Settings → Edit Profile.
+        if let existing = gardens.first?.profile {
+            let clone = Profile(
+                usdaZone: existing.usdaZone,
+                lastFrostDate: existing.lastFrostDate,
+                firstFrostDate: existing.firstFrostDate,
+                householdSize: existing.householdSize,
+                units: existing.units
+            )
+            garden.profile = clone
+        }
         modelContext.insert(garden)
         do {
             try modelContext.save()

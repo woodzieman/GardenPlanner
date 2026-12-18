@@ -327,3 +327,22 @@ struct PlantDatabaseDegradedBanner: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Large-screen content cap (audit 2026-12-18, §A2/§A5)
+
+/// Cap a tab's content at a comfortable reading width on regular/large size
+/// classes (iPad, landscape). Screens narrower than `maxWidth` render as
+/// before; wider screens get centered, not stretched. Applied to the tab
+/// roots (the NavigationStacks in the six tabs) so list rows and form
+/// content keep a comfortable measure. Sheets presented from a tab render
+/// above it and are NOT capped — same as the app root does not cap them.
+public extension View {
+    @ViewBuilder
+    func maxContentWidth(_ maxWidth: CGFloat = 680) -> some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            self.frame(maxWidth: maxWidth)
+            Spacer(minLength: 0)
+        }
+    }
+}
