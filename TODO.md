@@ -4,9 +4,10 @@
 >
 > **✅ Suite is green: 291 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 > (iPhone 18 Pro simulator, Xcode 27.2; unsigned `CI_UNSIGNED` path and signed
-> build both verified). 16 test files. Current release is **2.4.0 / build 14**
-> (shipped 2026-12-18). The scan-pipeline fixes in `309a632` and the splits /
-> CI / localization batch after it are **unshipped** — next TestFlight build.
+> build both verified). 16 test files. Current release is **2.4.1 / build 15**
+> (uploaded to App Store Connect/TestFlight on 2026-12-24; ASC state `VALID`).
+> The scan-pipeline fixes, splits, CI/localization batch, and release fixes are
+> included in build 15. Physical LiDAR validation remains pending.
 >
 > Full history: `git log` + `docs/archive/`.
 
@@ -42,9 +43,10 @@ The 2026-12-24 scan fixes are simulator-tested only. On device, verify:
 
 ### 2. TestFlight + App Store release
 
-- Ship the next build (scan fixes + splits/CI/localization) via the `beta`
-  lane, distribute to the external group, then submit with the privacy
-  questionnaire (`docs/AppStoreConnect_Checklist.md`, `docs/privacy.html`).
+- Build 15 (2.4.1) was uploaded to App Store Connect/TestFlight on 2026-12-24;
+  ASC reports `VALID`. External-group distribution and Beta App Review were
+  not performed; use the `distribute` lane if needed. Privacy questionnaire:
+  `docs/AppStoreConnect_Checklist.md`, `docs/privacy.html`.
 - Confirm whether any `AuthKey_*.p8` files were ever committed (no `.p8`
   path appears in git history — likely never) and **revoke any old keys**
   in the portal if unsure.
@@ -110,8 +112,8 @@ reminders feature, accessibility / `@Observable` / collector migrations.
 1. **Broader SwiftFormat style normalization** (optional; CI now checks
    trailing whitespace with pinned SwiftFormat 0.58.7).
 2. **Translations** for `Localizable.xcstrings` beyond English.
-3. **Push** the unshipped commits once the on-device pass is done (or
-   sooner, if you want CI to see them first).
+3. **GitHub push** remains separate from the App Store Connect upload; push the
+   release commits if you want CI to see them.
 
 ## Closed in sessions 1–4 (pointers)
 

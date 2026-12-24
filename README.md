@@ -9,15 +9,15 @@ preserve-and-store recipes for what you actually harvest.
 - **Stack:** SwiftUI + SwiftData + CloudKit (private DB), ARKit scene depth
 - **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 17+**
 - **Plant database:** **159 varieties** (dataset v2.2.0), bundled as `plants.json`
-- **Current release:** **2.4.0 (build 14)** — shipped 2026-12-18 (refactor-only:
-  oversized view/service files split into focused modules; no user-facing
-  changes). Build 13, distributed to the external TestFlight group the same
-  day, shipped the preservation library, task library, and scan-mesh preview.
-- **Unshipped since build 14:** `309a632` — scan-pipeline fixes (depth
-  unprojection, RANSAC, scan → zone conversion, saved-scan re-view) plus the
-  Preservation split. **Tests:** **291 green, 0 failures** across 16 files in
-  `GardenPlannerTests` — verified 2026-12-24 (iPhone 18 Pro simulator,
-  Xcode 27.2), signed build also succeeds.
+- **Current release:** **2.4.1 (build 15)** — uploaded to App Store Connect/TestFlight
+  on 2026-12-24; App Store Connect reports `VALID`. Build 14 was shipped
+  2026-12-18; build 13 was distributed to the external TestFlight group.
+- **Release contents:** scan-pipeline fixes (`309a632`), file splits/CI/localization
+  (`bcdc15c`), improvement batch (`abc7f5f`), and release build fixes
+  (`16f5781`, `b66e44d`, `e75aff3`). **Tests:** **291 green, 0 failures** across
+  16 files in `GardenPlannerTests` — verified 2026-12-24 (iPhone 18 Pro simulator,
+  Xcode 27.2); signed archive/export also succeeds. Physical LiDAR validation
+  remains pending.
 
 ## 🌱 Garden Reminders (shipped in 2.3.0)
 
@@ -48,7 +48,7 @@ All three are wired into their parent views (verified by reference, not by eye).
 The preservation data was later split by family (nine `Preservation*Data.swift`
 tables + recipe factory extensions) with no behavior change.
 
-## 📐 Scanning (fixed 2026-12-24, unshipped)
+## 📐 Scanning (fixed 2026-12-24, shipped in build 15)
 
 The depth unprojection only produced sane points under an identity projection
 matrix; on real hardware it returned ~0.2 m for a 2 m depth. It now unprojects
