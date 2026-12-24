@@ -8,22 +8,22 @@ struct SeedScannerView: View {
     /// @Observable service held as @State (audit §4.2/§8.1 migration).
     @State private var scannerService = BarcodeScannerService()
     @State private var matcherService: BarcodeMatcherService?
-    
+
     @State private var showResult = false
     @State private var lastScannedBarcode: String = ""
     @State private var matchedVariety: Variety?
-    
+
     var onScanComplete: (SeedRecord) -> Void
-    
+
     var body: some View {
         ZStack {
             // Camera Preview
             CameraPreview(session: scannerService.session)
                 .ignoresSafeArea()
-            
+
             // Scanner Overlay
             ScannerOverlay()
-            
+
             // Scanning Status / Result Overlay
             VStack {
                 if scannerService.isScanning {
@@ -35,9 +35,9 @@ struct SeedScannerView: View {
                         .cornerRadius(10)
                         .padding(.top, 50)
                 }
-                
+
                 Spacer()
-                
+
                 if showResult {
                     ResultCard(barcode: lastScannedBarcode, variety: matchedVariety, onSave: onScanComplete)
                         .padding()
@@ -58,18 +58,18 @@ struct SeedScannerView: View {
             }
         }
     }
-    
+
     private func handleBarcodeDetected(_ barcode: String) {
         lastScannedBarcode = barcode
         scannerService.isScanning = false
-        
+
         Task {
             if let variety = await matcherService?.match(barcode: barcode) {
                 matchedVariety = variety
             } else {
                 matchedVariety = nil
             }
-            
+
             await MainActor.run {
                 withAnimation {
                     showResult = true
@@ -153,13 +153,13 @@ struct ResultCard: View {
     let variety: Variety?
     /// Called after a seed record is saved (fulfils SeedScannerView's contract).
     let onSave: (SeedRecord) -> Void
-    
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var isRecording = false
     @State private var saved = false
     @State private var saveError: String?
-    
+
     var body: some View {
         VStack(spacing: 16) {
             if let variety = variety {
@@ -177,11 +177,11 @@ struct ResultCard: View {
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
-            
+
             Text("Barcode: \(barcode)")
                 .font(.caption)
                 .monospaced()
-            
+
             Button {
                 saveSeed()
             } label: {
@@ -198,14 +198,14 @@ struct ResultCard: View {
             .buttonStyle(.borderedProminent)
             .disabled(isRecording || saved || saveError != nil)
             .accessibilityLabel("Save this seed to your records")
-            
+
             // A failed save is surfaced, not swallowed (audit §5.2).
             if let saveError {
                 Label("Couldn't save this seed: \(saveError)", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundColor(.orange)
             }
-            
+
             if saved {
                 Button("Done") { dismiss() }
                     .buttonStyle(.bordered)
@@ -215,7 +215,7 @@ struct ResultCard: View {
         .background(.regularMaterial)
         .cornerRadius(20)
     }
-    
+
     private func saveSeed() {
         isRecording = true
         let matcher = BarcodeMatcherService(modelContext: modelContext)

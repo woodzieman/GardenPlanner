@@ -9,7 +9,7 @@ class HarvestRecord: Identifiable {
     var quantity: Int = 1
     var harvestDate: Date = Date()
     var notes: String?
-    
+
     init(
         id: UUID = UUID(),
         plantName: String,

@@ -11,7 +11,7 @@ class JournalEntry: Identifiable {
     /// Optional photo (compressed JPEG, ≤1024px on the long edge — stays well
     /// under CloudKit's record limits). Powers the Photo Timeline time-lapse.
     var photoData: Data?
-    
+
     init(
         id: UUID = UUID(),
         date: Date = Date(),

@@ -7,10 +7,10 @@ import SwiftData
 
 struct ManualMapEditorView: View {
     let garden: Garden
-    
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    
+
     @State private var points: [[Double]] = []
     @State private var drawingMode: DrawingMode = .freehand
     @State private var isDrawing = false
@@ -23,13 +23,13 @@ struct ManualMapEditorView: View {
     @State private var zoom: CGFloat = 1
     @State private var pan: CGSize = .zero
     @State private var panMode = false
-    
+
     enum DrawingMode: CaseIterable {
         case rectangle
         case polygon
         case freehand
     }
-    
+
     var body: some View {
         NavigationStack {
             VStack {
@@ -47,7 +47,7 @@ struct ManualMapEditorView: View {
                 .background(Color(.systemGray6))
                 .cornerRadius(12)
                 .padding(.horizontal)
-                
+
                 // G-7: zoom toolbar. The hand toggles pan mode (one finger pans
                 // instead of drawing); pinch zooms in any mode.
                 HStack(spacing: 14) {
@@ -57,24 +57,24 @@ struct ManualMapEditorView: View {
                     }
                     .accessibilityLabel(panMode ? "Switch to drawing" : "Switch to panning")
                     .accessibilityValue(panMode ? "Panning" : "Drawing")
-                    
+
                     Button { zoomBy(1.0 / 1.4) } label: {
                         Image(systemName: "minus.magnifyingglass")
                     }
                     .disabled(zoom <= 1.001)
                     .accessibilityLabel("Zoom out")
-                    
+
                     Text("\(Int((zoom * 100).rounded()))%")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .accessibilityLabel("Zoom level \(Int((zoom * 100).rounded())) percent")
-                    
+
                     Button { zoomBy(1.4) } label: {
                         Image(systemName: "plus.magnifyingglass")
                     }
                     .disabled(zoom >= 4.999)
                     .accessibilityLabel("Zoom in")
-                    
+
                     Button { zoom = 1; pan = .zero } label: {
                         Image(systemName: "arrow.counterclockwise")
                     }
@@ -84,7 +84,7 @@ struct ManualMapEditorView: View {
                 .font(.title3)
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Zoom and pan controls")
-                
+
                 // Scale control
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Map width: \((garden.profile?.units ?? .metric).lengthString(mapWidthMeters))")
@@ -99,7 +99,7 @@ struct ManualMapEditorView: View {
                     Slider(value: $mapWidthMeters, in: 3...30, step: 1)
                 }
                 .padding(.horizontal)
-                
+
                 // Drawing tools
                 toolBar
             }
@@ -116,7 +116,7 @@ struct ManualMapEditorView: View {
             }
         }
     }
-    
+
     /// Shoelace area of the current drawing in meters (0 while drawing).
     private var drawnAreaMeters: Double {
         guard canvasSize.width > 0, drawingMode != .rectangle else { return 0 }
@@ -138,7 +138,7 @@ struct ManualMapEditorView: View {
         if drawingMode == .rectangle { return points.count >= 1 }
         return points.count >= 3 && drawnAreaMeters > 0.25
     }
-    
+
     /// G-7: scale about the canvas center, keeping the world point under the
     /// center fixed. Clamped to 1×…5×; snapping back to 1× resets the pan.
     private func zoomBy(_ factor: CGFloat) {
@@ -152,7 +152,7 @@ struct ManualMapEditorView: View {
         zoom = newZoom
         if zoom <= 1.001 { zoom = 1; pan = .zero }
     }
-    
+
     private var toolBar: some View {
         HStack(spacing: 16) {
             ForEach(DrawingMode.allCases, id: \.self) { mode in
@@ -176,7 +176,7 @@ struct ManualMapEditorView: View {
         }
         .padding(.horizontal)
     }
-    
+
     private func toolAccessibilityLabel(_ mode: DrawingMode) -> String {
         switch mode {
         case .rectangle:
@@ -187,7 +187,7 @@ struct ManualMapEditorView: View {
             return "Freehand drawing tool"
         }
     }
-    
+
     private func toolIcon(_ mode: DrawingMode) -> String {
         switch mode {
         case .rectangle: return "rectangle.dashed"
@@ -195,15 +195,15 @@ struct ManualMapEditorView: View {
         case .freehand: return "pencil"
         }
     }
-    
+
     private func saveZone() {
         guard !points.isEmpty else { return }
-        
+
         // Convert canvas pixels to meters using the chosen map width.
         let width = canvasSize.width > 0 ? canvasSize.width : 300
         let scale = mapWidthMeters / Double(width)
         let scaled = points.map { [$0[0] * scale, $0[1] * scale] }
-        
+
         let polygon: [[Double]]
         if drawingMode == .rectangle, let corner = scaled.first {
             // One tap = top-left corner; complete the rectangle to the canvas edges.
@@ -217,7 +217,7 @@ struct ManualMapEditorView: View {
         } else {
             polygon = scaled
         }
-        
+
         let newZone = SurfaceZone(
             name: nil,
             surfaceType: .gardenBed,
@@ -226,7 +226,7 @@ struct ManualMapEditorView: View {
             lightLevel: 50,
             wetness: .moderate
         )
-        
+
         garden.surfaceZones = (garden.surfaceZones ?? []) + [newZone]
         modelContext.insert(newZone)
         // Persist explicitly (as ScanCaptureView does): a silently
@@ -253,14 +253,14 @@ struct DrawingCanvas: View {
     @Binding var zoom: CGFloat
     @Binding var pan: CGSize
     @Binding var panMode: Bool
-    
+
     // Gesture baselines — captured when a gesture begins, applied per change.
     @State private var pinchActive = false
     @State private var pinchBaseZoom: CGFloat = 1
     @State private var pinchBasePan: CGSize = .zero
     @State private var panDragging = false
     @State private var panBase: CGSize = .zero
-    
+
     var body: some View {
         GeometryReader { geometry in
             // G-7: pan mode swaps the one-finger gesture from tap/draw to pan.
@@ -280,7 +280,7 @@ struct DrawingCanvas: View {
             }
         }
     }
-    
+
     /// G-7: the drawing surface with the zoom/pan draw transform applied.
     ///
     /// §8.3 (code side): a SwiftUI `Canvas` is custom-drawn — VoiceOver sees
@@ -293,13 +293,13 @@ struct DrawingCanvas: View {
     private var canvas: some View {
         Canvas { context, size in
             self.size = size
-            
+
             // G-7: zoom/pan applied as a draw transform. Points are stored
             // and interpreted in untransformed canvas space, so all save
             // math is untouched.
             context.translateBy(x: pan.width, y: pan.height)
             context.scaleBy(x: zoom, y: zoom)
-            
+
             let rect = CGRect(origin: .zero, size: size)
             switch mode {
             case .rectangle:
@@ -315,7 +315,7 @@ struct DrawingCanvas: View {
         .accessibilityValue(canvasAccessibilitySummary)
         .accessibilityHint(Text("Tap to place points. In freehand mode, drag to draw. Pinch to zoom."))
     }
-    
+
     /// VoiceOver summary of the current drawing state (audit §8.3).
     private var canvasAccessibilitySummary: Text {
         let modeName: String
@@ -331,17 +331,17 @@ struct DrawingCanvas: View {
         }
         return Text("\(modeName) tool. \(placed) points placed. Zoom \(zoomPercent) percent.")
     }
-    
+
     /// G-7: screen location → untransformed canvas location (inverse of the draw transform).
     private func toCanvas(_ location: CGPoint) -> CGPoint {
         CGPoint(x: (location.x - pan.width) / zoom,
                 y: (location.y - pan.height) / zoom)
     }
-    
+
     private func canvasPoint(_ x: CGFloat, _ y: CGFloat, height: CGFloat) -> [Double] {
         [Double(x), Double(height - y)]
     }
-    
+
     /// G-7: one-finger pan, only attached in pan mode.
     private func panGesture(_ geometry: GeometryProxy) -> some Gesture {
         DragGesture(minimumDistance: 0).onChanged { value in
@@ -354,7 +354,7 @@ struct DrawingCanvas: View {
         }
         .onEnded { _ in panDragging = false }
     }
-    
+
     /// G-7: two-finger pinch, anchored at the canvas center (MagnifyGesture
     /// exposes no focal point). Clamped to 1×…5×.
     private func pinchGesture(_ geometry: GeometryProxy) -> some Gesture {
@@ -375,12 +375,12 @@ struct DrawingCanvas: View {
         }
         .onEnded { _ in pinchActive = false }
     }
-    
+
     private func tapGesture(_ geometry: GeometryProxy) -> some Gesture {
         SpatialTapGesture().onEnded { value in
             let location = toCanvas(value.location)
             let point = canvasPoint(location.x, location.y, height: geometry.size.height)
-            
+
             switch mode {
             case .rectangle:
                 points = [point]  // Store one corner; completed on save
@@ -392,7 +392,7 @@ struct DrawingCanvas: View {
             }
         }
     }
-    
+
     private func dragGesture(_ geometry: GeometryProxy) -> some Gesture {
         DragGesture(minimumDistance: 0).onChanged { value in
             let location = toCanvas(value.location)
@@ -409,23 +409,23 @@ struct DrawingCanvas: View {
             isDrawing = true
         }
     }
-    
+
     private func drawRectangle(_ context: GraphicsContext, _ rect: CGRect) {
         guard !points.isEmpty else { return }
-        
+
         var path = Path()
         path.move(to: CGPoint(x: CGFloat(points[0][0]), y: CGFloat(size.height - points[0][1])))
         path.addLine(to: CGPoint(x: CGFloat(rect.width), y: CGFloat(size.height - points[0][1])))
         path.addLine(to: CGPoint(x: CGFloat(rect.width), y: CGFloat(size.height - rect.height)))
         path.addLine(to: CGPoint(x: CGFloat(points[0][0]), y: CGFloat(size.height - rect.height)))
         path.closeSubpath()
-        
+
         context.stroke(path, with: .color(Color.gardenPrimary), style: StrokeStyle(lineWidth: 2, dash: [5]))
     }
-    
+
     private func drawPolygon(_ context: GraphicsContext, _ rect: CGRect) {
         guard points.count >= 2 else { return }
-        
+
         var path = Path()
         for (i, point) in points.enumerated() {
             let p = CGPoint(x: CGFloat(point[0]), y: CGFloat(size.height - point[1]))
@@ -436,20 +436,20 @@ struct DrawingCanvas: View {
             }
         }
         path.closeSubpath()
-        
+
         context.stroke(path, with: .color(Color.gardenPrimary), style: StrokeStyle(lineWidth: 2))
         context.fill(path, with: .color(Color.gardenPrimary.opacity(0.1)))
-        
+
         // Draw points
         for point in points {
             let p = CGPoint(x: CGFloat(point[0]), y: CGFloat(size.height - point[1]))
             context.fill(Path(circle: p), with: .color(Color.gardenPrimary))
         }
     }
-    
+
     private func drawFreehand(_ context: GraphicsContext, _ rect: CGRect) {
         guard points.count >= 2 else { return }
-        
+
         var path = Path()
         for (i, point) in points.enumerated() {
             let p = CGPoint(x: CGFloat(point[0]), y: CGFloat(size.height - point[1]))
@@ -459,7 +459,7 @@ struct DrawingCanvas: View {
                 path.addLine(to: p)
             }
         }
-        
+
         context.stroke(path, with: .color(Color.gardenPrimary), style: StrokeStyle(lineWidth: 2))
     }
 }

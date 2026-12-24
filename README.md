@@ -15,7 +15,7 @@ preserve-and-store recipes for what you actually harvest.
   day, shipped the preservation library, task library, and scan-mesh preview.
 - **Unshipped since build 14:** `309a632` — scan-pipeline fixes (depth
   unprojection, RANSAC, scan → zone conversion, saved-scan re-view) plus the
-  Preservation split. **Tests:** **285 green, 0 failures** across 16 files in
+  Preservation split. **Tests:** **291 green, 0 failures** across 16 files in
   `GardenPlannerTests` — verified 2026-12-24 (iPhone 18 Pro simulator,
   Xcode 27.2), signed build also succeeds.
 
@@ -78,7 +78,7 @@ xcodebuild -project GardenPlanner.xcodeproj -scheme GardenPlanner \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test   # or `build`
 ```
 
-Last verified run: **285 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+Last verified run: **291 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 (2026-12-24, iPhone 18 Pro simulator, Xcode 27.2). CI
 (`.github/workflows/ci.yml`) runs the same suite on `macos-latest` for every
 push/PR, with Xcode pinned to the 27/26 lines and a guard that the executed

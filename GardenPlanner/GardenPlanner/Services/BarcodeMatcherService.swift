@@ -15,17 +15,17 @@ struct SeedRecordSaveResult {
 @MainActor
 class BarcodeMatcherService {
     private let modelContext: ModelContext
-    
+
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
     }
-    
+
     /// Attempts to find a variety that matches the scanned barcode.
     func match(barcode: String) async -> Variety? {
         // In the MVP, we use the plant database for the lookup.
         return PlantDatabaseService.shared.lookupByBarcode(barcode)
     }
-    
+
     /// Scans and saves a new seed record.
     ///
     /// Returns the saved record together with any save error. A DEBUG-only

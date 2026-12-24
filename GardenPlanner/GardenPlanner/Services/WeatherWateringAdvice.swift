@@ -14,29 +14,29 @@ extension WeatherService {
             case normal
             case urgent
         }
-        
+
         let id = UUID()
         let target: String
         let level: Level
         let message: String
     }
-    
+
     /// One advice row per planted variety (harvested/dead plants are skipped).
     static func wateringAdvice(
         forecast: [Forecast],
         plants: [PlantInstance]
     ) -> [WateringAdvice] {
         guard forecast.count >= 2 else { return [] }
-        
+
         let active = plants.filter { $0.status != .harvested && $0.status != .dead }
         guard !active.isEmpty else { return [] }
-        
+
         let window = forecast.prefix(3)
         let rain3d = window.reduce(0) { $0 + $1.precipitation }
         // Heat stress keys off the daily MAX, not the min.
         let maxTemp = window.map(\.temperatureMax).max() ?? 0
         let minHumidity = window.map(\.humidity).min() ?? 50
-        
+
         let byVariety = Dictionary(grouping: active) { $0.variety?.name ?? $0.varietyName }
 
         // Sorted pairs, not `keys.sorted()` + `byVariety[name]!`: the lookup is
@@ -52,7 +52,7 @@ extension WeatherService {
             )
         }
     }
-    
+
     /// Named thresholds for watering/frost logic — single source of truth.
     struct WateringThresholds {
         static let hotTemperatureCelsius: Double = 26.0
@@ -61,7 +61,7 @@ extension WeatherService {
         static let rainPartialSkipThresholdMM: Double = 8.0
         static let frostRiskTemperatureCelsius: Double = 4.0
     }
-    
+
     private static func advice(
         for name: String,
         plants: [PlantInstance],
@@ -74,7 +74,7 @@ extension WeatherService {
         let need = plants.compactMap { $0.variety?.waterNeed }
             .max { $0.urgencyRank < $1.urgencyRank } ?? .moderate
         let dryAndHot = maxTemp >= WateringThresholds.hotTemperatureCelsius || minHumidity <= WateringThresholds.lowHumidityPercent
-        
+
         // 1. Coming rain does the work.
         // 2. Hot/dry spells: thirsty plants go first.
         // 3. Otherwise the plant's base water need decides.
@@ -92,12 +92,12 @@ extension WeatherService {
         } else {
             level = need == .low ? .skip : (need == .veryHigh || need == .high ? .urgent : .normal)
         }
-        
+
         // Per-zone wetness is the app's differentiator — nudge urgency with it.
         let wetnesses = plants.compactMap { $0.zone?.wetness }
         if wetnesses.contains(.dry) { level = adjust(level, by: 1) }
         if wetnesses.contains(.saturated) { level = adjust(level, by: -1) }
-        
+
         let message: String
         switch level {
         case .skip:
@@ -107,10 +107,10 @@ extension WeatherService {
         case .urgent:
             message = "Hot, dry conditions — water today and check daily."
         }
-        
+
         return WateringAdvice(target: label, level: level, message: message)
     }
-    
+
     private static func adjust(_ level: WateringAdvice.Level, by delta: Int) -> WateringAdvice.Level {
         let order: [WateringAdvice.Level] = [.skip, .normal, .urgent]
         guard let index = order.firstIndex(of: level) else { return level }

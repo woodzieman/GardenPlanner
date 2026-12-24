@@ -41,7 +41,7 @@ struct AppState {
     /// in-memory container (audit §E2): nothing persists beyond this session.
     /// The Gardens banner says so plainly.
     static var storageDegraded: Bool { GardenPlannerApp.containerSetup.storageDegraded }
-    
+
     /// G-12: re-validate the CloudKit container without relaunching. Builds a
     /// throwaway in-memory container against the same private database — the
     /// same validation that failed at launch runs again, so "fixed" and

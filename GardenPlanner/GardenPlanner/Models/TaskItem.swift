@@ -9,7 +9,7 @@ class TaskItem: Identifiable {
     var dueDate: Date = Date()
     var completed: Bool = false
     var isManual: Bool = false
-    
+
     init(
         id: UUID = UUID(),
         title: String,

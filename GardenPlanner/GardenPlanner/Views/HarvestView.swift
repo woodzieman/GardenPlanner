@@ -11,13 +11,13 @@ struct HarvestView: View {
     @State private var showingNewHarvest = false
     @State private var pendingHarvestDeletes: [HarvestRecord] = []
     @State private var showHarvestDeleteConfirm = false
-    
+
     var body: some View {
         NavigationStack {
             List {
                 // Summary stats
                 summarySection
-                
+
                 // Harvest logs
                 Section("Harvest Records (\(harvests.count))") {
                     ForEach(harvests) { record in
@@ -38,7 +38,7 @@ struct HarvestView: View {
                         if !pendingHarvestDeletes.isEmpty { showHarvestDeleteConfirm = true }
                     }
                 }
-                
+
                 // Season analytics
                 seasonAnalyticsSection
             }
@@ -71,12 +71,12 @@ struct HarvestView: View {
             }
         }
     }
-    
+
     private var summarySection: some View {
         let totalYield = harvests.reduce(0) { $0 + $1.quantity }
         let totalEntries = harvests.count
         let uniquePlants = Set(harvests.map { $0.plantName }).count
-        
+
         return Section("Season Summary") {
             HStack {
                 Text("Total Records")
@@ -84,14 +84,14 @@ struct HarvestView: View {
                 Text("\(totalEntries)")
                     .foregroundStyle(.secondary)
             }
-            
+
             HStack {
                 Text("Total Yield")
                 Spacer()
                 Text("\(totalYield) units")
                     .foregroundStyle(.secondary)
             }
-            
+
             HStack {
                 Text("Plant Types Harvested")
                 Spacer()
@@ -100,7 +100,7 @@ struct HarvestView: View {
             }
         }
     }
-    
+
     @ViewBuilder
     private var seasonAnalyticsSection: some View {
         let topHarvested = topHarvestedPlants()
@@ -118,28 +118,28 @@ struct HarvestView: View {
         }
         }
     }
-    
+
     private func harvestRow(_ record: HarvestRecord) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "leaf.fill")
                 .accessibilityLabel("Harvest icon")
                 .foregroundStyle(Color.gardenPrimary)
                 .font(.title3)
-            
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.plantName)
                     .font(.body)
                     .fontWeight(.medium)
-                
+
                 HStack(spacing: 4) {
                     Text("📅 \(record.harvestDate, style: .date)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    
+
                     Text("· \(record.quantity) units")
                         .font(.caption)
                         .foregroundStyle(Color.gardenPrimary)
-                    
+
                     if let notes = record.notes, !notes.isEmpty {
                         Text("· \(notes)")
                             .font(.caption)
@@ -149,7 +149,7 @@ struct HarvestView: View {
             }
         }
     }
-    
+
     private func topHarvestedPlants() -> [(name: String, total: Int)] {
         let grouped = Dictionary(grouping: harvests) { $0.plantName }
         return grouped.map { name, records in
@@ -166,22 +166,22 @@ struct HarvestView: View {
 struct NewHarvestSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    
+
     @State private var plantName = ""
     @State private var quantity = 1
     @State private var harvestDate = Date()
     @State private var notes = ""
-    
+
     var body: some View {
         NavigationStack {
             Form {
                 Section("Harvest Details") {
                     TextField("Plant name (e.g., 'Tomato Celebrity')", text: $plantName)
-                    
+
                     Stepper("Quantity: \(quantity) units", value: $quantity, in: 1...1000)
-                    
+
                     DatePicker("Harvest date", selection: $harvestDate, displayedComponents: [.date])
-                    
+
                     TextField("Notes (optional)", text: $notes)
                 }
             }
@@ -198,7 +198,7 @@ struct NewHarvestSheet: View {
             }
         }
     }
-    
+
     private func saveHarvest() {
         let record = HarvestRecord(
             plantName: plantName,
@@ -209,7 +209,7 @@ struct NewHarvestSheet: View {
         modelContext.insert(record)
         // GUI #6: tactile save confirmation.
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        
+
         plantName = ""
         quantity = 1
         notes = ""

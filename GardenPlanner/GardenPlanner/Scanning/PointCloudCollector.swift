@@ -277,6 +277,8 @@ enum DepthUnprojection {
                 .allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite && $0.w.isFinite }
         }
         guard columnsFinite(projectionMatrix), columnsFinite(cameraTransform) else { return [] }
+        let inverseProjection = projectionMatrix.inverse
+        guard columnsFinite(inverseProjection) else { return [] }
         let format = CVPixelBufferGetPixelFormatType(depthMap)
         guard format == kCVPixelFormatType_DepthFloat32
             || format == kCVPixelFormatType_OneComponent32Float else { return [] }
@@ -284,10 +286,12 @@ enum DepthUnprojection {
         let width = CVPixelBufferGetWidth(depthMap)
         let height = CVPixelBufferGetHeight(depthMap)
 
-        // Lock read-only around the pixel access (audit §C3).
-        guard CVPixelBufferLockBaseAddress(depthMap, .readOnly) == kCVReturnSuccess,
-              let base = CVPixelBufferGetBaseAddress(depthMap) else { return [] }
+        // Lock read-only around the pixel access (audit §C3). Install the
+        // unlock defer immediately after a successful lock so a missing base
+        // address cannot leave the buffer locked.
+        guard CVPixelBufferLockBaseAddress(depthMap, .readOnly) == kCVReturnSuccess else { return [] }
         defer { CVPixelBufferUnlockBaseAddress(depthMap, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(depthMap) else { return [] }
 
         let rowFloats = CVPixelBufferGetBytesPerRow(depthMap) / MemoryLayout<Float>.size
         guard width > 0, height > 0, rowFloats >= width else { return [] }
@@ -333,8 +337,10 @@ enum DepthUnprojection {
                 // forward distance (−z, ARKit camera space) equals the
                 // measured depth. This is independent of near/far.
                 let clip = SIMD4<Float>(2 * nx - 1, 1 - 2 * ny, 1, 1)
-                let farPoint = projectionMatrix.inverse * clip
-                guard abs(farPoint.w) > 0.0001 else { continue }
+                let farPoint = inverseProjection * clip
+                guard farPoint.x.isFinite, farPoint.y.isFinite,
+                      farPoint.z.isFinite, farPoint.w.isFinite,
+                      abs(farPoint.w) > 0.0001 else { continue }
                 let farCamera = SIMD3<Float>(farPoint.x / farPoint.w,
                                              farPoint.y / farPoint.w,
                                              farPoint.z / farPoint.w)
@@ -345,7 +351,8 @@ enum DepthUnprojection {
                 // (The identity matrix in the unit tests has +z forward;
                 // the same formula still lands the point at −z, which is
                 // why the distance-based identity tests are unaffected.)
-                guard abs(farCamera.z) > 0.0001 else { continue }
+                guard farCamera.x.isFinite, farCamera.y.isFinite,
+                      farCamera.z.isFinite, abs(farCamera.z) > 0.0001 else { continue }
                 let cameraSpace = farCamera * (z / -farCamera.z)
 
                 // Transform to world space.

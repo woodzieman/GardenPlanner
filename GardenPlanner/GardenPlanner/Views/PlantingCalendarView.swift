@@ -8,10 +8,10 @@ import SwiftData
 
 struct PlantingCalendarView: View {
     @Query(sort: \Garden.name) private var gardens: [Garden]
-    
+
     @State private var varieties: [Variety] = []
     @State private var isLoading = true
-    
+
     var body: some View {
         NavigationStack {
             if isLoading {
@@ -33,10 +33,10 @@ struct PlantingCalendarView: View {
         }
         .navigationTitle("Planting Calendar")
     }
-    
+
     private func calendarList(_ garden: Garden) -> some View {
         let profile = garden.profile
-        
+
         return List {
             // Frost-date basis (custom values win; zone is the fallback)
             Section {
@@ -49,13 +49,13 @@ struct PlantingCalendarView: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
-            
+
             Section("This Season") {
                 ForEach(varieties) { variety in
                     plantingRow(variety, garden: garden)
                 }
             }
-            
+
             Section("My Planted Crops") {
                 if (garden.plantInstances ?? []).isEmpty {
                     Text("Nothing planted yet. Add plants in the Layout tab to see their schedule here.")
@@ -67,7 +67,7 @@ struct PlantingCalendarView: View {
                     }
                 }
             }
-            
+
             Section("Companion Quick Reference") {
                 ForEach(Array(companionPairs.enumerated()), id: \.offset) { _, pair in
                     HStack {
@@ -81,7 +81,7 @@ struct PlantingCalendarView: View {
             }
         }
     }
-    
+
     private func plantingRow(_ variety: Variety, garden: Garden) -> some View {
         let profile = garden.profile
         let window = FrostDateService.plantingWindow(
@@ -227,27 +227,27 @@ struct PlantingCalendarView: View {
     private func timelineSegment(label: String, days: Int, totalDays: Int, color: Color) -> some View {
         let fraction = totalDays > 0 ? min(1.0, Double(days) / Double(totalDays)) : 0.0
         let width = max(24.0, fraction * 110)
-        
+
         return VStack(spacing: 2) {
             Capsule()
                 .fill(color.opacity(0.7))
                 .frame(width: width, height: 8)
                 .accessibilityHidden(true)
-            
+
             Text(label)
                 .font(.caption2)
                 .foregroundStyle(color)
         }
         .accessibilityLabel("\(label): \(days) days")
     }
-    
+
     private var companionPairs: [(String, String)] {
         // Companion pairs derived from the plant database itself, so the quick
         // reference can't drift from the curated plants.json data.
         let varieties = PlantDatabaseService.shared.loadVarietiesSync()
         var pairs: [(String, String)] = []
         var seen = Set<String>()
-        
+
         for variety in varieties {
             for companion in variety.companions where companion != variety.name {
                 let key = "\(variety.name)|\(companion)"
@@ -257,7 +257,7 @@ struct PlantingCalendarView: View {
                 }
             }
         }
-        
+
         return pairs.sorted { $0.0 < $1.0 }
     }
 }

@@ -23,7 +23,7 @@ enum SunRequirement: String, Codable {
     case partialShade
     case partialSun
     case fullSun
-    
+
     /// Check if this sun requirement is compatible with a light level.
     func approximates(lightLevel: Double) -> Bool {
         switch self {
@@ -43,7 +43,7 @@ enum MoistureRequirement: String, Codable {
     case low
     case moderate
     case high
-    
+
     func approximates(wetness: String) -> Bool {
         switch self {
         case .low:
@@ -68,7 +68,7 @@ enum WaterNeed: String, Codable, CaseIterable {
     case moderate
     case high
     case veryHigh
-    
+
     /// User-facing display (plants.json stores the case names, e.g. "moderate").
     var displayValue: String {
         switch self {

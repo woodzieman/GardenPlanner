@@ -9,7 +9,7 @@ import UIKit
 struct LayoutEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Garden.name) private var gardens: [Garden]
-    
+
     @AppStorage(GardenSelection.storageKey) private var selectedGardenId = ""
     @State private var editingZone: SurfaceZone?
     @State private var pendingZoneDeletes: [SurfaceZone] = []
@@ -20,13 +20,13 @@ struct LayoutEditorView: View {
     @State private var showingManualEditor = false
     @State private var showingScanner = false
     @State private var shareURL: URL?
-    
+
     /// Garden currently being edited — follows the shared selection (GUI #1)
     /// and falls back to the first garden.
     private var currentGarden: Garden? {
         gardens.first { $0.id.uuidString == selectedGardenId } ?? gardens.first
     }
-    
+
     var body: some View {
         NavigationStack {
             if let garden = currentGarden {
@@ -42,7 +42,7 @@ struct LayoutEditorView: View {
         // Audit §A2/§A5: cap content width on iPad / landscape.
         .maxContentWidth()
     }
-    
+
     private func gardenEditor(_ garden: Garden) -> some View {
         List {
             // G-6 (GUI audit): the Layout tab listed zones/plants with no visual
@@ -90,7 +90,7 @@ struct LayoutEditorView: View {
                         if !pendingZoneDeletes.isEmpty { showZoneDeleteConfirm = true }
                     }
                 }
-                
+
                 // Add zone buttons
                 Button {
                     showingManualEditor = true
@@ -98,7 +98,7 @@ struct LayoutEditorView: View {
                     Label("Add Zone Manually", systemImage: "plus.circle")
                 }
                 .accessibilityLabel("Add a new surface zone manually")
-                
+
                 #if os(iOS)
                 Button {
                     showingScanner = true
@@ -109,7 +109,7 @@ struct LayoutEditorView: View {
                 .accessibilityLabel("Scan garden surface using LiDAR camera")
                 #endif
             }
-            
+
             // Saved scans: a scan alone is not a garden area — offer to
             // turn its boundary into an editable zone (ScanZoneFactory).
             if !(garden.scans ?? []).isEmpty {
@@ -152,14 +152,14 @@ struct LayoutEditorView: View {
                         HStack {
                             Text(plant.variety?.name ?? plant.varietyName)
                             Spacer()
-                            
+
                             if plant.isWarning {
                                 Image(systemName: "exclamationmark.triangle.fill")
                                     .accessibilityLabel("Needs attention")
                                     .foregroundStyle(Color.gardenWarning)
                                     .font(.caption)
                             }
-                            
+
                             Text(plant.status.rawValue.capitalized)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -174,7 +174,7 @@ struct LayoutEditorView: View {
                     }
                 }
             }
-            
+
             // Garden info
             Section("Garden Info") {
                 Text("Total area: \((garden.profile?.units ?? .metric).areaString(garden.totalArea))")
@@ -232,7 +232,7 @@ struct LayoutEditorView: View {
             Text("This cannot be undone.")
         }
     }
-    
+
     /// Garden switcher (GUI #1).
     private var gardenPickerMenu: some View {
         Menu {
@@ -248,19 +248,19 @@ struct LayoutEditorView: View {
             Label(currentGarden?.name ?? "Select garden", systemImage: "leaf.fill")
         }
     }
-    
+
     private func zoneRow(_ zone: SurfaceZone, in garden: Garden) -> some View {
         HStack(spacing: 8) {
             Image(systemName: zoneTypeIcon(zone.surfaceType))
                 .accessibilityLabel("\(zone.surfaceType.rawValue) surface")
                 .font(.title3)
                 .foregroundStyle(Color(hexString: zone.surfaceType.colorHex))
-            
+
             Text(zone.name ?? zone.surfaceType.rawValue)
                 .font(.body)
-            
+
             Spacer()
-            
+
             // Show a warning badge if any plant in this zone has light/wetness issues.
             let warnings = (garden.plantInstances ?? []).filter { $0.zone?.id == zone.id && $0.isWarning }.count
             if warnings > 0 {
@@ -268,13 +268,13 @@ struct LayoutEditorView: View {
                     .accessibilityLabel("\(warnings) plant warning(s)")
                     .foregroundStyle(Color.gardenWarning)
             }
-            
+
             Text((garden.profile?.units ?? .metric).areaString(zone.area))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
     }
-    
+
     private func exportToolbar(_ garden: Garden) -> some View {
         // Two different concrete view types (ShareLink vs Menu) → unify with AnyView.
         if let shareURL {

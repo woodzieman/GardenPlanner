@@ -13,7 +13,7 @@ struct JournalView: View {
     @State private var showingNewEntry = false
     @State private var pendingDeletes: [JournalEntry] = []
     @State private var showDeleteConfirm = false
-    
+
     var body: some View {
         NavigationStack {
             List {
@@ -24,7 +24,7 @@ struct JournalView: View {
                         description: Text("Start recording notes about your garden.")
                     )
                 }
-                
+
                 ForEach(entries) { entry in
                     JournalEntryRow(entry: entry)
                         // G-13: match Tasks/Reminders/Layout — long-press
@@ -81,12 +81,12 @@ struct JournalView: View {
             }
         }
     }
-    
+
     private func availablePlants() -> [String] {
         guard let garden = try? modelContext.fetch(FetchDescriptor<Garden>()).first else { return [] }
         return (garden.plantInstances ?? []).map { $0.varietyName }
     }
-    
+
 }
 
 // MARK: - Journal Entry Row
@@ -96,7 +96,7 @@ struct JournalEntryRow: View {
     // G-2 (GUI audit): thumbnail scales with Dynamic Type instead of staying
     // fixed at 52pt at accessibility sizes.
     @ScaledMetric(relativeTo: .body) private var thumbnailSide: CGFloat = 52
-    
+
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             if let data = entry.photoData, let uiImage = UIImage(data: data) {
@@ -106,24 +106,24 @@ struct JournalEntryRow: View {
                     .frame(width: thumbnailSide, height: thumbnailSide)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 if !entry.note.isEmpty {
                     Text(entry.note)
                         .font(.body)
                 }
-                
+
                 HStack(spacing: 6) {
                     Text(entry.date, style: .date)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    
+
                     if let plantName = entry.plantName, !plantName.isEmpty {
                         Text("· \(plantName)")
                             .font(.caption)
                             .foregroundStyle(Color.gardenPrimary)
                     }
-                    
+
                     Text("· \(entry.date, style: .time)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -140,16 +140,16 @@ struct NewJournalEntrySheet: View {
     @Environment(\.modelContext) private var modelContext
     // G-2 (GUI audit): photo preview scales with Dynamic Type.
     @ScaledMetric(relativeTo: .title) private var photoSide: CGFloat = 64
-    
+
     let availablePlants: [String]
-    
+
     @State private var date = Date()
     @State private var note = ""
     @State private var selectedPlant = ""
     @State private var isSaving = false
     @State private var photoItem: PhotosPickerItem?
     @State private var photoData: Data?
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -157,12 +157,12 @@ struct NewJournalEntrySheet: View {
                     DatePicker("Date", selection: $date, displayedComponents: [.date, .hourAndMinute])
                         .datePickerStyle(.compact)
                 }
-                
+
                 Section("Note") {
                     TextEditor(text: $note)
                         .frame(minHeight: 100)
                 }
-                
+
                 Section("Photo (optional)") {
                     if let photoData,
                        let uiImage = UIImage(data: photoData) {
@@ -172,9 +172,9 @@ struct NewJournalEntrySheet: View {
                                 .scaledToFill()
                                 .frame(width: photoSide, height: photoSide)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                            
+
                             Spacer()
-                            
+
                             Button("Remove", role: .destructive) {
                                 self.photoData = nil
                                 photoItem = nil
@@ -188,7 +188,7 @@ struct NewJournalEntrySheet: View {
                         .accessibilityLabel("Attach a photo to this journal entry")
                     }
                 }
-                
+
                 if !availablePlants.isEmpty {
                     Section("Plant") {
                         Picker("Select Plant (optional)", selection: $selectedPlant) {
@@ -224,7 +224,7 @@ struct NewJournalEntrySheet: View {
             }
         }
     }
-    
+
     private func saveEntry() {
         let entry = JournalEntry(
             date: date,
@@ -235,7 +235,7 @@ struct NewJournalEntrySheet: View {
         modelContext.insert(entry)
         // GUI #6: tactile save confirmation.
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        
+
         note = ""
         selectedPlant = ""
         photoData = nil
@@ -243,7 +243,7 @@ struct NewJournalEntrySheet: View {
         isSaving = false
         dismiss()
     }
-    
+
     // MARK: - CloudKit upload budget (audit §9.7 — named, not magic numbers)
 
     /// Long-edge cap for journal photos. CloudKit records have a hard size

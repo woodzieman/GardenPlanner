@@ -72,7 +72,8 @@ struct GardenMap: Sendable {
         mesh: ScanMesh? = nil,
         orientation: GroundOrientation? = nil
     ) {
-        self.boundary = boundary
+        let validBoundary = Self.validBoundary(boundary)
+        self.boundary = validBoundary
         self.heightmap = heightmap
         self.groundPlane = groundPlane
         self.scanDuration = scanDuration
@@ -81,11 +82,16 @@ struct GardenMap: Sendable {
         self.cellSize = cellSize
         self.mesh = mesh
         self.orientation = orientation
-        self.bounds = GardenMap.computeBounds(boundary)
-        self.approximateArea = GardenMap.computeArea(boundary)
+        self.bounds = GardenMap.computeBounds(validBoundary)
+        self.approximateArea = GardenMap.computeArea(validBoundary)
+    }
+
+    private static func validBoundary(_ boundary: [[Double]]) -> [[Double]] {
+        boundary.filter { $0.count >= 2 && $0[0].isFinite && $0[1].isFinite }
     }
 
     private static func computeBounds(_ boundary: [[Double]]) -> GridBounds {
+        let boundary = Self.validBoundary(boundary)
         guard !boundary.isEmpty else { return (0, 0, 0, 0) }
         var minX: Double = .infinity, maxX: Double = -.infinity
         var minZ: Double = .infinity, maxZ: Double = -.infinity
@@ -97,6 +103,7 @@ struct GardenMap: Sendable {
     }
 
     private static func computeArea(_ boundary: [[Double]]) -> Double {
+        let boundary = Self.validBoundary(boundary)
         guard boundary.count >= 3 else { return 0 }
         var sum = 0.0
         for i in 0..<boundary.count {
@@ -274,8 +281,9 @@ enum GardenMapBuilder {
     static func computeBoundary(points2D: [SIMD2<Double>]) -> [SIMD2<Double>] {
         // Deduplicate first: repeated samples (voxel-dedup leftovers) create
         // zero-length segments that the angular sort then has to absorb.
+        let finitePoints = points2D.filter { $0.x.isFinite && $0.y.isFinite }
         var seen = Set<SIMD2<Double>>()
-        let points2D = points2D.filter { seen.insert($0).inserted }
+        let points2D = finitePoints.filter { seen.insert($0).inserted }
         guard points2D.count >= 3 else { return points2D }
 
         // Anchor: lowest (then leftmost) point — the deterministic start of
@@ -350,11 +358,13 @@ enum GardenMapBuilder {
         func emptyGrid(_ requested: Double) -> HeightGrid {
             HeightGrid(heights: [], cols: 0, rows: 0, cellSize: requested, bounds: (0, 0, 0, 0))
         }
-        guard !bounds.isEmpty else { return emptyGrid(cellSize) }
+        guard cellSize.isFinite else { return emptyGrid(0) }
+        let finiteBounds = bounds.filter { $0.x.isFinite && $0.y.isFinite }
+        guard !finiteBounds.isEmpty else { return emptyGrid(cellSize) }
 
         var minX: Double = .infinity, maxX: Double = -.infinity
         var minZ: Double = .infinity, maxZ: Double = -.infinity
-        for p in bounds {
+        for p in finiteBounds {
             minX = min(minX, p.x); maxX = max(maxX, p.x)
             minZ = min(minZ, p.y); maxZ = max(maxZ, p.y)
         }
@@ -362,39 +372,71 @@ enum GardenMapBuilder {
 
         let width = maxX - minX
         let depth = maxZ - minZ
+        guard width.isFinite, depth.isFinite, width > 0, depth > 0 else {
+            return emptyGrid(cellSize)
+        }
+
+        // Convert only after checking the floating-point node counts. This
+        // avoids an Int trap on extreme bounds before the budget clamp runs.
+        func dimensions(_ cell: Double) -> (Int, Int)? {
+            let colNodes = ceil(width / cell) + 1
+            let rowNodes = ceil(depth / cell) + 1
+            guard colNodes.isFinite, rowNodes.isFinite,
+                  colNodes < Double(Int.max), rowNodes < Double(Int.max) else { return nil }
+            return (Int(colNodes), Int(rowNodes))
+        }
 
         // Resolution selection with the CloudKit budget clamp.
         var effective = Swift.max(cellSize, 0.001) // floor: 1 mm cells are never useful
-        var cols = Int(ceil(width / effective)) + 1
-        var rows = Int(ceil(depth / effective)) + 1
-        if cols * rows > maxGridSamples {
+        guard let initial = dimensions(effective) else { return emptyGrid(effective) }
+        var cols = initial.0
+        var rows = initial.1
+        let requestedSamples = Double(cols) * Double(rows)
+        if requestedSamples > Double(maxGridSamples) {
             // Scale the cell size up by the area ratio, then nudge until the
             // ceil-rounding fits the budget (each +2% step shrinks the grid,
-            // so this terminates quickly).
-            effective *= sqrt(Double(cols * rows) / Double(maxGridSamples))
+            // so this terminates quickly). Use Double for the product so an
+            // extreme dimension cannot overflow Int.
+            effective *= sqrt(requestedSamples / Double(maxGridSamples))
             repeat {
-                cols = Int(ceil(width / effective)) + 1
-                rows = Int(ceil(depth / effective)) + 1
-                if cols * rows > maxGridSamples { effective *= 1.02 }
-            } while cols * rows > maxGridSamples
+                guard let next = dimensions(effective) else { return emptyGrid(effective) }
+                cols = next.0
+                rows = next.1
+                if Double(cols) * Double(rows) > Double(maxGridSamples) {
+                    effective *= 1.02
+                }
+            } while Double(cols) * Double(rows) > Double(maxGridSamples)
         }
         cols = Swift.max(2, cols)
         rows = Swift.max(2, rows)
+        guard effective.isFinite,
+              Double(cols) * Double(rows) <= Double(maxGridSamples) else {
+            return emptyGrid(effective)
+        }
+        let sampleCount = cols * rows
 
         let dx = width / Double(cols - 1)
         let dz = depth / Double(rows - 1)
+        guard dx.isFinite, dz.isFinite, dx > 0, dz > 0 else {
+            return emptyGrid(effective)
+        }
 
         let projector = GroundProjector(plane: groundPlane)
         // Bucket points into grid cells, tracking the max height above the plane.
-        var cells = Array(repeating: 0.0, count: cols * rows)
+        var cells = Array(repeating: 0.0, count: sampleCount)
         for p in points {
             guard p.x.isFinite, p.y.isFinite, p.z.isFinite else { continue }
             let h = projector.height(of: p)
             guard h.isFinite, h > 0 else { continue }
             let q = projector.project(p)
-            let gx = Int((q.x - minX) / dx)
-            let gz = Int((q.y - minZ) / dz)
-            guard (0..<cols).contains(gx), (0..<rows).contains(gz) else { continue }
+            let gxValue = (q.x - minX) / dx
+            let gzValue = (q.y - minZ) / dz
+            // Check the floating-point indices before converting to Int;
+            // malformed projections must not trap or index outside the grid.
+            guard gxValue >= 0, gzValue >= 0,
+                  gxValue < Double(cols), gzValue < Double(rows) else { continue }
+            let gx = Int(gxValue)
+            let gz = Int(gzValue)
             let idx = gz * cols + gx
             // `h` is already a Double (GroundProjector.height) — cells are
             // Doubles too; the Float conversion happens on the way out.
@@ -460,6 +502,7 @@ enum GardenMapPipeline {
 
         let projected = GardenMapBuilder.projectTo2D(points: groundPoints, groundPlane: plane)
         let boundary2D = GardenMapBuilder.computeBoundary(points2D: projected)
+        guard boundary2D.count >= 3 else { throw ScanError.noBoundary }
         let grid = GardenMapBuilder.computeHeightmap(
             points: points,
             groundPlane: plane,

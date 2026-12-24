@@ -9,7 +9,7 @@ import UIKit
 struct OnboardingView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    
+
     @State private var step = 0
     @State private var location = ""
     @State private var zipCode = ""
@@ -24,7 +24,7 @@ struct OnboardingView: View {
     /// Surface the failure instead of advancing.
     @State private var showOnboardingError = false
     @State private var onboardingErrorMessage = ""
-    
+
     private let steps = ["Location", "Frost Dates", "Preferences", "Garden"]
 
     // B2: validated the same way the save path parses them — if the zone is
@@ -39,7 +39,7 @@ struct OnboardingView: View {
         FrostDateService.parseFrostDate(lastFrostDate, calendar: .current) != nil
             && FrostDateService.parseFrostDate(firstFrostDate, calendar: .current) != nil
     }
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -49,7 +49,7 @@ struct OnboardingView: View {
                         .accessibilityLabel("Onboarding progress: Step \(step + 1) of \(steps.count)")
                         .padding(.vertical)
                 }
-                
+
                 switch step {
                 case 0: locationStep
                 case 1: frostDateStep
@@ -94,9 +94,9 @@ struct OnboardingView: View {
             }
         }
     }
-    
+
     // MARK: - Steps
-    
+
     // B2: the zone input is validated by the same parser that saves it —
     // the caption tells the user exactly what value will be used.
     private var locationStep: some View {
@@ -136,7 +136,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.red)
         }
     }
-    
+
     private var frostDateStep: some View {
         Section("Frost Dates") {
             TextField("Last spring frost (e.g. Apr 15)", text: $lastFrostDate)
@@ -149,17 +149,17 @@ struct OnboardingView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 8)
-            
+
             Text("LiDAR Capability Check:")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            
+
             Text(checkLiDARStatus())
                 .font(.caption)
                 .foregroundStyle(.blue)
         }
     }
-    
+
     // B3: a caption that shows what the date will actually be used as — or
     // that the field is unparseable — so a bad date cannot silently zoned the
     // user's whole season. The whole flow is blocked at "Get Started".
@@ -182,25 +182,25 @@ struct OnboardingView: View {
                 Text("Metric (meters, centimeters)").tag(UnitSystem.metric)
                 Text("Imperial (feet, inches)").tag(UnitSystem.imperial)
             }
-            
+
             Text("This affects all measurements throughout the app.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
     }
-    
+
     private var gardenStep: some View {
         Section("Your First Garden") {
             TextField("Garden name", text: $gardenName)
                 .textCase(.none)
                 .textInputAutocapitalization(.words)
-            
+
             Text("This garden will be your default. You can create additional gardens later.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
     }
-    
+
     /// Configures the profile + first garden and persists them. Throws if the
     /// store rejects the save — the caller must not mark onboarding complete on
     /// a garden that never reached disk (TestFlight report 2026-12-17).
@@ -225,7 +225,7 @@ struct OnboardingView: View {
             modelContext.insert(garden)
             createdNew = true
         }
-        
+
         // A garden written by an older build can have a nil profile; attach one
         // so the onboarding answers are stored and an early return can never
         // leave the garden inserted-but-unsaved.
@@ -241,7 +241,7 @@ struct OnboardingView: View {
         #if os(iOS)
         profile.hasLiDAR = DeviceDiagnostics.sceneDepthAvailable
         #endif
-        
+
         do {
             try modelContext.save()
         } catch {
@@ -254,7 +254,7 @@ struct OnboardingView: View {
         GardenSelection.save(garden)
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
-    
+
     private func checkLiDARStatus() -> String {
         #if os(iOS)
         if DeviceDiagnostics.sceneDepthAvailable {

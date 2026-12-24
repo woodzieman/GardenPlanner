@@ -32,14 +32,14 @@ struct PlantListView: View {
         case category = "Category"
         var id: String { rawValue }
     }
-    
+
     /// Cached varieties loaded asynchronously.
     @State private var allVarieties: [Variety] = []
     @State private var isLoading = true
-    
+
     /// Memoized filtered result — updated only when search/category/sort changes.
     @State private var filteredVarieties: [Variety] = []
-    
+
     private func updateFiltered() {
         let searched = searchQuery.isEmpty ? allVarieties : PlantDatabaseService.shared.search(query: searchQuery)
         let byCategory = selectedCategory == nil ? searched : searched.filter { $0.category == selectedCategory }
@@ -75,9 +75,9 @@ struct PlantListView: View {
         if let variety = instance.variety { return variety }
         return PlantDatabaseService.shared.search(query: instance.varietyName).first
     }
-    
+
     @State private var isShowingScanner = false
-    
+
     var body: some View {
         NavigationStack {
             if isLoading {
@@ -99,7 +99,7 @@ struct PlantListView: View {
         .onChange(of: pollinatorOnly) { _, _ in updateFiltered() }
         .onChange(of: sortOrder) { _, _ in updateFiltered() }
     }
-    
+
 
     // Extracted so the tab-root .maxContentWidth() wrapper doesn't
     // force the compiler to type-check the whole library list in one shot.
@@ -209,26 +209,26 @@ struct PlantListView: View {
                 .font(.title3)
                 .foregroundStyle(Color.gardenPrimary)
                 .frame(minWidth: 32)
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(instance.variety?.name ?? instance.varietyName)
                     .font(.body)
                     .fontWeight(.medium)
-                
+
                 HStack(spacing: 6) {
                     Text("×\(instance.quantity)")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    
+
                     if let zone = instance.zone?.name {
                         Text("·").foregroundStyle(.secondary)
                         Text(zone)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
-                    
+
                     Text("·").foregroundStyle(.secondary)
-                    
+
                     Text(instance.status.rawValue)
                         .font(.caption2)
                         // G-4: warning state pairs the token color with the
@@ -236,12 +236,12 @@ struct PlantListView: View {
                         .foregroundStyle(instance.isWarning ? Color.gardenWarning : Color.secondary)
                 }
             }
-            
+
             Spacer()
         }
         .padding(.vertical, 4)
     }
-    
+
     private func varietyRow(_ variety: Variety) -> some View {
         HStack(spacing: 12) {
             Image(systemName: categoryIcon(variety.category))
@@ -250,34 +250,34 @@ struct PlantListView: View {
                 // GUI #12/#13: token color + minWidth so large Dynamic Type
                 // icons aren't clipped.
                 .frame(minWidth: 32)
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(variety.name)
                     .font(.body)
                     .fontWeight(.medium)
-                
+
                 HStack(spacing: 6) {
                     Text(variety.family)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    
+
                     Text("·")
                         .foregroundStyle(.secondary)
-                    
+
                     Text("⏱ \(variety.daysToMature)d")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    
+
                     Text("·")
                         .foregroundStyle(.secondary)
-                    
+
                     sunIcon(variety.sunReq)
                         .foregroundStyle(.yellow)
-                    
+
                     if let info = PollinatorService.info(for: variety.name) {
                         Text("·")
                             .foregroundStyle(.secondary)
-                        
+
                         Label(
                             PollinatorService.bloomRangeText(info.bloomMonths),
                             systemImage: "flower"
@@ -288,12 +288,12 @@ struct PlantListView: View {
                     }
                 }
             }
-            
+
             Spacer()
         }
         .padding(.vertical, 4)
     }
-    
+
     private func categoryIcon(_ category: PlantCategory) -> String {
         switch category {
         case .vegetable: return "🥬"
@@ -311,7 +311,7 @@ struct PlantListView: View {
         case .other: return "🌱"
         }
     }
-    
+
     private func sunIcon(_ sunReq: SunRequirement) -> Image {
         switch sunReq {
         case .fullSun: return Image(systemName: "sun.max.fill")

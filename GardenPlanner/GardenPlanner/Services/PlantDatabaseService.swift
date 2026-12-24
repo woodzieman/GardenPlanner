@@ -27,19 +27,19 @@ final class PlantDatabaseService {
     /// `cloudKitSyncDegraded` pattern so the degradation is user-visible
     /// instead of silent). Read by Settings → About.
     static var isDegraded = false
-    
+
     /// Load all varieties from the bundled JSON file (cached after first load).
     func loadVarieties() async -> [Variety] {
         if _cachedVarieties == nil { _cachedVarieties = loadCachedVarieties() }
         return _cachedVarieties ?? []
     }
-    
+
     /// Synchronous fallback for legacy callers. Prefer the async version.
     func loadVarietiesSync() -> [Variety] {
         if _cachedVarieties == nil { _cachedVarieties = loadCachedVarieties() }
         return _cachedVarieties ?? []
     }
-    
+
     /// Decode the bundled plants.json once, falling back to demo data on failure.
     ///
     /// Decoding is per-variety, not per-file: one malformed row used to fail
@@ -118,7 +118,7 @@ final class PlantDatabaseService {
     /// database.
     var skippedVarietyNames: [String] { _skippedVarietyNames }
     private var _skippedVarietyNames: [String] = []
-    
+
     /// Search varieties by name, family, or category. Results are ranked:
     /// exact name-prefix matches first, then name matches, then family /
     /// category — so "Tom" surfaces tomatoes before a family coincidence.
@@ -137,12 +137,12 @@ final class PlantDatabaseService {
             .filter { rank($0) != Int.max }
             .sorted { rank($0) < rank($1) }
     }
-    
+
     /// Get varieties by category.
     func varieties(by category: PlantCategory) -> [Variety] {
         loadVarietiesSync().filter { $0.category == category }
     }
-    
+
     /// Get companion-compatible varieties for a given variety name
     /// (case-insensitive; callers pass user-typed names).
     func companionVarieties(named name: String) -> [Variety] {
@@ -165,7 +165,7 @@ final class PlantDatabaseService {
     }
 
     // MARK: - Demo data (used when JSON file is missing)
-    
+
     private var demoVarieties: [Variety] {
         [
             Variety(
@@ -377,7 +377,7 @@ struct VarietyListWrapper: Codable {
     let varieties: [Variety]
     let version: String
     let source: String
-    
+
     enum CodingKeys: String, CodingKey {
         case varieties = "varieties"
         case version = "version"

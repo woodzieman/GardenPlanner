@@ -54,6 +54,26 @@ jobs:
         python3 -m json.tool GardenPlanner/GardenPlanner/plants.json > /dev/null
         python3 -m json.tool GardenPlanner/GardenPlanner/Localizable.xcstrings > /dev/null
 
+    - name: Install pinned SwiftFormat
+      # Pin the formatter so CI does not drift with a new release. Build from
+      # the tag rather than installing an unversioned Homebrew formula.
+      run: |
+        git clone --depth 1 --branch 0.58.7 https://github.com/nicklockwood/SwiftFormat.git /tmp/SwiftFormat
+        cd /tmp/SwiftFormat
+        swift build -c release
+
+    - name: Lint Swift trailing whitespace
+      # Start with a safe, focused rule. Broader style normalization can be
+      # enabled separately after the existing codebase is normalized.
+      run: |
+        /tmp/SwiftFormat/.build/release/swiftformat \
+          --lint \
+          --disable all \
+          --enable trailingSpace \
+          --swift-version 5.9 \
+          GardenPlanner/GardenPlanner \
+          GardenPlanner/GardenPlannerTests
+
     - name: Build and run unit tests
       run: |
         cd GardenPlanner

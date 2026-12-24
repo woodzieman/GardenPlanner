@@ -9,9 +9,9 @@ class Garden: Identifiable {
     var details: String = ""   // 'description' is reserved by the SwiftData macro
     var createdDate: Date = Date()
     var lastScanDate: Date?
-    
+
     // MARK: - Relationships
-    
+
     // CloudKit requires ALL relationships to be optional (HANDOFF top priority,
     // fixed 2026-12-16): a non-optional [T] fails container validation with
     // "CloudKit integration requires that all relationships be optional".
@@ -26,17 +26,17 @@ class Garden: Identifiable {
     // Inverse lives on Profile.gardens (declaring it on both sides creates a
     // circular @Relationship macro reference).
     var profile: Profile?
-    
+
     // MARK: - Computed
-    
+
     var totalArea: Double {
         (surfaceZones ?? []).reduce(0) { $0 + $1.area }
     }
-    
+
     var plantableZoneCount: Int {
         (surfaceZones ?? []).filter { $0.isPlantable }.count
     }
-    
+
     var plantCount: Int {
         (plantInstances ?? []).count
     }
@@ -47,9 +47,9 @@ class Garden: Identifiable {
     var plantableArea: Double {
         (surfaceZones ?? []).filter(\.isPlantable).reduce(0) { $0 + $1.area }
     }
-    
+
     // MARK: - Initialization
-    
+
     init(
         name: String,
         details: String = "",
@@ -79,7 +79,7 @@ extension Garden {
             zoneType: zone.surfaceType
         )
     }
-    
+
     /// Get plants that have light/wetness mismatch warnings.
     /// (Zone-based: a plant is flagged when its variety's sun or moisture
     /// requirement doesn't match the zone's environment.)
@@ -89,7 +89,7 @@ extension Garden {
             return !isValid(variety: variety, in: zone)
         }
     }
-    
+
     private func isValid(variety: Variety, in zone: SurfaceZone) -> Bool {
         let sunMatch = variety.sunReq.approximates(lightLevel: zone.lightLevel)
         let moistureMatch = variety.moistureReq.approximates(wetness: zone.wetness.rawValue)

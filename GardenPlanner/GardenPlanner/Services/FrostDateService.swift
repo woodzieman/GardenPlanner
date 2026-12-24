@@ -7,9 +7,9 @@ import Foundation
 /// Profile (USDA zone, location) + Variety (daysToMature, sowOffset)
 
 struct FrostDateService {
-    
+
     private static var calendar: Calendar { Calendar.current }
-    
+
     /// Current year, or next year if the seasonal window for this year has already passed.
     private static func springYear() -> Int { springYear(now: Date()) }
     private static func springYear(now: Date) -> Int {
@@ -28,7 +28,7 @@ struct FrostDateService {
         let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 3, day: 15)) ?? cal.startOfDay(for: now)
         return now < seasonEnd ? thisYear - 1 : thisYear
     }
-    
+
     // MARK: USDA zone parsing
 
     /// The zones this approximation covers. Outside 3...10 there is no
@@ -102,7 +102,7 @@ struct FrostDateService {
 
         return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate) ?? baseDate
     }
-    
+
     /// Build a planting window for a variety, given a garden's profile.
     /// Custom frost date strings are honored; USDA-zone averages are the fallback.
     /// (Actual sow/transplant/harvest dates are computed by the `PlantingWindow` extension.)
@@ -122,7 +122,7 @@ struct FrostDateService {
             zoneType: zoneType
         )
     }
-    
+
     /// Parse a frost date string (e.g. "Apr 15") into a Date.
     static func parseFrostDate(_ str: String, calendar: Calendar) -> Date? {
         let parts = str.split(separator: " ")
@@ -147,7 +147,7 @@ struct FrostDateService {
         guard let month = months[monthStr.lowercased()], let day = Int(dayStr), (1...31).contains(day) else {
             return nil
         }
-        
+
         // Pick the season this year if it hasn't passed yet, otherwise next season.
         let thisYear = calendar.component(.year, from: Date())
         var date = calendar.date(from: DateComponents(year: thisYear, month: month, day: day)) ?? calendar.startOfDay(for: Date())

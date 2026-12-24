@@ -41,7 +41,7 @@ struct Variety: Identifiable, Codable, Hashable {
     let matureWidth: Double   // cm
     let sowStart: String?          // Human sowing guidance (e.g. "Start indoors 8-10 weeks before last frost")
     let plantingType: String?      // e.g. "Transplant", "Seed (direct sow)"
-    
+
     init(
         id: UUID = UUID(),
         name: String,
@@ -95,13 +95,13 @@ struct Variety: Identifiable, Codable, Hashable {
         self.sowStart = sowStart
         self.plantingType = plantingType
     }
-    
+
     /// Tolerant decoder: the bundled plants.json ships `harvestWindow` as a display
     /// string ("60-70 days", "Year 3+: April-June, 6-8 weeks"), so we accept either
     /// an Int or a String and parse a best-effort day count.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        
+
         self.id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         self.name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Unknown"
         self.family = try c.decodeIfPresent(String.self, forKey: .family) ?? ""
@@ -128,7 +128,7 @@ struct Variety: Identifiable, Codable, Hashable {
         self.matureWidth = max(0, try c.decodeIfPresent(Double.self, forKey: .matureWidth) ?? 0)
         self.sowStart = try c.decodeIfPresent(String.self, forKey: .sowStart)
         self.plantingType = try c.decodeIfPresent(String.self, forKey: .plantingType)
-        
+
         // harvestWindow: Int, or a display string we parse into days.
         if let intValue = try? c.decodeIfPresent(Int.self, forKey: .harvestWindow) {
             self.harvestWindow = max(0, intValue)
@@ -139,7 +139,7 @@ struct Variety: Identifiable, Codable, Hashable {
             self.harvestWindowText = text
         }
     }
-    
+
     /// Best-effort day count from a harvest-window string.
     /// "60-70 days" → 60, "6-8 weeks" → 42, "Year 3+…" → 21
     private static func parseHarvestWindowDays(_ string: String) -> Int? {
@@ -223,14 +223,14 @@ final class Profile: Identifiable {
     /// container validation without this) AND every relationship to be optional
     /// (to-many optionality fixed 2026-12-16 — HANDOFF top priority).
     @Relationship(inverse: \Garden.profile) var gardens: [Garden]? = []
-    
+
     var isValid: Bool {
         // A zone that parses to a real frost estimate, plus at least one
         // frost date — the old `usdaZone != "0"` accepted "abc" as valid.
         FrostDateService.parseZone(usdaZone) != nil
             && (lastFrostDate != nil || firstFrostDate != nil)
     }
-    
+
     init(
         id: UUID = UUID(),
         location: String? = nil,

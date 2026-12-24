@@ -17,9 +17,9 @@ class Scan: Identifiable {
     /// property-list blob. nil for scans captured before this feature.
     var orientationData: Data?
     var processed: Bool = false
-    
+
     @Relationship(inverse: \Garden.scans) var garden: Garden?
-    
+
     /// Throwing (audit §A7): an encode failure used to store empty `Data`
     /// that decoded as "this scan has no geometry" — indistinguishable from
     /// a scan without geometry, while the save still reported success.
@@ -114,7 +114,9 @@ class Scan: Identifiable {
 
         let cols: Int
         let rows: Int
-        if geo.cols >= 2, geo.rows >= 2, geo.cols * geo.rows == heights.count {
+        if geo.cols >= 2, geo.rows >= 2,
+           heights.count % geo.cols == 0,
+           heights.count / geo.cols == geo.rows {
             cols = geo.cols
             rows = geo.rows
         } else {
@@ -129,7 +131,7 @@ class Scan: Identifiable {
         guard boundary.count >= 2 else { return nil }
         var minX = Double.greatestFiniteMagnitude, maxX = -Double.greatestFiniteMagnitude
         var minZ = Double.greatestFiniteMagnitude, maxZ = -Double.greatestFiniteMagnitude
-        for p in boundary where p.count >= 2 {
+        for p in boundary where p.count >= 2 && p[0].isFinite && p[1].isFinite {
             minX = Swift.min(minX, p[0]); maxX = Swift.max(maxX, p[0])
             minZ = Swift.min(minZ, p[1]); maxZ = Swift.max(maxZ, p[1])
         }
@@ -185,6 +187,9 @@ internal enum CloudKitGeometry {
         /// `cols × rows` doesn't match the heightmap sample count and can't
         /// be derived either (the count isn't a perfect square).
         case gridSizeMismatch
+        /// A boundary vertex is malformed or non-finite. Encoding it as
+        /// `[0, 0]` would silently corrupt the saved polygon.
+        case malformedBoundary
     }
 
     /// Encodes heightmap + boundary + grid resolution into a single
@@ -210,8 +215,15 @@ internal enum CloudKitGeometry {
         let resolvedCols = cols ?? legacySquareEdge(heightmap.count)
         let resolvedRows = rows ?? legacySquareEdge(heightmap.count)
         guard resolvedCols > 0, resolvedRows > 0,
-              resolvedCols * resolvedRows == heightmap.count else {
+              heightmap.count % resolvedCols == 0,
+              heightmap.count / resolvedCols == resolvedRows else {
             throw GeometryError.gridSizeMismatch
+        }
+        let validBoundary = boundary.allSatisfy {
+            $0.count >= 2 && $0[0].isFinite && $0[1].isFinite
+        }
+        guard validBoundary else {
+            throw GeometryError.malformedBoundary
         }
 
         var data = Data(magic)

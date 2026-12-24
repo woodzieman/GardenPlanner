@@ -12,19 +12,19 @@ struct GardenDetailView: View {
     @State private var editingZone: SurfaceZone?
     @State private var plantToDelete: PlantInstance?
     @State private var showPlantDeleteConfirm = false
-    
+
     var body: some View {
         List {
             summarySection
-            
+
             Section("Info") {
                 Text(garden.name)
                     .font(.headline)
-                
+
                 if !garden.details.isEmpty {
                     Text(garden.details)
                 }
-                
+
                 if let profile = garden.profile {
                     HStack {
                         Text("USDA Zone")
@@ -32,21 +32,21 @@ struct GardenDetailView: View {
                         Text(profile.usdaZone)
                             .foregroundStyle(.secondary)
                     }
-                    
+
                     HStack {
                         Text("Location")
                         Spacer()
                         Text(profile.location ?? "—")
                             .foregroundStyle(.secondary)
                     }
-                    
+
                     HStack {
                         Text("Frost date (last)")
                         Spacer()
                         Text(profile.lastFrostDate ?? "—")
                             .foregroundStyle(.secondary)
                     }
-                    
+
                     HStack {
                         Text("Frost date (first)")
                         Spacer()
@@ -56,7 +56,7 @@ struct GardenDetailView: View {
                     }
                 }
             }
-            
+
             Section("Zones") {
                 if (garden.surfaceZones ?? []).isEmpty {
                     Text("No zones yet. Create a scan or add manually.")
@@ -81,7 +81,7 @@ struct GardenDetailView: View {
                     }
                 }
             }
-            
+
             Section("Plants") {
                 if (garden.plantInstances ?? []).isEmpty {
                     Text("No plants placed yet.")
@@ -99,7 +99,7 @@ struct GardenDetailView: View {
                     }
                 }
             }
-            
+
             Section("Scans") {
                 if (garden.scans ?? []).isEmpty {
                     Text("No scans yet.")
@@ -163,9 +163,9 @@ struct GardenDetailView: View {
             Text("This cannot be undone.")
         }
     }
-    
+
     // MARK: - Summary header (GUI improvement #4)
-    
+
     @ViewBuilder
     private var summarySection: some View {
         let report = GardenHealthService.report(for: garden)
@@ -176,7 +176,7 @@ struct GardenDetailView: View {
                     statBlock(value: "\(garden.plantInstances?.count ?? 0)", label: "plants")
                     statBlock(value: (garden.profile?.units ?? .metric).areaString(garden.totalArea), label: "total area")
                 }
-                
+
                 HStack(spacing: 8) {
                     Image(systemName: "heart.shape")
                         .foregroundStyle(scoreColor(report.score))
@@ -188,7 +188,7 @@ struct GardenDetailView: View {
                 Text(report.summary)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                
+
                 HStack(spacing: 10) {
                     Button {
                         showingScanner = true
@@ -214,7 +214,7 @@ struct GardenDetailView: View {
             .padding(.vertical, 4)
         }
     }
-    
+
     private func statBlock(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
@@ -224,7 +224,7 @@ struct GardenDetailView: View {
                 .foregroundStyle(.secondary)
         }
     }
-    
+
     private func scoreColor(_ score: Int) -> Color {
         switch score {
         case 85...: return .gardenSuccess
@@ -232,7 +232,7 @@ struct GardenDetailView: View {
         default: return .gardenWarning
         }
     }
-    
+
     /// Compare the two most recent scans' boundary areas to surface how the
     // yard changed since the last scan (nil unless two boundary-carrying scans
     // differ by at least 1 m²).

@@ -13,7 +13,7 @@ final class BarcodeScannerService: NSObject {
 
     let session = AVCaptureSession()
     private let metadataOutput = AVCaptureMetadataOutput()
-    
+
     /// Actor that owns the capture-session lifecycle so start/stop calls are
     /// serialized and no `@unchecked Sendable` boxing is needed.
     /// `@ObservationIgnored`: plumbing, not view state — and the `@Observable`
@@ -66,20 +66,20 @@ final class BarcodeScannerService: NSObject {
         Task { await sessionActor.stopRunning() }
         isScanning = false
     }
-    
+
     /// Actor that holds the AVCaptureSession and serializes
     /// start/stop calls. This replaces the `@unchecked Sendable` SessionBox.
     private actor SessionActor {
         let session: AVCaptureSession
-        
+
         init(session: AVCaptureSession) { self.session = session }
-        
+
         func startRunning() async {
             if !session.isRunning {
                 session.startRunning()
             }
         }
-        
+
         func stopRunning() async {
             if session.isRunning {
                 session.stopRunning()

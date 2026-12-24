@@ -2,7 +2,7 @@
 
 > **Updated 2026-12-24.**
 >
-> **✅ Suite is green: 285 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+> **✅ Suite is green: 291 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 > (iPhone 18 Pro simulator, Xcode 27.2; unsigned `CI_UNSIGNED` path and signed
 > build both verified). 16 test files. Current release is **2.4.0 / build 14**
 > (shipped 2026-12-18). The scan-pipeline fixes in `309a632` and the splits /
@@ -90,8 +90,8 @@ sites), not an orphan view — resolved.
 
 Xcode pinned to the 27/26 lines (fail fast otherwise), `CI_UNSIGNED`
 unsigned-build path, executed-vs-defined test-count guard, README
-headline-count guard, clean-tree checks before/after. **Remaining
-sub-item:** a format/lint step (SwiftFormat not pinned yet).
+headline-count guard, clean-tree checks before/after. **Remaining:** broader SwiftFormat style normalization; CI now pins
+SwiftFormat 0.58.7 and checks trailing whitespace.
 
 ### Localization (G-10, infrastructure)
 
@@ -107,7 +107,8 @@ reminders feature, accessibility / `@Observable` / collector migrations.
 
 ## 4. Open (not blocked)
 
-1. **Format/lint step in CI** (see §3).
+1. **Broader SwiftFormat style normalization** (optional; CI now checks
+   trailing whitespace with pinned SwiftFormat 0.58.7).
 2. **Translations** for `Localizable.xcstrings` beyond English.
 3. **Push** the unshipped commits once the on-device pass is done (or
    sooner, if you want CI to see them first).

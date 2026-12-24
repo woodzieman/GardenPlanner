@@ -9,18 +9,18 @@ struct PlantDetailView: View {
     @State private var showCompanions = false
     @State private var showAntagonists = false
     @State private var showPreservation = false
-    
+
     /// Memoized counts — computed once at init to avoid per-body re-filtering.
     @State private var companionCount: Int
     @State private var antagonistCount: Int
-    
+
     init(variety: Variety) {
         self.variety = variety
         let allVarieties = PlantDatabaseService.shared.loadVarietiesSync()
         self._companionCount = State(initialValue: Set(allVarieties.filter { variety.companions.contains($0.name) }).count)
         self._antagonistCount = State(initialValue: Set(allVarieties.filter { variety.antagonists.contains($0.name) }).count)
     }
-    
+
     var body: some View {
         List {
             // Header info
@@ -33,7 +33,7 @@ struct PlantDetailView: View {
                 detailRow("Mature Height", heightString)
                 detailRow("Mature Width", widthString)
                 detailRow("SFG per Square", "\(variety.sfgPerSquare)")
-                
+
                 if let barcode = variety.barcode {
                     HStack {
                         Text("Barcode")
@@ -45,7 +45,7 @@ struct PlantDetailView: View {
                     }
                 }
             }
-            
+
             // Environment
             Section("Environment") {
                 HStack {
@@ -53,7 +53,7 @@ struct PlantDetailView: View {
                     Spacer()
                     sunRequirementBadge
                 }
-                
+
                 // G-4: semantic tokens instead of raw .blue/.orange — the audit
                 // flagged this status display as palette drift.
                 HStack {
@@ -62,14 +62,14 @@ struct PlantDetailView: View {
                     Text(variety.moistureReq.rawValue)
                         .foregroundStyle(Color.gardenInfo)
                 }
-                
+
                 HStack {
                     Text("Frost Tolerance")
                     Spacer()
                     Text(variety.frostTolerance.rawValue.capitalized)
                         .foregroundStyle(Color.gardenWarning)
                 }
-                
+
                 HStack {
                     Text("Water Needs")
                     Spacer()
@@ -87,7 +87,7 @@ struct PlantDetailView: View {
                     }
                 }
             }
-            
+
             // Companion planting
             Section("Companion Planting") {
                 Button {
@@ -96,7 +96,7 @@ struct PlantDetailView: View {
                     Text("Good Neighbors (\(companionCount))")
                         .foregroundStyle(Color.gardenSuccess)
                 }
-                
+
                 Button {
                     showAntagonists = true
                 } label: {
@@ -104,7 +104,7 @@ struct PlantDetailView: View {
                         .foregroundStyle(Color.gardenError)
                 }
             }
-            
+
             // Planting guidance
             Section("Planting Guide") {
                 // Guidance follows the variety's actual sow method (audit §4.6)
@@ -118,7 +118,7 @@ struct PlantDetailView: View {
                     Text("Set out \(frostPhrase(variety.transplantOffset, frost: variety.plantingSeason.frostName))")
                         .font(.caption)
                 }
-                
+
                 if let harvestText = variety.harvestWindowText {
                     Text("Harvest window: \(harvestText)")
                         .font(.caption)
@@ -193,9 +193,9 @@ struct PlantDetailView: View {
         }
         return "General guide for \(suggestion.writtenFor) — no \(variety.name)-specific entry yet"
     }
-    
 
-    
+
+
     /// Signed days relative to the anchor frost, phrased for a human.
     private func frostPhrase(_ days: Int, frost: String = "last frost") -> String {
         switch days {
@@ -228,7 +228,7 @@ struct PlantDetailView: View {
             return "\(String(format: "%.0f", variety.spacing / 2.54)) in"
         }
     }
-    
+
     private var heightString: String {
         guard variety.matureHeight > 0 else { return "—" }
         if variety.matureHeight < 30 {
@@ -237,7 +237,7 @@ struct PlantDetailView: View {
             return "\(String(format: "%.1f", variety.matureHeight / 30.48)) ft"
         }
     }
-    
+
     private var widthString: String {
         guard variety.matureWidth > 0 else { return "—" }
         if variety.matureWidth < 15 {
@@ -246,9 +246,9 @@ struct PlantDetailView: View {
             return "\(String(format: "%.1f", variety.matureWidth / 2.54)) in"
         }
     }
-    
+
     // MARK: - Views
-    
+
     private var sunRequirementBadge: some View {
         Text(variety.sunReq.rawValue)
             .accessibilityLabel("Sun requirement: \(variety.sunReq.rawValue)")
@@ -267,7 +267,7 @@ struct PlantDetailView: View {
             .foregroundStyle(variety.sunReq == .fullSun ? Color.gardenCaution :
                               variety.sunReq == .partialSun ? Color.gardenWarning : Color.secondary)
     }
-    
+
     private func detailRow(_ label: String, _ value: String) -> some View {
         HStack {
             Text(label)
@@ -284,7 +284,7 @@ struct CompanionListSheet: View {
     let title: String
     let plants: [Variety]
     @Environment(\.dismiss) private var dismiss
-    
+
     var body: some View {
         NavigationStack {
             List(plants) { plant in

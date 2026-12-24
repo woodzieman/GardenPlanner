@@ -9,10 +9,10 @@ class SeedRecord {
     var scannedDate: Date = Date()
     var notes: String = ""
     var gardenID: UUID?
-    
+
     // Relationship to the variety (if matched)
     @Relationship(deleteRule: .nullify) var variety: Variety?
-    
+
     init(
         barcode: String,
         varietyID: UUID? = nil,

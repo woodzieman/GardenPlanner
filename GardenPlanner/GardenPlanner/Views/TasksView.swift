@@ -12,14 +12,14 @@ struct TasksView: View {
     @State private var showingTaskLibrary = false
     @State private var newTaskTitle = ""
     @State private var newTaskDueDate = Date()
-    
+
     /// Single source of "today" (start of day) — refreshed when the calendar day rolls over.
     @State private var _today: Date?
-    
+
     init() {
         self._today = Calendar.current.startOfDay(for: Date())
     }
-    
+
     /// The current day, refreshing the cached value if the day has changed.
     private func ensureToday() -> Date {
         let now = Calendar.current.startOfDay(for: Date())
@@ -28,21 +28,21 @@ struct TasksView: View {
         }
         return _today ?? now
     }
-    
+
     @State private var showCompleted = false
-    
+
     var body: some View {
         NavigationStack {
             List {
                 // Overdue
                 overdueTasksSection
-                
+
                 // Today
                 todayTasksSection
-                
+
                 // Future (manual and calendar-derived tasks both live here)
                 futureTasksSection
-                
+
                 completedSection
 
                 // Discoverability: the library is one toolbar tap away, but a
@@ -79,7 +79,7 @@ struct TasksView: View {
             }
         }
     }
-    
+
     @ViewBuilder
     private var overdueTasksSection: some View {
         // `isOverdue` is the single definition (also used by the tab badge).
@@ -96,7 +96,7 @@ struct TasksView: View {
         }
         }
     }
-    
+
     @ViewBuilder
     private var todayTasksSection: some View {
         let today = ensureToday()
@@ -113,7 +113,7 @@ struct TasksView: View {
         }
         }
     }
-    
+
     @ViewBuilder
     private var futureTasksSection: some View {
         let today = ensureToday()
@@ -130,7 +130,7 @@ struct TasksView: View {
         }
         }
     }
-    
+
     // Completed tasks used to vanish from the list entirely with no way to
     // un-complete them (audit §4.6). They now live in a collapsible section.
     @ViewBuilder
@@ -158,7 +158,7 @@ struct TasksView: View {
             }
         }
     }
-    
+
     /// Inline entry point to the common-task catalog. Shown always, but only
     /// as a single quiet row so it never competes with real tasks.
     @ViewBuilder
@@ -201,7 +201,7 @@ struct TasksView: View {
 struct TaskRow: View {
     @Environment(\.modelContext) private var modelContext
     let task: TaskItem
-    
+
     var body: some View {
         HStack(spacing: 8) {
             Button {
@@ -216,21 +216,21 @@ struct TaskRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(task.completed ? "Mark task as not completed" : "Mark task as completed")
-            
+
             Text(task.title)
                 .font(.body)
                 .strikethrough(task.completed, color: .gray)
                 .foregroundStyle(task.completed ? .secondary : .primary)
-            
+
             Spacer()
-            
+
             if !task.isManual {
                 Text(task.dueDate, style: .date)
                     .accessibilityLabel("Due date")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            
+
             Image(systemName: task.isManual ? "plus.circle.fill" : "calendar.badge.clock")
                 .accessibilityLabel(task.isManual ? "Manual task" : "Calendar-derived task")
                 .font(.caption)
@@ -247,7 +247,7 @@ struct TaskRow: View {
             }
         }
     }
-    
+
     private var today: Date {
         Calendar.current.startOfDay(for: Date())
     }
@@ -258,10 +258,10 @@ struct TaskRow: View {
 struct NewTaskSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    
+
     @State private var title = ""
     @State private var dueDate = Date().addingTimeInterval(86400) // Tomorrow
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -283,7 +283,7 @@ struct NewTaskSheet: View {
             }
         }
     }
-    
+
     private func saveTask() {
         let task = TaskItem(
             title: title,
@@ -292,7 +292,7 @@ struct NewTaskSheet: View {
             isManual: true
         )
         modelContext.insert(task)
-        
+
         title = ""
         dismiss()
     }

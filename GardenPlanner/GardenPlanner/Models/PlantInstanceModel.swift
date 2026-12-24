@@ -17,21 +17,21 @@ class PlantInstance: Identifiable {
     var y: Double?
 
     var restoredFromGardenID: UUID?  // Set when this plant was copied by "restore last season".
-    
+
     // MARK: - Relationships
-    
+
     @Relationship(inverse: \SurfaceZone.plantInstances) var zone: SurfaceZone?
     @Relationship(inverse: \Garden.plantInstances) var garden: Garden?
     var variety: Variety?
-    
+
     // MARK: - Computed
-    
+
     var harvestDate: Date? {
         guard let variety = variety, let plantedDate = plantedDate else { return nil }
         let calendar = Calendar.current
         return calendar.date(byAdding: .day, value: variety.daysToMature, to: plantedDate)
     }
-    
+
     var transplantDate: Date? {
         guard let variety = variety else { return nil }
         // Direct-sow crops go straight into the garden — no transplant step.
@@ -43,7 +43,7 @@ class PlantInstance: Identifiable {
         // signed convention.
         return calendar.date(byAdding: .day, value: variety.transplantOffset, to: plantedDate)
     }
-    
+
     var sowDate: Date? {
         guard let variety = variety, let plantedDate = plantedDate else { return nil }
         let calendar = Calendar.current
@@ -63,22 +63,22 @@ class PlantInstance: Identifiable {
         // this crop went straight into the soil rather than being transplanted.
         return plantedDate
     }
-    
+
     var daysUntilHarvest: Int? {
         guard let harvestDate = harvestDate else { return nil }
         // Positive interval = harvest is in the future.
         return max(0, Int(harvestDate.timeIntervalSinceNow.days))
     }
-    
+
     var isWarning: Bool {
         guard let zone = zone, let variety = variety else { return false }
         let sunMatch = variety.sunReq.approximates(lightLevel: zone.lightLevel)
         let moistureMatch = variety.moistureReq.approximates(wetness: zone.wetness.rawValue)
         return !(sunMatch && moistureMatch)
     }
-    
+
     // MARK: - Initialization
-    
+
     init(
         varietyName: String,
         quantity: Int = 1,

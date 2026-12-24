@@ -138,28 +138,40 @@ struct ScanMesh: Sendable {
         bounds: GridBounds,
         boundary: [[Double]]? = nil
     ) -> ScanMesh? {
-        guard cols >= 2, rows >= 2, heights.count == cols * rows else { return nil }
+        // Divide instead of multiplying cols * rows: the division form
+        // cannot overflow on malformed dimensions.
+        guard cols >= 2, rows >= 2,
+              heights.count % cols == 0,
+              heights.count / cols == rows else { return nil }
         guard heights.allSatisfy(\.isFinite) else { return nil } // one NaN would poison normals/colors for the whole mesh
+        guard bounds.minX.isFinite, bounds.maxX.isFinite,
+              bounds.minZ.isFinite, bounds.maxZ.isFinite else { return nil }
         let width = bounds.maxX - bounds.minX
         let depth = bounds.maxZ - bounds.minZ
-        guard width > 0, depth > 0 else { return nil }
+        guard width.isFinite, depth.isFinite, width > 0, depth > 0 else { return nil }
 
         let maxH = heights.reduce(Float(0)) { Swift.max($0, $1) }
         guard maxH > 0 else { return nil } // nothing above the ground plane
 
         let dx = width / Double(cols - 1)
         let dz = depth / Double(rows - 1)
+        guard dx.isFinite, dz.isFinite, dx > 0, dz > 0 else { return nil }
 
-        // Clip polygon: only meaningful with ≥ 3 vertices.
-        let clip: [[Double]]? = (boundary?.count ?? 0) >= 3 ? boundary : nil
+        // Clip polygon: only meaningful with ≥ 3 well-formed vertices.
+        let clip: [[Double]]? = {
+            let valid = (boundary ?? []).filter {
+                $0.count >= 2 && $0[0].isFinite && $0[1].isFinite
+            }
+            return valid.count >= 3 ? valid : nil
+        }()
 
         // Pass 1 — one vertex (with normal + color) per data-bearing node.
         // `vertexIndex` remaps grid nodes to vertex positions; -1 = empty.
-        var vertexIndex = Array(repeating: -1, count: cols * rows)
+        var vertexIndex = Array(repeating: -1, count: heights.count)
         var vertices: [SIMD3<Float>] = []
         var normals: [SIMD3<Float>] = []
         var colors: [SIMD4<Float>] = []
-        vertices.reserveCapacity(cols * rows)
+        vertices.reserveCapacity(heights.count)
 
         func heightAt(_ gx: Int, _ gz: Int) -> Float? {
             guard (0..<cols).contains(gx), (0..<rows).contains(gz) else { return nil }
@@ -204,7 +216,7 @@ struct ScanMesh: Sendable {
         //   A(gx,gz) — B(gx+1,gz) — C(gx+1,gz+1) — D(gx,gz+1)
         //   triangles (A, D, C) and (A, C, B)  [verified: both face +y]
         var indices: [UInt32] = []
-        indices.reserveCapacity((cols - 1) * (rows - 1) * 6)
+        indices.reserveCapacity(heights.count)
         for gz in 0..<(rows - 1) {
             for gx in 0..<(cols - 1) {
                 let a = vertexIndex[gz * cols + gx]

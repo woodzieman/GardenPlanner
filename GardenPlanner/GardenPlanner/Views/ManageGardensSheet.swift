@@ -7,14 +7,14 @@ import UIKit
 struct ManageGardensSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    
+
     let gardens: [Garden]
     // G-1 (High): deletion now has exactly one path — swipe or context-menu
     // Delete → confirmation alert. Rows are inert: the old tap-to-delete made
     // a "look at this garden" tap present a delete prompt, and the swipe path
     // deleted with no confirmation at all.
     @State private var gardensToDelete: [Garden] = []
-    
+
     var body: some View {
         NavigationStack {
             List {
@@ -22,9 +22,9 @@ struct ManageGardensSheet: View {
                     HStack {
                         Text(garden.name)
                             .font(.body)
-                        
+
                         Spacer()
-                        
+
                         Text("\(garden.surfaceZones?.count ?? 0) zones · \(garden.plantInstances?.count ?? 0) plants")
                             .font(.caption)
                             .foregroundStyle(.secondary)

@@ -15,16 +15,16 @@ class SurfaceZone: Identifiable {
     var soilType: SoilType?
     var windExposure: WindExposure?
     var notes: String = ""
-    
+
     var restoredFromGardenID: UUID?  // Set when this zone was copied by "restore last season".
 
     // MARK: - Relationships
     @Relationship(inverse: \Garden.surfaceZones) var garden: Garden?
     // CloudKit requires all relationships optional — see Garden.surfaceZones note.
     @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]? = []
-    
+
     // MARK: - Computed
-    
+
     /// Only well-formed points (two finite coordinates) count; a malformed
     /// vertex from a bad import used to crash the subscript or poison the sum.
     private var validPolygonPoints: [[Double]] {
@@ -50,11 +50,11 @@ class SurfaceZone: Identifiable {
         let avgY = pts.map { $0[1] }.reduce(0, +) / Double(pts.count)
         return (avgX, avgY)
     }
-    
+
     var isPlantable: Bool {
         surfaceType.canAcceptPlants
     }
-    
+
     /// Shared 0–100 light bands. Scanned-ground shade estimates
     /// (`ShadeProfile.label`) reuse these exact thresholds so scan-derived
     /// and manual light levels are labeled consistently.
@@ -67,11 +67,11 @@ class SurfaceZone: Identifiable {
         default: return "—"
         }
     }
-    
+
     var lightDescription: String {
         Self.lightLabel(for: lightLevel)
     }
-    
+
     var wetnessDescription: String {
         switch wetness {
         case .dry: return "Dry"
@@ -79,9 +79,9 @@ class SurfaceZone: Identifiable {
         case .saturated: return "Saturated"
         }
     }
-    
+
     // MARK: - Initialization
-    
+
     init(
         name: String? = nil,
         surfaceType: SurfaceZoneType = .gardenBed,
@@ -119,14 +119,14 @@ enum SurfaceZoneType: String, Codable, CaseIterable {
     case lawn = "Lawn"
     case water = "Water Feature"
     case other = "Other"
-    
+
     var canAcceptPlants: Bool {
         switch self {
         case .gardenBed, .raisedBed: return true
         case .concrete, .path, .lawn, .water, .other: return false
         }
     }
-    
+
     var colorHex: String {
         switch self {
         case .gardenBed: return "#8B5E3C"

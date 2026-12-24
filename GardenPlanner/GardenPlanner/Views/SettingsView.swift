@@ -8,9 +8,9 @@ import UIKit
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    
+
     @Query(sort: \Garden.name) private var gardens: [Garden]
-    
+
     @State private var showingEditProfile = false
     @State private var showingManageGardens = false
     @State private var showingExportImport = false
@@ -27,7 +27,7 @@ struct SettingsView: View {
     @State private var climatePhase: ClimatePhase = ReminderSettings.climatePhase
     @State private var notificationsOn: Bool = ReminderSettings.notificationsEnabled
     @State private var frostShiftDays: Int = ReminderSettings.extraShiftDays
-    
+
     /// Real bundle version instead of a hardcoded string (was stale at
     /// "2.0.0-beta" while the app shipped 2.1.0 build 8).
     private var appVersionString: String {
@@ -36,7 +36,7 @@ struct SettingsView: View {
         let build = info?["CFBundleVersion"] as? String ?? "—"
         return "\(short) (\(build))"
     }
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -52,7 +52,7 @@ struct SettingsView: View {
                             Text("Edit Profile")
                         }
                     }
-                    
+
                     if let garden = gardens.first {
                         if let profile = garden.profile {
                             HStack {
@@ -61,21 +61,21 @@ struct SettingsView: View {
                                 Text(profile.usdaZone)
                                     .foregroundStyle(.secondary)
                             }
-                            
+
                             HStack {
                                 Text("Location")
                                 Spacer()
                                 Text(profile.location ?? "—")
                                     .foregroundStyle(.secondary)
                             }
-                            
+
                             HStack {
                                 Text("Last Frost")
                                 Spacer()
                                 Text(profile.lastFrostDate ?? "—")
                                     .foregroundStyle(.secondary)
                             }
-                            
+
                             HStack {
                                 Text("LiDAR Device")
                                 Spacer()
@@ -85,7 +85,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                
+
                 // Weather-driven reminders (ENSO toggle + notifications).
                 Section {
                     Picker("Weather year", selection: $climatePhase) {
@@ -140,7 +140,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                
+
                 Section("Export / Import") {
                     Button("Export / Import garden …") {
                         showingExportImport = true
@@ -163,7 +163,7 @@ struct SettingsView: View {
                         }
                     }
                     .foregroundStyle(cloudAvailable ? .primary : .secondary)
-                    
+
                     // GUI #18: distinguish "iCloud is off" from "the sync engine
                     // fell back to local-only storage" — both are user-visible.
                     if AppState.cloudKitSyncDegraded {
@@ -195,7 +195,7 @@ struct SettingsView: View {
                     }
                 }
                 .opacity(cloudAvailable ? 1.0 : 0.7)
-                
+
                 // App info
                 Section("About") {
                     HStack {
@@ -204,7 +204,7 @@ struct SettingsView: View {
                         Text(appVersionString)
                             .foregroundStyle(.secondary)
                     }
-                    
+
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text("Plant Database")
@@ -221,7 +221,7 @@ struct SettingsView: View {
                                 .foregroundStyle(.orange)
                         }
                     }
-                    
+
                     HStack {
                         Text("Free Forever")
                         Spacer()
@@ -230,7 +230,7 @@ struct SettingsView: View {
                     }
                     .font(.subheadline)
                 }
-                
+
                 // Danger zone
                 Section {
                     Button(role: .destructive) {
@@ -276,7 +276,7 @@ struct SettingsView: View {
         // Audit §A2/§A5: cap content width on iPad / landscape.
         .maxContentWidth()
     }
-    
+
     /// Whether the user is signed into iCloud and this app may sync to it.
     /// Once true, content syncs automatically; no manual push is required.
     private static func cloudSyncAvailable() async -> Bool {
@@ -287,10 +287,10 @@ struct SettingsView: View {
             return false
         }
     }
-    
+
     /// Live device check for scene-depth (LiDAR/stereo) capture support.
     static var isSceneDepthAvailable: Bool { DeviceDiagnostics.sceneDepthAvailable }
-    
+
     private func deleteAllData() {
         // Gardens cascade to zones/plants/scans; the standalone record types
         // (tasks, journal, harvests, seed scans) must be deleted explicitly.
@@ -300,7 +300,7 @@ struct SettingsView: View {
         deleteAll(HarvestRecord.self)
         deleteAll(SeedRecord.self)
         try? modelContext.save()
-        
+
         // Reset onboarding flag so user re-enters onboarding
         hasCompletedOnboarding = false
 
@@ -320,7 +320,7 @@ struct SettingsView: View {
         notificationsOn = true
         frostShiftDays = 0
     }
-    
+
     /// Delete every instance of a model type.
     private func deleteAll<M: PersistentModel>(_ type: M.Type) {
         guard let all = try? modelContext.fetch(FetchDescriptor<M>()) else { return }

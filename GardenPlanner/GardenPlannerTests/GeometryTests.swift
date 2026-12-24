@@ -151,6 +151,43 @@ final class GeometryTests: XCTestCase {
         XCTAssertEqual(b.maxZ, 4)
     }
 
+    func testGardenMapIgnoresMalformedBoundary() {
+        let map = GardenMap(
+            boundary: [[0, 0], [3, 0], [3], [3, 3], [0, 3], [.nan, 1]],
+            heightmap: [],
+            groundPlane: Plane(normal: simd_float3(0, 1, 0), distance: 0),
+            scanDuration: 0,
+            gridCols: 0,
+            gridRows: 0,
+            cellSize: 0
+        )
+        XCTAssertEqual(map.boundary.count, 4)
+        XCTAssertEqual(map.approximateArea, 9, accuracy: 1e-9)
+        XCTAssertEqual(map.bounds.minX, 0)
+        XCTAssertEqual(map.bounds.maxX, 3)
+        XCTAssertEqual(map.bounds.minZ, 0)
+        XCTAssertEqual(map.bounds.maxZ, 3)
+    }
+
+    func testMalformedBoundaryIsRejectedAndMeshClipIsSafe() throws {
+        let boundary = [[0, 0], [1, 0], [1], [1, 1], [0, 1], [.nan, 0]]
+        XCTAssertThrowsError(try Scan(
+            heightmapData: [1, 1, 1, 1],
+            boundary: boundary,
+            gridCols: 2, gridRows: 2, cellSize: 1
+        )) { error in
+            XCTAssertEqual(error as? CloudKitGeometry.GeometryError, .malformedBoundary)
+        }
+
+        // Decoded legacy data can still contain malformed vertices; the mesh
+        // clip must ignore them rather than corrupt the polygon.
+        let mesh = try XCTUnwrap(ScanMesh.build(
+            heights: [1, 1, 1, 1], cols: 2, rows: 2,
+            bounds: (0, 1, 0, 1), boundary: boundary
+        ))
+        XCTAssertEqual(mesh.triangleCount, 2)
+    }
+
     // MARK: - Unit formatting (audit §4.2)
 
     func testUnitAreaFormatting() {

@@ -428,6 +428,50 @@ final class GardenMapMathTests: XCTestCase {
         XCTAssertLessThan(abs(avgY), 0.05)
     }
 
+    func testComputeBoundaryIgnoresNonFinitePoints() {
+        let pts: [SIMD2<Double>] = [
+            SIMD2(0, 0), SIMD2(10, 0), SIMD2(10, 10), SIMD2(0, 10),
+            SIMD2(.nan, 5), SIMD2(5, .infinity)
+        ]
+        XCTAssertEqual(GardenMapBuilder.computeBoundary(points2D: pts).count, 4)
+    }
+
+    func testHeightmapIgnoresNonFiniteBounds() {
+        let plane = Plane(normal: simd_float3(0, 1, 0), distance: 0)
+        let bounds: [SIMD2<Double>] = [
+            SIMD2(0, 0), SIMD2(2, 0), SIMD2(2, 2), SIMD2(0, 2),
+            SIMD2(.nan, 1), SIMD2(1, .infinity)
+        ]
+        let grid = GardenMapBuilder.computeHeightmap(
+            points: [], groundPlane: plane, bounds: bounds, cellSize: 1.0
+        )
+        XCTAssertEqual(grid.cols, 3)
+        XCTAssertEqual(grid.rows, 3)
+        XCTAssertEqual(grid.heights.count, 9)
+        XCTAssertTrue(GardenMapBuilder.computeHeightmap(
+            points: [], groundPlane: plane, bounds: bounds, cellSize: .nan
+        ).heights.isEmpty)
+    }
+
+    func testScanMeshRejectsNonFiniteBounds() {
+        let heights: [Float] = [1, 1, 1, 1]
+        XCTAssertNil(ScanMesh.build(
+            heights: heights, cols: 2, rows: 2, bounds: (0, .infinity, 0, 1)
+        ))
+        XCTAssertNil(ScanMesh.build(
+            heights: heights, cols: 2, rows: 2, bounds: (.nan, 1, 0, 1)
+        ))
+    }
+
+    func testPipelineRejectsDegenerateBoundary() {
+        let points = [
+            SIMD3<Float>(0, 0, 0), SIMD3<Float>(1, 0, 0), SIMD3<Float>(2, 0, 0)
+        ]
+        XCTAssertThrowsError(try GardenMapPipeline.process(points: points, hasNorthReference: false)) { error in
+            XCTAssertEqual(error as? ScanError, .noBoundary)
+        }
+    }
+
     func testTooFewPointsThrowsNoGroundPlane() {
         XCTAssertThrowsError(try GardenMapBuilder.extractGroundPlane(points: [SIMD3<Float>(0, 0, 0), SIMD3<Float>(1, 0, 1)])) { error in
             XCTAssertEqual(error as? ScanError, .noGroundPlane)

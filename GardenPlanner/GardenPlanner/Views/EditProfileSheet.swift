@@ -7,9 +7,9 @@ import UIKit
 struct EditProfileSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    
+
     @Query(sort: \Garden.name) private var gardens: [Garden]
-    
+
     @State private var location = ""
     @State private var usdaZone = "5"
     @State private var lastFrostDate = "Apr 15"
@@ -21,7 +21,7 @@ struct EditProfileSheet: View {
     /// Set when either frost date is unparseable — the save is blocked and
     /// the field shows the reason (audit 2026-12-18, B3).
     @State private var frostWarning: String?
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -48,7 +48,7 @@ struct EditProfileSheet: View {
                             .font(.caption)
                             .foregroundStyle(Color.gardenWarning)
                     }
-                    
+
                     TextField("Last Spring Frost (MM DD)", text: $lastFrostDate)
                     frostCaption(text: lastFrostDate, label: "Last spring frost")
 
@@ -60,7 +60,7 @@ struct EditProfileSheet: View {
                             .font(.caption)
                             .foregroundStyle(Color.gardenWarning)
                     }
-                    
+
                     Stepper("Household Size: \(householdSize)", value: $householdSize, in: 1...20)
                 }
             }
@@ -85,7 +85,7 @@ struct EditProfileSheet: View {
             }
         }
     }
-    
+
     @ViewBuilder
     private func frostCaption(text: String, label: String) -> some View {
         if FrostDateService.parseFrostDate(text, calendar: .current) == nil {

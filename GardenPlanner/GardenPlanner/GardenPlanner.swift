@@ -60,7 +60,7 @@ struct MainTabView: View {
     /// @Observable singleton (audit §4.2/§8.1) — plain reference; `body` tracks
     /// `dueTodayCount` through it automatically.
     private let reminderStatus = ReminderStatus.shared
-    
+
     /// GUI #3: overdue-task count surfaced on the Track tab icon.
     /// Audit §7.4 accepted as-is: `tasks` is an in-memory @Query fetch, so
     /// this is an O(n) scan over dozens of rows at render time only — see
@@ -75,7 +75,7 @@ struct MainTabView: View {
     private var trackBadgeCount: Int {
         overdueTaskCount + reminderStatus.dueTodayCount
     }
-    
+
     var body: some View {
         TabView(selection: $selectedTab) {
             GardenListView()
@@ -83,13 +83,13 @@ struct MainTabView: View {
                     Label("Gardens", systemImage: "leaf.fill")
                 }
                 .tag("garden")
-            
+
             PlantListView()
                 .tabItem {
                     Label("Plants", systemImage: "seedling.fill")
                 }
                 .tag("plants")
-            
+
             LayoutEditorView()
                 .tabItem {
                     Label("Layout", systemImage: "square.grid.2x2.fill")
@@ -101,14 +101,14 @@ struct MainTabView: View {
                     Label("Plans", systemImage: "stack.3d.fill")
                 }
                 .tag("plans")
-            
+
             TrackView()
                 .tabItem {
                     Label("Track", systemImage: "calendar.badge.clock")
                 }
                 .badge(trackBadgeCount)
                 .tag("track")
-            
+
             SettingsView()
                 .tabItem {
                     Label("Settings", systemImage: "gear")
@@ -152,7 +152,7 @@ struct GardenListView: View {
     @State private var showDeleteGardenConfirm = false
     @AppStorage("nextStepsCardDismissed") private var nextStepsCardDismissed = false
     @AppStorage("selectedTab") private var selectedTab = "garden"
-    
+
     var body: some View {
         NavigationStack {
             List {
@@ -170,7 +170,7 @@ struct GardenListView: View {
                     if !nextStepsCardDismissed {
                         nextStepsSection
                     }
-                    
+
                     ForEach(gardens) { garden in
                         NavigationLink {
                             GardenDetailView(garden: garden)
@@ -220,7 +220,7 @@ struct GardenListView: View {
         // Audit §A2: cap content at a comfortable measure on iPad / landscape.
         .maxContentWidth()
     }
-    
+
     // MARK: - Next steps card (GUI improvement #20)
 
     @ViewBuilder
@@ -277,35 +277,35 @@ struct GardenListView: View {
                 .accessibilityLabel((garden.surfaceZones ?? []).isEmpty ? "Garden with no zones" : "Garden with \(garden.surfaceZones?.count ?? 0) zones")
                 .font(.title3)
                 .foregroundStyle(Color.gardenPrimary)
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(garden.name)
                     .font(.body)
                     .fontWeight(.medium)
-                
+
                 if !garden.details.isEmpty {
                     Text(garden.details)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
-                
+
                 HStack(spacing: 8) {
                     Text("\(garden.surfaceZones?.count ?? 0) zones")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    
+
                     Text("·")
                         .foregroundStyle(.secondary)
-                    
+
                     Text(garden.profile?.usdaZone ?? "—")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
             }
-            
+
             Spacer()
-            
+
             if let lastScan = garden.lastScanDate {
                 Text(lastScan, style: .date)
                     .font(.caption2)
@@ -336,7 +336,7 @@ struct AddGardenSheet: View {
     /// (zone / frost dates / units / household size) instead of shipping
     /// default USDA-zone-5 settings. Audit §B4.
     @Query(sort: \Garden.name) private var gardens: [Garden]
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -344,7 +344,7 @@ struct AddGardenSheet: View {
                     TextField("Name", text: $name)
                     TextField("Description (optional)", text: $descriptionText)
                 }
-                
+
                 // GUI #5: the old "Auto-detected" location field was a dead,
                 // disabled control — location lives in onboarding / Settings.
                 Section {
@@ -373,7 +373,7 @@ struct AddGardenSheet: View {
             }
         }
     }
-    
+
     /// Insert → save → select, with the save made explicit and its failure made
     /// visible. On failure the unpersisted garden is removed from the context so
     /// "Create" can be retried cleanly.

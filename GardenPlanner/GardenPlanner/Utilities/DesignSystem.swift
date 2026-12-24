@@ -12,7 +12,7 @@ extension Color {
     static let gardenAccent = Color("AccentGold")
     static let gardenBackground = Color("Background")
     static let gardenSurface = Color("Surface")
-    
+
     // Semantic colors
     static let gardenWarning = Color("WarningOrange")
     static let gardenError = Color("ErrorRed")
@@ -23,7 +23,7 @@ extension Color {
     // catalog colors later without touching call sites.
     static let gardenInfo = Color.blue
     static let gardenCaution = Color.yellow
-    
+
     // Convenience
     static func gardenGradient() -> LinearGradient {
         LinearGradient(
