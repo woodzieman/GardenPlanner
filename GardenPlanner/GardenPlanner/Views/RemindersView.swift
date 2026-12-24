@@ -326,61 +326,15 @@ struct RemindersView: View {
     }
 
     private func reminderRow(_ reminder: GardenReminder) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: reminder.kind.icon)
-                    .foregroundStyle(tint(for: reminder.kind))
-                    .accessibilityHidden(true)
-                Text(reminder.kind.label)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(dayLabel(reminder.date))
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(isOverdue(reminder) ? Color.gardenError : Color.secondary)
-            }
-
-            Text(reminder.title)
-                .font(.body.weight(.semibold))
-
-            Text(reminder.detail)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            if let note = reminder.weatherNote {
-                Label(note, systemImage: "thermometer.medium")
-                    .font(.caption2)
-                    .foregroundStyle(.blue)
-            }
-        }
-        .padding(.vertical, 2)
-        .swipeActions(edge: .trailing) {
-            Button {
-                dismiss(reminder)
-            } label: {
-                Label("Done", systemImage: "checkmark")
-            }
-            .tint(.green)
-
-            Button {
-                snooze(reminder)
-            } label: {
-                Label("Snooze", systemImage: "moon.zzz")
-            }
-            .tint(.orange)
-        }
-        .contextMenu {
-            Button {
-                addTask(for: reminder)
-            } label: {
-                Label("Add to Tasks", systemImage: "checklist")
-            }
-            Button {
-                showAgain(reminder)
-            } label: {
-                Label("Show again", systemImage: "arrow.uturn.backward")
-            }
-        }
+        ReminderRowView(
+            reminder: reminder,
+            dayLabel: dayLabel(reminder.date),
+            overdue: isOverdue(reminder),
+            onDone: { dismiss(reminder) },
+            onSnooze: { snooze(reminder) },
+            onAddTask: { addTask(for: reminder) },
+            onShowAgain: { showAgain(reminder) }
+        )
     }
 
     private func tint(for kind: ReminderKind) -> Color {

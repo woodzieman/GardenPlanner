@@ -15,11 +15,27 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
 
-    - name: Select latest available Xcode
-      run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+    - name: Working tree is clean
+      # CI must start from exactly the committed tree (mirrors the
+      # `ensure_git_status_clean` gate in the fastlane `beta` lane).
+      run: git status --porcelain | tee /tmp/ci-status.txt; test ! -s /tmp/ci-status.txt
 
-    - name: Show Xcode version
-      run: xcodebuild -version
+    - name: Select Xcode (prefer 27, require >= 26)
+      run: |
+        # Pin to a known-good major line instead of "whatever is newest":
+        # a surprise Xcode upgrade once masked a real failure mode by
+        # changing simulator behaviour. Fail fast and loudly if no
+        # supported Xcode is installed, rather than testing on an
+        # unknown toolchain.
+        XCODE=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+        if [ -z "$XCODE" ]; then
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+        fi
+        if [ -z "$XCODE" ]; then
+          echo "No Xcode 26 or 27 found in /Applications:"; ls -d /Applications/Xcode*.app || true; exit 1
+        fi
+        sudo xcode-select -s "$XCODE"
+        xcodebuild -version
 
     - name: Pick an available iPhone simulator
       id: sim
@@ -27,14 +43,45 @@ jobs:
         UDID=$(xcrun simctl list devices available \
           | grep -m1 -Eo 'iPhone [^(]+\([0-9A-F-]{36}\)' \
           | sed -E 's/.*\(([0-9A-F-]{36})\)/\1/')
+        test -n "$UDID" || { echo "No available iPhone simulator found"; exit 1; }
         echo "udid=$UDID" >> "$GITHUB_OUTPUT"
         echo "Using simulator UDID: $UDID"
 
     - name: Build and run unit tests
       run: |
         cd GardenPlanner
+        # Unsigned CI builds carry no CloudKit entitlement, so the
+        # container setup must skip the CloudKit tier — CI_UNSIGNED
+        # (see ContainerSetup.swift). Passing CODE_SIGNING_ALLOWED=NO
+        # alone crashes the test host on launch and reports nothing.
         xcodebuild test \
           -project GardenPlanner.xcodeproj \
           -scheme GardenPlanner \
           -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
-          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_ALLOWED=NO \
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI_UNSIGNED 2>&1 | tee /tmp/xcodebuild-test.log
+        grep -q '\*\* TEST SUCCEEDED \*\*' /tmp/xcodebuild-test.log
+
+    - name: Verify executed test count matches the suite
+      # A crashing or partially-collected suite was once summarised as
+      # green. Require the final "All tests" summary to execute at
+      # least every `func test` in the test target (skips, if any, are
+      # the only allowed shortfall).
+      run: |
+        DEFINED=$(grep -h -c 'func test' GardenPlanner/GardenPlannerTests/*.swift | awk '{s+=$1} END {print s}')
+        EXECUTED=$(grep 'Executed .* tests' /tmp/xcodebuild-test.log | tail -1 | sed -E 's/.*Executed ([0-9]+) tests.*/\1/')
+        echo "Defined: $DEFINED, Executed: $EXECUTED"
+        test -n "$EXECUTED" && test "$EXECUTED" -ge "$DEFINED"
+        # README drift guard: the headline test count must match the suite.
+        grep -qE "\*\*${DEFINED} tests" README.md || { echo "README headline test count does not match $DEFINED"; exit 1; }
+
+    - name: Working tree still clean after tests
+      run: git status --porcelain | tee /tmp/ci-status-after.txt; test ! -s /tmp/ci-status-after.txt
+
+    - name: Upload test log on failure
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: xcodebuild-test-log
+        path: /tmp/xcodebuild-test.log
+        if-no-files-found: ignore

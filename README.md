@@ -9,14 +9,15 @@ preserve-and-store recipes for what you actually harvest.
 - **Stack:** SwiftUI + SwiftData + CloudKit (private DB), ARKit scene depth
 - **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 17+**
 - **Plant database:** **159 varieties** (dataset v2.2.0), bundled as `plants.json`
-- **Current release:** **2.4.0 (build 13)** — shipped 2026-12-18. Built and
-  uploaded via the `beta` lane, then distributed via `BUILD_NUMBER=13 fastlane
-  distribute` — build 13 is in the external group (woodzieman@gmail.com) and
-  submitted for Beta App Review. It ships the three unshipped commits
-  (plant-timing model v2.1.0, planting seasons v2.2.0, audit pass #2) plus
-  the preservation library, task library, and scan-mesh preview.
-- **Tests:** **259 green, 0 failures** across 14 files in `GardenPlannerTests` —
-  verified 2026-12-17 (iPhone 18 Pro simulator, Xcode 27.2)
+- **Current release:** **2.4.0 (build 14)** — shipped 2026-12-18 (refactor-only:
+  oversized view/service files split into focused modules; no user-facing
+  changes). Build 13, distributed to the external TestFlight group the same
+  day, shipped the preservation library, task library, and scan-mesh preview.
+- **Unshipped since build 14:** `309a632` — scan-pipeline fixes (depth
+  unprojection, RANSAC, scan → zone conversion, saved-scan re-view) plus the
+  Preservation split. **Tests:** **265 green, 0 failures** across 15 files in
+  `GardenPlannerTests` — verified 2026-12-24 (iPhone 18 Pro simulator,
+  Xcode 27.2), signed build also succeeds.
 
 ## 🌱 Garden Reminders (shipped in 2.3.0)
 
@@ -44,6 +45,16 @@ Three features, committed in `7fbb13f` and shipped in TestFlight build 13:
 - **Scan mesh preview** — renders a scan's persisted heightmap and convex hull.
 
 All three are wired into their parent views (verified by reference, not by eye).
+The preservation data was later split by family (nine `Preservation*Data.swift`
+tables + recipe factory extensions) with no behavior change.
+
+## 📐 Scanning (fixed 2026-12-24, unshipped)
+
+The depth unprojection only produced sane points under an identity projection
+matrix; on real hardware it returned ~0.2 m for a 2 m depth. It now unprojects
+the pixel ray and rescales to the measured depth. Scans also became garden
+areas: `ScanZoneFactory` turns a scan's boundary into an editable zone, and
+saved scans can be re-viewed (3D mesh / 2D map) from Garden Detail or Layout.
 
 ## Repo layout
 
@@ -64,17 +75,20 @@ All three are wired into their parent views (verified by reference, not by eye).
 ```bash
 cd GardenPlanner
 xcodebuild -project GardenPlanner.xcodeproj -scheme GardenPlanner \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test   # or `build`
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test   # or `build`
 ```
 
-Last verified run: **259 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
-(2026-12-17, iPhone 18 Pro simulator, Xcode 27.2). CI
+Last verified run: **265 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+(2026-12-24, iPhone 18 Pro simulator, Xcode 27.2). CI
 (`.github/workflows/ci.yml`) runs the same suite on `macos-latest` for every
-push/PR.
+push/PR, with Xcode pinned to the 27/26 lines and a guard that the executed
+count matches the defined test count.
 
-> **Never pass `CODE_SIGNING_ALLOWED=NO`.** It strips the CloudKit entitlement,
-> the test host crashes on launch, and the run reports a misleading result. This
-> has now cost real time twice; the suite needs a properly signed host.
+> **Never pass `CODE_SIGNING_ALLOWED=NO` alone.** It strips the CloudKit
+> entitlement and the test host crashes on launch. Unsigned runs (CI) must
+> also pass `SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI_UNSIGNED`, which makes
+> `ContainerSetup` skip the CloudKit tier and use local-only storage. Signed
+> builds need neither flag.
 
 ## TestFlight upload (fastlane)
 
@@ -103,9 +117,10 @@ never commit):
 - The **Issuer ID** is the UUID from App Store Connect → *Users and Access* →
   *Integrations* → *App Store Connect API*. It is **not** the team ID — putting
   the team ID there causes a silent 401 at upload time.
-- The current key lives **outside** the repo (`~/.private/keys/`). The two
-  `AuthKey_*.p8` files that were once committed at the repo root still exist in
-  git history — **revoke them** in the portal if you haven't.
+- The current key lives **outside** the repo (`~/.private/keys/`). Whether any
+  `AuthKey_*.p8` files were ever committed could not be confirmed from git
+  history (no `.p8` path appears in any commit) — **confirm and revoke any
+  old keys** in the portal if you haven't.
 - Signing is automatic (`CODE_SIGN_STYLE = Automatic`); the App Store
   distribution profile is Xcode-managed and valid to Sep 2027.
 - Upload artifacts (`GardenPlanner.ipa`, `*.dSYM.zip`) are gitignored — keep

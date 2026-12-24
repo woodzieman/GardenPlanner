@@ -7,6 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FEDB6808500A4BE98246A6FF2648ADA9 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3C9999B06C3347FEA5D4908B262EB5DF /* Localizable.xcstrings */; };
+		C5CF100D73204B188805FC09F0715FC5 /* ReminderRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF96CDBFCDF4E3899F834818E375D6C /* ReminderRowView.swift */; };
+		10F03CF1FF4C47DDB90548468F26B650 /* WeatherGeocoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50AC01E4002F437F936833794ED068C8 /* WeatherGeocoding.swift */; };
+		364BFEA96FF14045B286F28782CC40F2 /* WeatherOutlook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43AD4D8A46974A29964F7DA4F9680653 /* WeatherOutlook.swift */; };
+		D086FD91651741858B2D40227B6561B0 /* WeatherWateringAdvice.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80DD209ED634067ADCB0A07190A702D /* WeatherWateringAdvice.swift */; };
+		EF53A62970E047A5A7C49E970661A7B7 /* ManageGardensSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D865FEDB32C54F5ABC1BFC85F549B59A /* ManageGardensSheet.swift */; };
+		B9913A438000446C884645E5B6FAFD7D /* EditProfileSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35F674A12AC244E2B8435DA9852EA13F /* EditProfileSheet.swift */; };
+		BA3DB710D89B4F679D0649B0B3E8078D /* ReminderFrostMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52635E3274AA42D2BC66338766E4C5FA /* ReminderFrostMath.swift */; };
+		CD77DF51460F443AB1F13752B146C417 /* ReminderModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44725CFDE2DF49B1BEE9F3EE4943BF0B /* ReminderModels.swift */; };
+		D7E9DE750E9243429A3E88C974EAFE65 /* UnitSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B2A320D4B34B86A9DA1803193EAB24 /* UnitSystem.swift */; };
+		DD8E6D39E265472297CE12B57C602833 /* GardenDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6230EEE63984FF194477B6DED15C796 /* GardenDetailView.swift */; };
+		65381AE7164B43E2BF936EEAAFBF3741 /* ScanGeometryPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 183F53C43D874C4392F0BCE69C37AB08 /* ScanGeometryPreview.swift */; };
+		24DB7C8261DF4AC3A1EFDB6B2A9529B7 /* ScannedGroundCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFAE6AEF574640C8A76CEF5F3D757297 /* ScannedGroundCard.swift */; };
 		DF547C07DDA34658ABFF644AA45EE5DD /* ScanZoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CCF28F2F104B5E8BFF0FBD91E2AA89 /* ScanZoneTests.swift */; };
 		A3419ED6CCE44197B2D2382C1E19B887 /* ScanDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348F5668DC014B82B2879AA48CFD8E8A /* ScanDetailView.swift */; };
 		FD492C60A1DD451DB07BB420E538AA98 /* ScanZoneFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D06232B4CF5C44C293BD29CF733BF274 /* ScanZoneFactory.swift */; };
@@ -132,6 +145,19 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		3C9999B06C3347FEA5D4908B262EB5DF /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		FDF96CDBFCDF4E3899F834818E375D6C /* ReminderRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderRowView.swift; sourceTree = "<group>"; };
+		50AC01E4002F437F936833794ED068C8 /* WeatherGeocoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherGeocoding.swift; sourceTree = "<group>"; };
+		43AD4D8A46974A29964F7DA4F9680653 /* WeatherOutlook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherOutlook.swift; sourceTree = "<group>"; };
+		B80DD209ED634067ADCB0A07190A702D /* WeatherWateringAdvice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherWateringAdvice.swift; sourceTree = "<group>"; };
+		D865FEDB32C54F5ABC1BFC85F549B59A /* ManageGardensSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageGardensSheet.swift; sourceTree = "<group>"; };
+		35F674A12AC244E2B8435DA9852EA13F /* EditProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileSheet.swift; sourceTree = "<group>"; };
+		52635E3274AA42D2BC66338766E4C5FA /* ReminderFrostMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderFrostMath.swift; sourceTree = "<group>"; };
+		44725CFDE2DF49B1BEE9F3EE4943BF0B /* ReminderModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderModels.swift; sourceTree = "<group>"; };
+		20B2A320D4B34B86A9DA1803193EAB24 /* UnitSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitSystem.swift; sourceTree = "<group>"; };
+		F6230EEE63984FF194477B6DED15C796 /* GardenDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenDetailView.swift; sourceTree = "<group>"; };
+		183F53C43D874C4392F0BCE69C37AB08 /* ScanGeometryPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanGeometryPreview.swift; sourceTree = "<group>"; };
+		FFAE6AEF574640C8A76CEF5F3D757297 /* ScannedGroundCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannedGroundCard.swift; sourceTree = "<group>"; };
 		10CCF28F2F104B5E8BFF0FBD91E2AA89 /* ScanZoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanZoneTests.swift; sourceTree = "<group>"; };
 		348F5668DC014B82B2879AA48CFD8E8A /* ScanDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanDetailView.swift; sourceTree = "<group>"; };
 		D06232B4CF5C44C293BD29CF733BF274 /* ScanZoneFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanZoneFactory.swift; sourceTree = "<group>"; };
@@ -272,6 +298,11 @@
 		254f45a960fd7bbefb5a69ea /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				50AC01E4002F437F936833794ED068C8 /* WeatherGeocoding.swift */,
+				43AD4D8A46974A29964F7DA4F9680653 /* WeatherOutlook.swift */,
+				B80DD209ED634067ADCB0A07190A702D /* WeatherWateringAdvice.swift */,
+				52635E3274AA42D2BC66338766E4C5FA /* ReminderFrostMath.swift */,
+				44725CFDE2DF49B1BEE9F3EE4943BF0B /* ReminderModels.swift */,
 				D06232B4CF5C44C293BD29CF733BF274 /* ScanZoneFactory.swift */,
 				DE6572B11D6044ACA3EE9D64CE35056F /* PreservationRecipeStorage.swift */,
 				06E320F473AB4D72A93A02072DE043D1 /* PreservationRecipeDrying.swift */,
@@ -322,6 +353,12 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 		3cffce6ca245adf5fc27600d /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				FDF96CDBFCDF4E3899F834818E375D6C /* ReminderRowView.swift */,
+				D865FEDB32C54F5ABC1BFC85F549B59A /* ManageGardensSheet.swift */,
+				35F674A12AC244E2B8435DA9852EA13F /* EditProfileSheet.swift */,
+				F6230EEE63984FF194477B6DED15C796 /* GardenDetailView.swift */,
+				183F53C43D874C4392F0BCE69C37AB08 /* ScanGeometryPreview.swift */,
+				FFAE6AEF574640C8A76CEF5F3D757297 /* ScannedGroundCard.swift */,
 				348F5668DC014B82B2879AA48CFD8E8A /* ScanDetailView.swift */,
 				aa2cc26916b695b8e3c96d47 /* HarvestView.swift */,
 				16053c234bfffd6950c1a64e /* JournalView.swift */,
@@ -419,6 +456,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 		b6dc0797b4c00dff3775e6bc /* GardenPlanner */ = {
 			isa = PBXGroup;
 			children = (
+				3C9999B06C3347FEA5D4908B262EB5DF /* Localizable.xcstrings */,
 				22ac976e321bc8373f4c60de /* GardenPlanner.swift */,
 				e495f927ddf1552c7e91bf64 /* Models */,
 				93a45a45203c19911ac69f5e /* Scanning */,
@@ -435,6 +473,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 		e495f927ddf1552c7e91bf64 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				20B2A320D4B34B86A9DA1803193EAB24 /* UnitSystem.swift */,
 				851ce50fe11844b38bcdf4a4 /* GardenModel.swift */,
 				aaac99532ba5d57473bee693 /* HarvestRecord.swift */,
 				7369613b28fc1df68daf23af /* JournalEntry.swift */,
@@ -529,6 +568,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FEDB6808500A4BE98246A6FF2648ADA9 /* Localizable.xcstrings in Resources */,
 				9ea3c78ff64acbce19da0888 /* Assets.xcassets in Resources */,
 				adcc06b38fc9b9d8a99cd05f /* plants.json in Resources */,
 			);
@@ -541,6 +581,18 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C5CF100D73204B188805FC09F0715FC5 /* ReminderRowView.swift in Sources */,
+				10F03CF1FF4C47DDB90548468F26B650 /* WeatherGeocoding.swift in Sources */,
+				364BFEA96FF14045B286F28782CC40F2 /* WeatherOutlook.swift in Sources */,
+				D086FD91651741858B2D40227B6561B0 /* WeatherWateringAdvice.swift in Sources */,
+				EF53A62970E047A5A7C49E970661A7B7 /* ManageGardensSheet.swift in Sources */,
+				B9913A438000446C884645E5B6FAFD7D /* EditProfileSheet.swift in Sources */,
+				BA3DB710D89B4F679D0649B0B3E8078D /* ReminderFrostMath.swift in Sources */,
+				CD77DF51460F443AB1F13752B146C417 /* ReminderModels.swift in Sources */,
+				D7E9DE750E9243429A3E88C974EAFE65 /* UnitSystem.swift in Sources */,
+				DD8E6D39E265472297CE12B57C602833 /* GardenDetailView.swift in Sources */,
+				65381AE7164B43E2BF936EEAAFBF3741 /* ScanGeometryPreview.swift in Sources */,
+				24DB7C8261DF4AC3A1EFDB6B2A9529B7 /* ScannedGroundCard.swift in Sources */,
 				A3419ED6CCE44197B2D2382C1E19B887 /* ScanDetailView.swift in Sources */,
 				FD492C60A1DD451DB07BB420E538AA98 /* ScanZoneFactory.swift in Sources */,
 				4BB6E42DA25049A6BBA537A3AD742B93 /* PreservationRecipeStorage.swift in Sources */,
@@ -785,6 +837,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 			name = Release;
 		};
 		48c8d6707bf49a55f22619cb /* Debug */ = {
@@ -911,7 +964,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 			};
 			name = Debug;
