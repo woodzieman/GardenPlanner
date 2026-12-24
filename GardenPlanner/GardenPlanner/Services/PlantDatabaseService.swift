@@ -119,15 +119,23 @@ final class PlantDatabaseService {
     var skippedVarietyNames: [String] { _skippedVarietyNames }
     private var _skippedVarietyNames: [String] = []
     
-    /// Search varieties by name (case-insensitive substring match).
+    /// Search varieties by name, family, or category. Results are ranked:
+    /// exact name-prefix matches first, then name matches, then family /
+    /// category — so "Tom" surfaces tomatoes before a family coincidence.
     func search(query: String) -> [Variety] {
         let query = query.lowercased().trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return loadVarietiesSync() }
-        
-        return loadVarietiesSync().filter { variety in
-            variety.name.lowercased().contains(query) ||
-            variety.family.lowercased().contains(query)
+        let all = loadVarietiesSync()
+        func rank(_ v: Variety) -> Int {
+            if v.name.lowercased().hasPrefix(query) { return 0 }
+            if v.name.lowercased().contains(query) { return 1 }
+            if v.family.lowercased().contains(query) { return 2 }
+            if v.category.rawValue.lowercased().contains(query) { return 3 }
+            return Int.max
         }
+        return all
+            .filter { rank($0) != Int.max }
+            .sorted { rank($0) < rank($1) }
     }
     
     /// Get varieties by category.
@@ -135,18 +143,24 @@ final class PlantDatabaseService {
         loadVarietiesSync().filter { $0.category == category }
     }
     
-    /// Get companion-compatible varieties for a given variety name.
+    /// Get companion-compatible varieties for a given variety name
+    /// (case-insensitive; callers pass user-typed names).
     func companionVarieties(named name: String) -> [Variety] {
-        guard let target = loadVarietiesSync().first(where: { $0.name == name }) else {
+        guard let target = loadVarietiesSync().first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else {
             return []
         }
-        
-        let antagonists = Set(target.antagonists)
-        return loadVarietiesSync().filter { $0.name != name && !antagonists.contains($0.name) }
+        let antagonists = Set(target.antagonists.map { $0.lowercased() })
+        return loadVarietiesSync().filter {
+            $0.name.caseInsensitiveCompare(name) != .orderedSame
+                && !antagonists.contains($0.name.lowercased())
+        }
     }
-    
-    /// Lookup a variety by its barcode.
+
+    /// Lookup a variety by its barcode (whitespace-tolerant — scanners
+    /// sometimes append a newline).
     func lookupByBarcode(_ barcode: String) -> Variety? {
+        let barcode = barcode.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !barcode.isEmpty else { return nil }
         return loadVarietiesSync().first(where: { $0.barcode == barcode })
     }
 

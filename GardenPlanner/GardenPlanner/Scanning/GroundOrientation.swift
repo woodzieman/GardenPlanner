@@ -197,6 +197,9 @@ enum GroundOrientationService {
     /// Falls back to a horizontal plane through the centroid for degenerate
     /// clouds (< 3 points, collinear, or isotropic).
     static func fitPlane(points: [SIMD3<Float>]) -> Plane {
+        // Drop non-finite samples: one NaN in the centroid poisons every
+        // covariance entry and the fit silently degrades to garbage.
+        let points = points.filter { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite }
         guard points.count >= 3 else {
             return Plane(normal: simd_float3(0, 1, 0), distance: 0)
         }

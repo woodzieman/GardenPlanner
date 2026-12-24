@@ -305,6 +305,10 @@ internal enum CloudKitGeometry {
         guard cols > 0, rows > 0 else { return nil }
         guard let heightCount = readUInt32(), let heights = readFloats(Int(heightCount)) else { return nil }
         guard heights.count == Int(heightCount) else { return nil } // count overflow guard
+        // The header's grid must match the sample count, or the heightmap
+        // would silently decode with the wrong cols/rows (buildMesh and
+        // the 2D preview would both misrender).
+        guard Int(cols) * Int(rows) == Int(heightCount) else { return nil }
         guard let boundaryCount = readUInt32() else { return nil }
         // Each vertex needs 16 bytes; reject counts the remaining bytes
         // cannot possibly hold before reserving capacity for them.

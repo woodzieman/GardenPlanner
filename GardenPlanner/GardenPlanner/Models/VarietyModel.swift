@@ -106,9 +106,9 @@ struct Variety: Identifiable, Codable, Hashable {
         self.name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Unknown"
         self.family = try c.decodeIfPresent(String.self, forKey: .family) ?? ""
         self.category = try c.decodeIfPresent(PlantCategory.self, forKey: .category) ?? .vegetable
-        self.spacing = try c.decodeIfPresent(Double.self, forKey: .spacing) ?? 10
-        self.depth = try c.decodeIfPresent(Double.self, forKey: .depth) ?? 2
-        self.daysToMature = try c.decodeIfPresent(Int.self, forKey: .daysToMature) ?? 60
+        self.spacing = max(0, try c.decodeIfPresent(Double.self, forKey: .spacing) ?? 10)
+        self.depth = max(0, try c.decodeIfPresent(Double.self, forKey: .depth) ?? 2)
+        self.daysToMature = max(0, try c.decodeIfPresent(Int.self, forKey: .daysToMature) ?? 60)
         self.sunReq = try c.decodeIfPresent(SunRequirement.self, forKey: .sunReq) ?? .fullSun
         self.moistureReq = try c.decodeIfPresent(MoistureRequirement.self, forKey: .moistureReq) ?? .moderate
         self.frostTolerance = try c.decodeIfPresent(FrostTolerance.self, forKey: .frostTolerance) ?? .hardy
@@ -121,14 +121,17 @@ struct Variety: Identifiable, Codable, Hashable {
         self.antagonists = try c.decodeIfPresent([String].self, forKey: .antagonists) ?? []
         self.sfgPerSquare = try c.decodeIfPresent(Int.self, forKey: .sfgPerSquare) ?? 1
         self.barcode = try c.decodeIfPresent(String.self, forKey: .barcode)
-        self.matureHeight = try c.decodeIfPresent(Double.self, forKey: .matureHeight) ?? 0
-        self.matureWidth = try c.decodeIfPresent(Double.self, forKey: .matureWidth) ?? 0
+        // Physical measurements are lengths: a negative value in the data
+        // is a data error, not a plant. Clamp instead of propagating it
+        // into spacing/harvest maths downstream.
+        self.matureHeight = max(0, try c.decodeIfPresent(Double.self, forKey: .matureHeight) ?? 0)
+        self.matureWidth = max(0, try c.decodeIfPresent(Double.self, forKey: .matureWidth) ?? 0)
         self.sowStart = try c.decodeIfPresent(String.self, forKey: .sowStart)
         self.plantingType = try c.decodeIfPresent(String.self, forKey: .plantingType)
         
         // harvestWindow: Int, or a display string we parse into days.
         if let intValue = try? c.decodeIfPresent(Int.self, forKey: .harvestWindow) {
-            self.harvestWindow = intValue
+            self.harvestWindow = max(0, intValue)
             self.harvestWindowText = nil
         } else {
             let text = try c.decodeIfPresent(String.self, forKey: .harvestWindow)
@@ -222,7 +225,10 @@ final class Profile: Identifiable {
     @Relationship(inverse: \Garden.profile) var gardens: [Garden]? = []
     
     var isValid: Bool {
-        usdaZone != "0" && (lastFrostDate != nil || firstFrostDate != nil)
+        // A zone that parses to a real frost estimate, plus at least one
+        // frost date — the old `usdaZone != "0"` accepted "abc" as valid.
+        FrostDateService.parseZone(usdaZone) != nil
+            && (lastFrostDate != nil || firstFrostDate != nil)
     }
     
     init(

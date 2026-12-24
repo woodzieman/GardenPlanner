@@ -90,6 +90,12 @@ struct ManualMapEditorView: View {
                     Text("Map width: \((garden.profile?.units ?? .metric).lengthString(mapWidthMeters))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if drawnAreaMeters > 0 {
+                        Text("Area so far: \((garden.profile?.units ?? .metric).areaString(drawnAreaMeters))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel("Area so far \((garden.profile?.units ?? .metric).areaString(drawnAreaMeters))")
+                    }
                     Slider(value: $mapWidthMeters, in: 3...30, step: 1)
                 }
                 .padding(.horizontal)
@@ -111,9 +117,26 @@ struct ManualMapEditorView: View {
         }
     }
     
+    /// Shoelace area of the current drawing in meters (0 while drawing).
+    private var drawnAreaMeters: Double {
+        guard canvasSize.width > 0, drawingMode != .rectangle else { return 0 }
+        let scale = mapWidthMeters / Double(canvasSize.width)
+        let pts = points.map { [$0[0] * scale, $0[1] * scale] }
+        guard pts.count >= 3 else { return 0 }
+        var sum = 0.0
+        for i in 0..<pts.count {
+            let j = (i + 1) % pts.count
+            sum += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]
+        }
+        return abs(sum) / 2
+    }
+
     private var canSave: Bool {
-        // Rectangle needs one corner tap; polygon/freehand need a closed shape.
-        drawingMode == .rectangle ? points.count >= 1 : points.count >= 3
+        // Rectangle needs one corner tap; polygon/freehand need a closed
+        // shape with real area — a degenerate line saved as a zone would
+        // report 0 m² forever and break area maths downstream.
+        if drawingMode == .rectangle { return points.count >= 1 }
+        return points.count >= 3 && drawnAreaMeters > 0.25
     }
     
     /// G-7: scale about the canvas center, keeping the world point under the

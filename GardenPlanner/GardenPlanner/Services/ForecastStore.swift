@@ -114,6 +114,9 @@ final class ForecastStore {
     var lastUpdatedCopy: String? {
         guard let lastUpdated else { return nil }
         let seconds = Date().timeIntervalSince(lastUpdated)
+        // Clock skew / a restored cache from the "future" reads as just now,
+        // not as a negative age.
+        if seconds < 60 { return "updated just now" }
         if seconds < 3600 { return "updated \(max(1, Int(seconds / 60))) min ago" }
         if seconds < 48 * 3600 { return "updated \(Int(seconds / 3600)) h ago" }
         return "updated \(Int(seconds / 86400)) d ago"

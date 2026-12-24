@@ -47,6 +47,13 @@ jobs:
         echo "udid=$UDID" >> "$GITHUB_OUTPUT"
         echo "Using simulator UDID: $UDID"
 
+    - name: Validate JSON data files
+      # The plant database and string catalog are load-bearing JSON: a
+      # syntax slip used to ship silently (per-variety decoding hid it).
+      run: |
+        python3 -m json.tool GardenPlanner/GardenPlanner/plants.json > /dev/null
+        python3 -m json.tool GardenPlanner/GardenPlanner/Localizable.xcstrings > /dev/null
+
     - name: Build and run unit tests
       run: |
         cd GardenPlanner

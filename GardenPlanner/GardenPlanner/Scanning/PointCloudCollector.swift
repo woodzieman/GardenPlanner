@@ -171,6 +171,7 @@ actor PointCloudCollector {
         if let gate, !gate.isOpen { return }
 
         for p in batch {
+            guard p.x.isFinite, p.y.isFinite, p.z.isFinite else { continue }
             guard points.count < maxPoints else { break }
             if voxelCellSize > 0 {
                 let cell = VoxelCell(p, edge: voxelCellSize)
@@ -271,6 +272,11 @@ enum DepthUnprojection {
         // depth delivers; 'L00f' is the bare 32-bit-float layout the unit
         // tests synthesize (the 'fdep' + IOSurface combination fails to
         // allocate on the iOS 27 simulator — audit §B1).
+        func columnsFinite(_ m: simd_float4x4) -> Bool {
+            [m.columns.0, m.columns.1, m.columns.2, m.columns.3]
+                .allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite && $0.w.isFinite }
+        }
+        guard columnsFinite(projectionMatrix), columnsFinite(cameraTransform) else { return [] }
         let format = CVPixelBufferGetPixelFormatType(depthMap)
         guard format == kCVPixelFormatType_DepthFloat32
             || format == kCVPixelFormatType_OneComponent32Float else { return [] }

@@ -245,8 +245,12 @@ enum ReminderScheduler {
         let horizon = calendar.date(byAdding: .day, value: ReminderSettings.horizonDays, to: today) ?? now
 
         var plan: [(id: String, fireDate: Date)] = []
+        var seen = Set<String>()
         for reminder in reminders {
             guard plan.count < maxScheduled else { break }
+            // One trigger per reminder id — a duplicated input row would
+            // otherwise schedule the same identifier twice.
+            guard seen.insert(reminder.id).inserted else { continue }
             guard let fireDate = reminder.notifiesOn else { continue }
             guard !ReminderSettings.isHidden(reminder.id, now: now) else { continue }
             guard let triggerDate = calendar.date(bySettingHour: ReminderSettings.reminderHour,

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1F70F97A92F24D8BBF968DE1ECAAAA90 /* ImprovementsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8329ADB48F144FB0809B75BC8B4B6F2C /* ImprovementsTests.swift */; };
 		FEDB6808500A4BE98246A6FF2648ADA9 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3C9999B06C3347FEA5D4908B262EB5DF /* Localizable.xcstrings */; };
 		C5CF100D73204B188805FC09F0715FC5 /* ReminderRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF96CDBFCDF4E3899F834818E375D6C /* ReminderRowView.swift */; };
 		10F03CF1FF4C47DDB90548468F26B650 /* WeatherGeocoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50AC01E4002F437F936833794ED068C8 /* WeatherGeocoding.swift */; };
@@ -145,6 +146,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		8329ADB48F144FB0809B75BC8B4B6F2C /* ImprovementsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImprovementsTests.swift; sourceTree = "<group>"; };
 		3C9999B06C3347FEA5D4908B262EB5DF /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		FDF96CDBFCDF4E3899F834818E375D6C /* ReminderRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderRowView.swift; sourceTree = "<group>"; };
 		50AC01E4002F437F936833794ED068C8 /* WeatherGeocoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherGeocoding.swift; sourceTree = "<group>"; };
@@ -412,6 +414,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 		8CACF7E7B356B8A954852FEB /* GardenPlannerTests */ = {
 			isa = PBXGroup;
 			children = (
+				8329ADB48F144FB0809B75BC8B4B6F2C /* ImprovementsTests.swift */,
 				10CCF28F2F104B5E8BFF0FBD91E2AA89 /* ScanZoneTests.swift */,
 				3396A1EC0565B5FAF2A17D33 /* FrostDateServiceTests.swift */,
 				9C8FBF58AB0D560151F6C03B /* GardenExportTests.swift */,
@@ -683,6 +686,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1F70F97A92F24D8BBF968DE1ECAAAA90 /* ImprovementsTests.swift in Sources */,
 				DF547C07DDA34658ABFF644AA45EE5DD /* ScanZoneTests.swift in Sources */,
 				AD3949A05BD810DDA84165EB /* GardenMapExporterTests.swift in Sources */,
 				B80039CD3E146FCBBFC7668F /* PreservationLibraryTests.swift in Sources */,

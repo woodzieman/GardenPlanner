@@ -150,6 +150,9 @@ final class LiDARScanner: NSObject {
     ///   defaults to a fresh `ARSession` when not supplied.
     @MainActor
     func startCapture(with arSession: ARSession? = nil) async {
+        // Re-entrant start (double-tap, or a status change racing the
+        // button) used to run the session twice and orphan the first pump.
+        guard status != .capturing, status != .paused, status != .processing else { return }
         cameraPermissionDenied = false
 
         // Camera permission FIRST (audit §A4): a denied camera used to

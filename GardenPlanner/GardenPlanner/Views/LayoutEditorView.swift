@@ -178,6 +178,7 @@ struct LayoutEditorView: View {
             // Garden info
             Section("Garden Info") {
                 Text("Total area: \((garden.profile?.units ?? .metric).areaString(garden.totalArea))")
+                Text("Plantable area: \((garden.profile?.units ?? .metric).areaString(garden.plantableArea))")
                 Text("Plantable zones: \(garden.plantableZoneCount)")
                 Text("Plants placed: \(garden.plantCount)")
             }

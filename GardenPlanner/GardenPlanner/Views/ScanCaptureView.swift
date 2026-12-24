@@ -6,8 +6,8 @@ import UIKit
 import CoreLocation
 
 /// Scan capture UI for LiDAR mapping.
-/// Camera preview is a placeholder (see HANDOFF); the capture pipeline
-/// (`LiDARScanner`) is real, and completed scans are saved to the garden
+/// The live AR camera viewfinder (`ARViewRepresentable`) and capture
+/// pipeline (`LiDARScanner`) are real, and completed scans are saved to the garden
 /// together with the ground's orientation (tilt + compass aspect when the
 /// session was north-aligned) and an estimated sun-exposure index for
 /// shade planning.

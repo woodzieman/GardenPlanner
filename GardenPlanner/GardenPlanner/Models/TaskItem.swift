@@ -18,9 +18,17 @@ class TaskItem: Identifiable {
         isManual: Bool = false
     ) {
         self.id = id
-        self.title = title
+        // Trim stray whitespace so "Water beds " and "Water beds" are
+        // the same task in lists and dedupe.
+        self.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         self.dueDate = dueDate
         self.completed = completed
         self.isManual = isManual
+    }
+
+    /// Past its due date and not done yet — the one definition every
+    /// badge/count uses, instead of each view re-deriving it.
+    var isOverdue: Bool {
+        !completed && dueDate < Calendar.current.startOfDay(for: Date())
     }
 }

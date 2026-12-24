@@ -75,12 +75,12 @@ enum RotationPlannerService {
         case .vegetable, .herb, .flower, .fruit, .other:
             break
         }
-        switch variety.family {
-        case "Fabaceae": return .legumes
-        case "Brassicaceae", "Amaranthaceae": return .heavyGreens
-        case "Solanaceae", "Cucurbitaceae", "Poaceae": return .fruiting
-        case "Apiaceae": return .rootsAlliums
-        case "Amaryllidaceae": return .rootsAlliums // onion/garlic/leek; ornamental bulbs use category first
+        switch variety.family.lowercased() {
+        case "fabaceae": return .legumes
+        case "brassicaceae", "amaranthaceae": return .heavyGreens
+        case "solanaceae", "cucurbitaceae", "poaceae": return .fruiting
+        case "apiaceae": return .rootsAlliums
+        case "amaryllidaceae": return .rootsAlliums // onion/garlic/leek; ornamental bulbs use category first
         default: return .none
         }
     }
@@ -98,11 +98,15 @@ enum RotationPlannerService {
     /// Decide the suggested group for a bed given the groups it carried this year.
     static func suggestNext(for groups: [RotationGroup]) -> RotationGroup {
         let meaningful = groups.filter { $0 != .none }
-        guard let dominant = meaningful.max(by: { a, b in
-            meaningful.filter { $0 == a }.count < meaningful.filter { $0 == b }.count
-        }) else {
+        guard !meaningful.isEmpty else {
             return .legumes // Perennial-only or empty bed: start the cycle with nitrogen fixers.
         }
+        // Most frequent group; ties break by cycle order (legumes first),
+        // not by `max`'s arbitrary pick, so the same bed always gets the
+        // same suggestion.
+        let counts = Dictionary(meaningful.map { ($0, 1) }, uniquingKeysWith: +)
+        let cycleOrder: [RotationGroup] = [.legumes, .heavyGreens, .fruiting, .rootsAlliums]
+        let dominant = cycleOrder.max(by: { (counts[$0] ?? 0) < (counts[$1] ?? 0) }) ?? .legumes
         return dominant.next
     }
 

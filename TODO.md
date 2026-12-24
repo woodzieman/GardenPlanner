@@ -2,9 +2,9 @@
 
 > **Updated 2026-12-24.**
 >
-> **✅ Suite is green: 265 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+> **✅ Suite is green: 285 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 > (iPhone 18 Pro simulator, Xcode 27.2; unsigned `CI_UNSIGNED` path and signed
-> build both verified). 15 test files. Current release is **2.4.0 / build 14**
+> build both verified). 16 test files. Current release is **2.4.0 / build 14**
 > (shipped 2026-12-18). The scan-pipeline fixes in `309a632` and the splits /
 > CI / localization batch after it are **unshipped** — next TestFlight build.
 >
@@ -50,6 +50,13 @@ The 2026-12-24 scan fixes are simulator-tested only. On device, verify:
   in the portal if unsure.
 
 ## 3. ✅ Closed 2026-12-24
+
+### Fifty improvements (see `IMPROVEMENTS_2026-12-24.md`)
+
+Scan/math hardening, data-safety clamps, case-insensitive companion
+matching, rotation tie-breaks, frost-date parsing, geocoding cache,
+UI guards (degenerate polygons, plantable area), CI JSON validation,
+and 20 new tests in `ImprovementsTests.swift`.
 
 ### Scan pipeline (the biggest problem)
 

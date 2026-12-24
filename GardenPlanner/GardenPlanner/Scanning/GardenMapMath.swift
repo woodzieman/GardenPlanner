@@ -131,8 +131,13 @@ struct GroundProjector: Sendable {
     let plane: Plane
 
     init(plane: Plane) {
-        self.plane = plane
-        let normal = plane.normal
+        // Defensive: every consumer assumes a unit normal (heights, the
+        // right/forward basis). A non-unit normal from a caller would
+        // silently scale every projection, so normalize on the way in.
+        let n = plane.normal
+        let safeNormal = simd_length(n) > 1e-9 ? n / simd_length(n) : simd_float3(0, 1, 0)
+        self.plane = Plane(normal: safeNormal, distance: plane.distance)
+        let normal = safeNormal
         var r = simd_normalize(simd_cross(normal, simd_float3(1, 0, 0)))
         if simd_length(r) < 0.5 {
             // Degenerate: the normal is parallel to (1,0,0) — use (0,0,1).
@@ -267,6 +272,10 @@ enum GardenMapBuilder {
     // MARK: Boundary (convex hull, Graham scan)
 
     static func computeBoundary(points2D: [SIMD2<Double>]) -> [SIMD2<Double>] {
+        // Deduplicate first: repeated samples (voxel-dedup leftovers) create
+        // zero-length segments that the angular sort then has to absorb.
+        var seen = Set<SIMD2<Double>>()
+        let points2D = points2D.filter { seen.insert($0).inserted }
         guard points2D.count >= 3 else { return points2D }
 
         // Anchor: lowest (then leftmost) point — the deterministic start of
@@ -379,8 +388,9 @@ enum GardenMapBuilder {
         // Bucket points into grid cells, tracking the max height above the plane.
         var cells = Array(repeating: 0.0, count: cols * rows)
         for p in points {
+            guard p.x.isFinite, p.y.isFinite, p.z.isFinite else { continue }
             let h = projector.height(of: p)
-            guard h > 0 else { continue }
+            guard h.isFinite, h > 0 else { continue }
             let q = projector.project(p)
             let gx = Int((q.x - minX) / dx)
             let gz = Int((q.y - minZ) / dz)

@@ -82,8 +82,8 @@ struct TasksView: View {
     
     @ViewBuilder
     private var overdueTasksSection: some View {
-        let today = ensureToday()
-        let overdue = tasks.filter { $0.dueDate < today && !$0.completed }
+        // `isOverdue` is the single definition (also used by the tab badge).
+        let overdue = tasks.filter(\.isOverdue)
         if !overdue.isEmpty {
         Section("Overdue") {
             ForEach(overdue) { task in

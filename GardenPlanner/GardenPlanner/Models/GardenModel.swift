@@ -40,6 +40,13 @@ class Garden: Identifiable {
     var plantCount: Int {
         (plantInstances ?? []).count
     }
+
+    /// Area of plantable zones only (beds/containers) — the number a
+    /// gardener actually plans with. `totalArea` includes paths, lawns,
+    /// and water, which inflated it.
+    var plantableArea: Double {
+        (surfaceZones ?? []).filter(\.isPlantable).reduce(0) { $0 + $1.area }
+    }
     
     // MARK: - Initialization
     

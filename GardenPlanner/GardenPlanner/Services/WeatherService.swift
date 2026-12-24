@@ -208,13 +208,16 @@ struct WeatherService {
             
             if let firstFrost = firstFrost, variety.frostTolerance == .tender {
                 let daysUntilFrost = Int(firstFrost.timeIntervalSince(today).days)
-                if daysUntilFrost <= 14 {
+                // Only *upcoming* frosts: the old `<= 14` with no lower
+                // bound kept firing "frost expected soon" for months
+                // after the frost had already passed.
+                if daysUntilFrost <= 14 && daysUntilFrost >= 0 {
                     alerts.append("Bring in \(variety.name) — frost expected soon")
                 }
             }
         }
-        
-        return alerts
+        // One alert per message, in case the variety list repeats a crop.
+        return Array(Set(alerts))
     }
 }
 

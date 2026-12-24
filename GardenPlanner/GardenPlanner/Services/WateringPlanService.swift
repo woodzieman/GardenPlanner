@@ -83,10 +83,12 @@ enum WateringPlanService {
     }
 
     /// Perimeter of a zone polygon, in meters (scan coordinates are metric).
+    /// Malformed vertices (fewer than 2 coordinates, or non-finite) are
+    /// skipped — the previous version subscripted them and crashed.
     static func perimeter(_ zone: SurfaceZone) -> Double? {
-        guard zone.polygonPoints.count >= 2 else { return nil }
+        let pts = zone.polygonPoints.filter { $0.count >= 2 && $0[0].isFinite && $0[1].isFinite }
+        guard pts.count >= 2 else { return nil }
         var sum = 0.0
-        let pts = zone.polygonPoints
         for i in 0..<pts.count {
             let a = pts[i]
             let b = pts[(i + 1) % pts.count]

@@ -94,7 +94,9 @@ class PlantInstance: Identifiable {
     ) {
         self.id = id
         self.varietyName = varietyName
-        self.quantity = quantity
+        // A quantity of 0 or less means "no plants" and breaks every
+        // count/area downstream; a planted instance has at least one.
+        self.quantity = max(1, quantity)
         self.plantedDate = plantedDate
         self.status = status
         self.notes = notes

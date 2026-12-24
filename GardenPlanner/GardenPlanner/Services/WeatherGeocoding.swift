@@ -9,10 +9,20 @@ extension WeatherService {
     /// still resolves. Returns nil when nothing matches, so callers can say so
     /// explicitly. This is the single source of truth (audit §9.1): the
     /// copies that used to live in WateringPlanService and WeatherView are gone.
+    /// Successful lookups, keyed by trimmed lowercased input. A profile
+    /// location is geocoded on every poll (and by ForecastStore + WeatherView
+    /// separately); caching keeps it to one CLGeocoder round trip per
+    /// location per session.
+    private static var geocodeCache: [String: (Double, Double)] = [:]
+
     static func geocode(_ location: String) async -> (Double, Double)? {
+        let key = location.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if let cached = geocodeCache[key] { return cached }
         let placemarks = try? await CLGeocoder().geocodeAddressString(location)
         if let first = placemarks?.first?.location {
-            return (first.coordinate.latitude, first.coordinate.longitude)
+            let result = (first.coordinate.latitude, first.coordinate.longitude)
+            geocodeCache[key] = result
+            return result
         }
 
         let cityMap: [String: (Double, Double)] = [
@@ -24,8 +34,9 @@ extension WeatherService {
             "minneapolis": (45.0, -93.3), "milwaukee": (43.0, -87.9), "omaha": (41.3, -95.9),
             "lincoln": (40.8, -96.7)
         ]
-        let lower = location.lowercased()
-        for (key, coords) in cityMap where lower.contains(key) {
+        let lower = key
+        for (cityKey, coords) in cityMap where lower.contains(cityKey) {
+            geocodeCache[key] = coords
             return coords
         }
         return nil

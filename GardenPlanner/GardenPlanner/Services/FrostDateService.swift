@@ -11,21 +11,21 @@ struct FrostDateService {
     private static var calendar: Calendar { Calendar.current }
     
     /// Current year, or next year if the seasonal window for this year has already passed.
-    private static func springYear() -> Int {
+    private static func springYear() -> Int { springYear(now: Date()) }
+    private static func springYear(now: Date) -> Int {
         let cal = calendar
-        let now = Date()
         let thisYear = cal.component(.year, from: now)
         // If we're past mid-fall, plan for next spring.
-        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 10, day: 15)) ?? cal.startOfDay(for: Date())
+        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 10, day: 15)) ?? cal.startOfDay(for: now)
         return now > seasonEnd ? thisYear + 1 : thisYear
     }
-    
-    private static func fallYear() -> Int {
+
+    private static func fallYear() -> Int { fallYear(now: Date()) }
+    private static func fallYear(now: Date) -> Int {
         let cal = calendar
-        let now = Date()
         let thisYear = cal.component(.year, from: now)
         // Fall window closes around January 1 — if we're before mid-March, use last fall.
-        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 3, day: 15)) ?? cal.startOfDay(for: Date())
+        let seasonEnd = cal.date(from: DateComponents(year: thisYear, month: 3, day: 15)) ?? cal.startOfDay(for: now)
         return now < seasonEnd ? thisYear - 1 : thisYear
     }
     
@@ -127,20 +127,24 @@ struct FrostDateService {
     static func parseFrostDate(_ str: String, calendar: Calendar) -> Date? {
         let parts = str.split(separator: " ")
         guard parts.count >= 2 else { return nil }
-        
-        let monthStr = String(parts[0])
-        let dayStr = parts[1]
-        
+        // Accept "Apr 15", "15 Apr", "sept 15", and full month names —
+        // the field is free text, so order and case shouldn't matter.
+        let monthStr: String
+        let dayStr: String
+        if Int(parts[0]) != nil {
+            dayStr = String(parts[0]); monthStr = String(parts[1])
+        } else {
+            monthStr = String(parts[0]); dayStr = String(parts[1])
+        }
         let months: [String: Int] = [
-            "Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4,
-            "May": 5, "Jun": 6, "Jul": 7, "Aug": 8,
-            "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12,
-            "January": 1, "February": 2, "March": 3, "April": 4,
-            "June": 6, "July": 7, "August": 8, "September": 9,
-            "October": 10, "November": 11, "December": 12
+            "jan": 1, "feb": 2, "mar": 3, "apr": 4,
+            "may": 5, "jun": 6, "jul": 7, "aug": 8,
+            "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+            "january": 1, "february": 2, "march": 3, "april": 4,
+            "june": 6, "july": 7, "august": 8, "september": 9,
+            "october": 10, "november": 11, "december": 12
         ]
-        
-        guard let month = months[monthStr], let day = Int(dayStr) else {
+        guard let month = months[monthStr.lowercased()], let day = Int(dayStr), (1...31).contains(day) else {
             return nil
         }
         

@@ -139,6 +139,7 @@ struct ScanMesh: Sendable {
         boundary: [[Double]]? = nil
     ) -> ScanMesh? {
         guard cols >= 2, rows >= 2, heights.count == cols * rows else { return nil }
+        guard heights.allSatisfy(\.isFinite) else { return nil } // one NaN would poison normals/colors for the whole mesh
         let width = bounds.maxX - bounds.minX
         let depth = bounds.maxZ - bounds.minZ
         guard width > 0, depth > 0 else { return nil }

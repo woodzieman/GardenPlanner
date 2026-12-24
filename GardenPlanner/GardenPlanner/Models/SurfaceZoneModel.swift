@@ -25,21 +25,29 @@ class SurfaceZone: Identifiable {
     
     // MARK: - Computed
     
+    /// Only well-formed points (two finite coordinates) count; a malformed
+    /// vertex from a bad import used to crash the subscript or poison the sum.
+    private var validPolygonPoints: [[Double]] {
+        polygonPoints.filter { $0.count >= 2 && $0[0].isFinite && $0[1].isFinite }
+    }
+
     var area: Double {
-        guard polygonPoints.count >= 3 else { return 0 }
+        let pts = validPolygonPoints
+        guard pts.count >= 3 else { return 0 }
         var sum = 0.0
-        for i in 0..<polygonPoints.count {
-            let j = (i + 1) % polygonPoints.count
-            sum += polygonPoints[i][0] * polygonPoints[j][1]
-            sum -= polygonPoints[j][0] * polygonPoints[i][1]
+        for i in 0..<pts.count {
+            let j = (i + 1) % pts.count
+            sum += pts[i][0] * pts[j][1]
+            sum -= pts[j][0] * pts[i][1]
         }
         return abs(sum) / 2.0
     }
-    
+
     var centerPoint: (Double, Double)? {
-        guard !polygonPoints.isEmpty else { return nil }
-        let avgX = polygonPoints.map { $0[0] }.reduce(0, +) / Double(polygonPoints.count)
-        let avgY = polygonPoints.map { $0[1] }.reduce(0, +) / Double(polygonPoints.count)
+        let pts = validPolygonPoints
+        guard !pts.isEmpty else { return nil }
+        let avgX = pts.map { $0[0] }.reduce(0, +) / Double(pts.count)
+        let avgY = pts.map { $0[1] }.reduce(0, +) / Double(pts.count)
         return (avgX, avgY)
     }
     

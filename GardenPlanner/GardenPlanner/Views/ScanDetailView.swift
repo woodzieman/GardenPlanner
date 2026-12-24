@@ -51,6 +51,7 @@ struct ScanDetailView: View {
         List {
             Section("Scan") {
                 LabeledContent("Captured", value: scan.capturedDate.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent("Processed", value: scan.processed ? "Yes" : "No")
                 if let area = scan.boundaryArea {
                     LabeledContent("Boundary area", value: (garden.profile?.units ?? .metric).areaString(area))
                 }
