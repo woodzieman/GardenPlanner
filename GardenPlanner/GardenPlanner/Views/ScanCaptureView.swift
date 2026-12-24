@@ -56,6 +56,16 @@ struct ScanCaptureView: View {
                                 .background(.ultraThinMaterial, in: Capsule())
                         }
                     }
+                    .overlay(alignment: .top) {
+                        if scanner.status == .capturing || scanner.status == .paused
+                            || scanner.status == .pointCloudFull {
+                            ProximityFilm(
+                                detail: scanner.selectedDetail,
+                                currentDistance: scanner.currentCameraDistance
+                            )
+                            .padding(8)
+                        }
+                    }
                     // §8.3 (code side): the ARView preview is a live camera
                     // surface — opaque to VoiceOver. Expose the capture state
                     // as one accessibility element (the battery-saver badge is
@@ -64,6 +74,17 @@ struct ScanCaptureView: View {
                     .accessibilityLabel(Text("Garden scan camera preview"))
                     .accessibilityValue(previewAccessibilityValue)
                     .accessibilityHint(Text("Use the buttons below to start, stop, or resume scanning."))
+
+                // Provisional mesh updates from the accumulating point cloud.
+                // The processed card below replaces it when processing finishes.
+                if scanner.status == .capturing || scanner.status == .paused
+                    || scanner.status == .pointCloudFull {
+                    LiveScanCard(
+                        mesh: scanner.liveMesh,
+                        pointCount: scanner.livePointCount,
+                        detail: scanner.selectedDetail
+                    )
+                }
 
                 // Status
                 statusLabel
@@ -400,6 +421,12 @@ struct ScanCaptureView: View {
         }
         if batterySaver {
             summary = summary + Text(" Battery saver on.")
+        }
+        if let distance = scanner.currentCameraDistance {
+            summary = summary + Text(" Estimated surface distance: \(String(format: "%.2f", Double(distance))) meters.")
+        }
+        if let mesh = scanner.liveMesh {
+            summary = summary + Text(" Live mesh preview: \(mesh.triangleCount) triangles.")
         }
         return summary
     }

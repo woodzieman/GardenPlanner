@@ -27,6 +27,69 @@ struct ScanMeshPreview: View {
     }
 }
 
+/// Provisional mesh shown while the point cloud is still accumulating.
+/// It uses the same SceneKit renderer as the processed-scan card, but is
+/// explicitly labeled so it is not confused with the final saved geometry.
+struct LiveScanCard: View {
+    let mesh: ScanMesh?
+    let pointCount: Int
+    let detail: ScanDetail
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Live mesh preview", systemImage: "square.dashed")
+                .font(.subheadline.weight(.semibold))
+
+            if let mesh {
+                ScanMeshPreview(mesh: mesh)
+                    .frame(height: 180)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            } else {
+                Text("Waiting for enough points to build a preview…")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 90, alignment: .center)
+            }
+
+            Text("\(pointCount) points · \(detail.label) detail · provisional until processing finishes")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(10)
+        .background(Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// A semi-transparent film over the AR viewfinder. It is a distance guide,
+/// not a claim that the selected detail is guaranteed on every device.
+struct ProximityFilm: View {
+    let detail: ScanDetail
+    let currentDistance: Float?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Distance film · \(detail.label)")
+                .font(.caption.weight(.semibold))
+            Text(detail.distanceGuide)
+                .font(.caption2)
+            if let currentDistance {
+                Text("Estimated surface distance: \(String(format: "%.2f", Double(currentDistance))) m")
+                    .font(.caption2)
+            } else {
+                Text("Move close for finer detail")
+                    .font(.caption2)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(8)
+        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.white.opacity(0.35), lineWidth: 1)
+        )
+    }
+}
+
 /// SCNView wrapper: builds the scene once (mesh geometry + framing camera)
 /// and rebuilds only when a DIFFERENT mesh arrives (identity comparison —
 /// comparing 150k-vertex arrays would be wasteful and pointless).

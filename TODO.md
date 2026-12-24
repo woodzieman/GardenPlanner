@@ -2,7 +2,7 @@
 
 > **Updated 2026-12-24.**
 >
-> **✅ Suite is green: 291 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+> **✅ Suite is green: 295 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 > (iPhone 18 Pro simulator, Xcode 27.2; unsigned `CI_UNSIGNED` path and signed
 > build both verified). 16 test files. Current release is **2.4.1 / build 15**
 > (uploaded to App Store Connect/TestFlight on 2026-12-24; ASC state `VALID`).
@@ -78,6 +78,10 @@ and 20 new tests in `ImprovementsTests.swift`.
   of isolated bumps; flat gardens produced no mesh before.
 - Capture UX: Scan Again, Save again on failed save; manual editor
   persists its zone explicitly.
+- Live capture preview: throttled, bounded point-cloud snapshots now build a
+  provisional 3D mesh and a translucent distance guide during the walk. The
+  final processed mesh is still authoritative; physical LiDAR validation
+  remains pending.
 
 ### File splits (§9.4 / G-14, completed)
 

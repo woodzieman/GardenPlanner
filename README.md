@@ -14,7 +14,7 @@ preserve-and-store recipes for what you actually harvest.
   2026-12-18; build 13 was distributed to the external TestFlight group.
 - **Release contents:** scan-pipeline fixes (`309a632`), file splits/CI/localization
   (`bcdc15c`), improvement batch (`abc7f5f`), and release build fixes
-  (`16f5781`, `b66e44d`, `e75aff3`). **Tests:** **291 green, 0 failures** across
+  (`16f5781`, `b66e44d`, `e75aff3`). **Tests:** **295 green, 0 failures** across
   16 files in `GardenPlannerTests` — verified 2026-12-24 (iPhone 18 Pro simulator,
   Xcode 27.2); signed archive/export also succeeds. Physical LiDAR validation
   remains pending.
@@ -55,6 +55,9 @@ matrix; on real hardware it returned ~0.2 m for a 2 m depth. It now unprojects
 the pixel ray and rescales to the measured depth. Scans also became garden
 areas: `ScanZoneFactory` turns a scan's boundary into an editable zone, and
 saved scans can be re-viewed (3D mesh / 2D map) from Garden Detail or Layout.
+During capture, a bounded point-cloud snapshot now drives a provisional live
+3D mesh and a translucent distance film; the final processed mesh remains the
+authoritative, persisted result. Physical LiDAR validation is still pending.
 
 ## Repo layout
 
@@ -78,7 +81,7 @@ xcodebuild -project GardenPlanner.xcodeproj -scheme GardenPlanner \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test   # or `build`
 ```
 
-Last verified run: **291 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+Last verified run: **295 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 (2026-12-24, iPhone 18 Pro simulator, Xcode 27.2). CI
 (`.github/workflows/ci.yml`) runs the same suite on `macos-latest` for every
 push/PR, with Xcode pinned to the 27/26 lines and a guard that the executed

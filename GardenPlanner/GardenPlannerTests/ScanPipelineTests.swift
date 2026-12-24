@@ -25,6 +25,24 @@ private final class ProgressRecorder: @unchecked Sendable {
     }
 }
 
+/// Lock-guarded recorder for live-preview snapshots.
+private final class LivePreviewRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _last: LivePreviewSnapshot?
+
+    var last: LivePreviewSnapshot? {
+        lock.lock()
+        defer { lock.unlock() }
+        return _last
+    }
+
+    func record(_ snapshot: LivePreviewSnapshot) {
+        lock.lock()
+        _last = snapshot
+        lock.unlock()
+    }
+}
+
 final class PointCloudCollectorTests: XCTestCase {
 
     func testAddRespectsCapAndMarksFull() async {
@@ -88,6 +106,22 @@ final class PointCloudCollectorTests: XCTestCase {
             await collector.add([SIMD3<Float>(0, 0, 1)])
         }
         XCTAssertEqual(recorder.count, 5)
+    }
+
+    func testLivePreviewSnapshotCarriesDistanceAndFullCount() async {
+        let collector = PointCloudCollector(
+            maxPoints: 100,
+            publishInterval: 100,
+            livePreviewInterval: 0
+        )
+        let recorder = LivePreviewRecorder()
+        await collector.setLivePreviewHandler { recorder.record($0) }
+        await collector.add([SIMD3<Float>(0, 0, 1)], cameraDistance: 2)
+
+        let snapshot = await recorder.last
+        XCTAssertEqual(snapshot?.totalCount, 1)
+        XCTAssertEqual(snapshot?.points.count, 1)
+        XCTAssertEqual(snapshot?.cameraDistance, Float(2))
     }
 }
 
@@ -251,6 +285,21 @@ final class DepthUnprojectionTests: XCTestCase {
         let points = unproject(try makeDepthBuffer(width: 256, height: 256) { _, _ in 3.0 })
         XCTAssertEqual(points.count, 32 * 32)
     }
+
+    func testMedianCameraDistanceUsesCameraTranslation() throws {
+        var transform = matrix_identity_float4x4
+        transform.columns.3 = SIMD4<Float>(10, 0, 0, 1)
+        let points = [
+            SIMD3<Float>(9, 0, 0),
+            SIMD3<Float>(11, 0, 0),
+            SIMD3<Float>(10, 0, 2)
+        ]
+        let distance = try XCTUnwrap(DepthUnprojection.medianCameraDistance(
+            points: points,
+            cameraTransform: transform
+        ))
+        XCTAssertEqual(distance, 1, accuracy: 0.001)
+    }
 }
 
 // MARK: - Map math
@@ -325,6 +374,10 @@ final class GardenMapMathTests: XCTestCase {
         // Picker labels read as centimeters.
         XCTAssertEqual(ScanDetail.cm1.label, "1 cm")
         XCTAssertEqual(ScanDetail.cm10.label, "10 cm")
+        let range = ScanDetail.cm1.recommendedDistanceRange
+        XCTAssertEqual(range.min, 0.1, accuracy: 1e-9)
+        XCTAssertEqual(range.max, 0.4, accuracy: 1e-9)
+        XCTAssertTrue(ScanDetail.cm5.distanceGuide.contains("Recommended"))
     }
 
     func testHeightmapHonorsRequestedCellSize() {
@@ -476,5 +529,25 @@ final class GardenMapMathTests: XCTestCase {
         XCTAssertThrowsError(try GardenMapBuilder.extractGroundPlane(points: [SIMD3<Float>(0, 0, 0), SIMD3<Float>(1, 0, 1)])) { error in
             XCTAssertEqual(error as? ScanError, .noGroundPlane)
         }
+    }
+
+    func testLiveMeshBuilderBuildsFlatPartialCloud() {
+        let points = [
+            SIMD3<Float>(0, 0, 0),
+            SIMD3<Float>(1, 0, 0),
+            SIMD3<Float>(0, 0, 1),
+            SIMD3<Float>(1, 0, 1)
+        ]
+        guard let mesh = LiveScanMeshBuilder.build(points: points, detail: .cm5) else {
+            return XCTFail("flat partial cloud should produce a provisional mesh")
+        }
+        XCTAssertGreaterThan(mesh.triangleCount, 0)
+    }
+
+    func testLiveMeshBuilderRejectsTooFewPoints() {
+        XCTAssertNil(LiveScanMeshBuilder.build(
+            points: [SIMD3<Float>(0, 0, 0), SIMD3<Float>(1, 0, 1)],
+            detail: .cm5
+        ))
     }
 }

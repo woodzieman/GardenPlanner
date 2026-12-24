@@ -47,6 +47,24 @@ enum ScanDetail: String, Codable, CaseIterable, Identifiable, Sendable {
         case .cm1:  return "Maximum detail — larger files; auto-coarsens on very large areas."
         }
     }
+
+    /// A starting distance guide for the translucent capture film. These are
+    /// practical ranges, not a hardware guarantee: actual LiDAR depth and
+    /// resolution still depend on the device and the surface being scanned.
+    var recommendedDistanceRange: (min: Double, max: Double) {
+        switch self {
+        case .cm10: return (0.5, 2.0)
+        case .cm5:  return (0.3, 1.0)
+        case .cm2:  return (0.2, 0.6)
+        case .cm1:  return (0.1, 0.4)
+        }
+    }
+
+    /// Short text for the capture film.
+    var distanceGuide: String {
+        let range = recommendedDistanceRange
+        return String(format: "Recommended scan distance: %.1f–%.1f m", range.min, range.max)
+    }
 }
 
 /// Axis-aligned bounds of a height grid in projected ground coordinates
@@ -129,14 +147,18 @@ struct ScanMesh: Sendable {
     ///   - boundary: optional convex-hull polygon (`[x, z]` pairs) used to
     ///     clip cells to the garden shape; nil or < 3 vertices disables
     ///     clipping.
+    /// - Parameter allowFlat: allow a completely flat grid for the provisional
+    ///   live preview. Final scans keep the default `false` behavior.
     /// - Returns: nil when there is no usable data (degenerate grid, no cell
-    ///   above the plane, or nothing inside the clip polygon).
+    ///   above the plane unless `allowFlat` is true, or nothing inside the clip
+    ///   polygon).
     static func build(
         heights: [Float],
         cols: Int,
         rows: Int,
         bounds: GridBounds,
-        boundary: [[Double]]? = nil
+        boundary: [[Double]]? = nil,
+        allowFlat: Bool = false
     ) -> ScanMesh? {
         // Divide instead of multiplying cols * rows: the division form
         // cannot overflow on malformed dimensions.
@@ -151,7 +173,7 @@ struct ScanMesh: Sendable {
         guard width.isFinite, depth.isFinite, width > 0, depth > 0 else { return nil }
 
         let maxH = heights.reduce(Float(0)) { Swift.max($0, $1) }
-        guard maxH > 0 else { return nil } // nothing above the ground plane
+        guard maxH > 0 || allowFlat else { return nil } // nothing above the ground plane
 
         let dx = width / Double(cols - 1)
         let dz = depth / Double(rows - 1)
@@ -181,8 +203,8 @@ struct ScanMesh: Sendable {
         for gz in 0..<rows {
             for gx in 0..<cols {
                 // Every grid node becomes a vertex (ground cells at 0) so
-                // quads span the whole surface; the maxH > 0 guard above
-                // still rejects a grid with no raised cell at all.
+                // quads span the whole surface; the maxH guard above rejects
+                // a flat grid unless the provisional preview allows it.
                 let h = max(0, heights[gz * cols + gx])
                 vertexIndex[gz * cols + gx] = vertices.count
                 vertices.append(SIMD3<Float>(
@@ -204,7 +226,8 @@ struct ScanMesh: Sendable {
                 n = len > 0 ? n / len : SIMD3<Float>(0, 1, 0)
                 normals.append(n)
 
-                let t = min(1.0, Double(h) / Double(maxH))
+                let colorScale = maxH > 0 ? maxH : 1
+                let t = min(1.0, Double(h) / Double(colorScale))
                 let (r, g, b) = elevationRamp(t)
                 colors.append(SIMD4<Float>(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1))
             }
@@ -258,6 +281,45 @@ struct ScanMesh: Sendable {
             j = i
         }
         return inside
+    }
+}
+
+// MARK: - Provisional live mesh
+
+/// Builds a lightweight mesh from the partial cloud while a scan is walking.
+///
+/// The final pipeline fits its ground plane from the whole cloud. During
+/// capture there is no whole cloud yet, so this preview uses the lowest fifth
+/// of the samples as a provisional ground reference. It deliberately leaves
+/// the grid unclipped: a partial hull can hide most of the preview. The result
+/// is useful for guidance, but is not persisted and is not the final scan mesh.
+enum LiveScanMeshBuilder {
+    static func build(points: [SIMD3<Float>], detail: ScanDetail) -> ScanMesh? {
+        let finite = points.filter {
+            $0.x.isFinite && $0.y.isFinite && $0.z.isFinite
+        }
+        guard finite.count >= 3 else { return nil }
+
+        let groundCount = min(finite.count, max(3, finite.count / 5))
+        let ground = Array(finite.sorted { $0.y < $1.y }.prefix(groundCount))
+        let plane = GroundOrientationService.fitPlane(points: ground)
+        let projector = GroundProjector(plane: plane)
+        let projected = finite.map { projector.project($0) }
+        let grid = GardenMapBuilder.computeHeightmap(
+            points: finite,
+            groundPlane: plane,
+            bounds: projected,
+            cellSize: detail.cellSize
+        )
+        guard grid.cols >= 2, grid.rows >= 2, !grid.heights.isEmpty else { return nil }
+
+        return ScanMesh.build(
+            heights: grid.heights,
+            cols: grid.cols,
+            rows: grid.rows,
+            bounds: grid.bounds,
+            allowFlat: true
+        )
     }
 }
 

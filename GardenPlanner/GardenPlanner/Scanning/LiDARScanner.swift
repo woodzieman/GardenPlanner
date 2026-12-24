@@ -58,6 +58,12 @@ final class LiDARScanner: NSObject {
     /// plane during processing; nil until a scan is processed.
     var groundOrientation: GroundOrientation? = nil
     var processedMap: GardenMap? = nil
+    /// Provisional mesh and distance information, updated from throttled
+    /// collector snapshots while capture is running. The final processed map
+    /// remains authoritative and is persisted separately.
+    var liveMesh: ScanMesh? = nil
+    var livePointCount: Int = 0
+    var currentCameraDistance: Float? = nil
 
     /// For non-depth devices, store the manual map polygon instead.
     var manualMapPolygon: [[Double]] = []
@@ -134,6 +140,12 @@ final class LiDARScanner: NSObject {
     /// The single long-lived pump draining `frameSlot` into the collector.
     @ObservationIgnored
     private var pumpTask: Task<Void, Never>?
+    /// One detached live-mesh request at a time; the generation prevents a
+    /// cancelled request from publishing into a newer scan.
+    @ObservationIgnored
+    private var livePreviewTask: Task<ScanMesh?, Never>?
+    @ObservationIgnored
+    private var livePreviewGeneration: UInt64 = 0
     @ObservationIgnored
     private var scanStartTime: Date? = nil
     @ObservationIgnored
@@ -166,6 +178,7 @@ final class LiDARScanner: NSObject {
         }
 
         await checkCapabilities()
+        resetLivePreview()
 
         // Fresh collector per scan: points from a cancelled scan must not
         // leak into the next one (the pre-§3.2 buffer survived cancellation).
@@ -189,6 +202,16 @@ final class LiDARScanner: NSObject {
                     // Point cloud full — notify user and transition to processing.
                     self.status = .pointCloudFull
                 }
+            }
+        }
+        await collector.setLivePreviewHandler { [weak self] snapshot in
+            Task { @MainActor in
+                guard let self, self.captureGate.isOpen else { return }
+                guard self.status == .capturing || self.status == .paused
+                    || self.status == .pointCloudFull else { return }
+                self.currentCameraDistance = snapshot.cameraDistance
+                self.livePointCount = snapshot.totalCount
+                self.publishLiveMesh(snapshot.points, detail: self.selectedDetail)
             }
         }
         captureGate.open()
@@ -284,6 +307,7 @@ final class LiDARScanner: NSObject {
     func cancelCapture() {
         guard captureGate.isOpen || status == .paused else { return }
         captureGate.close()
+        resetLivePreview()
         stopCollectorPump()
         session?.pause()
         restoreSessionOwnership()
@@ -294,6 +318,7 @@ final class LiDARScanner: NSObject {
     @MainActor
     func stopCapture() async {
         captureGate.close()
+        resetLivePreview()
         // Publish the buffered point cloud once at the end of capture —
         // drained serially from the collector (audit §3.2). The gate is
         // closed first and re-checked INSIDE the collector, so a pump
@@ -386,14 +411,45 @@ final class LiDARScanner: NSObject {
             cameraTransform: camera.transform
         )
         guard !points.isEmpty else { return }
+        let cameraDistance = DepthUnprojection.medianCameraDistance(
+            points: points,
+            cameraTransform: camera.transform
+        )
         // Bounded hand-off (audit §C2): replace the pending frame instead of
         // spawning a Task per frame. If the collector is behind, the oldest
         // pending frame is dropped — frames are interchangeable for a point
         // cloud, so that costs coverage density, never correctness.
-        frameSlot.replace(with: points)
+        frameSlot.replace(with: points, cameraDistance: cameraDistance)
     }
 
     // MARK: - Private helpers
+
+    /// Cancel and clear provisional preview state without touching the final
+    /// processed map or point cloud.
+    private func resetLivePreview() {
+        livePreviewTask?.cancel()
+        livePreviewGeneration += 1
+        liveMesh = nil
+        livePointCount = 0
+        currentCameraDistance = nil
+    }
+
+    /// Build the provisional mesh off the main actor. A newer snapshot cancels
+    /// the previous request; the generation check prevents stale publication.
+    private func publishLiveMesh(_ points: [SIMD3<Float>], detail: ScanDetail) {
+        livePreviewTask?.cancel()
+        livePreviewGeneration += 1
+        let generation = livePreviewGeneration
+        let request = Task.detached(priority: .userInitiated) { [points, detail] in
+            LiveScanMeshBuilder.build(points: points, detail: detail)
+        }
+        livePreviewTask = request
+        Task { @MainActor in
+            let result = await request.value
+            guard generation == self.livePreviewGeneration else { return }
+            self.liveMesh = result
+        }
+    }
 
     /// Request (or re-check) camera access before touching the session
     /// (audit §A4). Denied/restricted surfaces a recovery path via
@@ -422,8 +478,8 @@ final class LiDARScanner: NSObject {
         let slot = self.frameSlot
         pumpTask = Task.detached(priority: .userInitiated) { [collector, slot] in
             while !Task.isCancelled {
-                if let batch = slot.take() {
-                    await collector.add(batch)
+                if let batch = slot.takeWithDistance() {
+                    await collector.add(batch.points, cameraDistance: batch.cameraDistance)
                 } else {
                     // Idle poll — frames arrive at ≤ 60 Hz; a 2 ms tick keeps
                     // hand-off latency under one frame at negligible cost.

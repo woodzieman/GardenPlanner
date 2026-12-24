@@ -72,10 +72,12 @@ final class CaptureGate: @unchecked Sendable {
 final class CoalescingFrameSlot: @unchecked Sendable {
     private let lock = NSLock()
     private var pending: [SIMD3<Float>]?
+    private var pendingCameraDistance: Float? = nil
 
-    func replace(with points: [SIMD3<Float>]) {
+    func replace(with points: [SIMD3<Float>], cameraDistance: Float? = nil) {
         lock.lock()
         pending = points
+        pendingCameraDistance = cameraDistance
         lock.unlock()
     }
 
@@ -85,8 +87,31 @@ final class CoalescingFrameSlot: @unchecked Sendable {
         defer { lock.unlock() }
         let next = pending
         pending = nil
+        pendingCameraDistance = nil
         return next
     }
+
+    /// Take the newest batch together with its estimated surface distance.
+    /// The pump uses this form so the distance and points stay paired.
+    func takeWithDistance() -> (points: [SIMD3<Float>], cameraDistance: Float?)? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let next = pending else { return nil }
+        let distance = pendingCameraDistance
+        pending = nil
+        pendingCameraDistance = nil
+        return (next, distance)
+    }
+}
+
+/// A throttled snapshot for the provisional live preview. `totalCount` is the
+/// full accumulator count; `points` is the snapshot used to build the mesh.
+struct LivePreviewSnapshot: Sendable {
+    let points: [SIMD3<Float>]
+    let totalCount: Int
+    let cameraDistance: Float?
+    let fill: Double
+    let isFull: Bool
 }
 
 // MARK: - Collector
@@ -127,12 +152,20 @@ actor PointCloudCollector {
     /// executor, so `LiDARScanner` hands over a `@MainActor`-hop wrapper
     /// instead.
     static let defaultPublishInterval: TimeInterval = 0.25
+    /// Live mesh construction is deliberately slower than the progress bar:
+    /// one snapshot per second avoids rebuilding SceneKit geometry every frame.
+    static let defaultLivePreviewInterval: TimeInterval = 1.0
+    /// The provisional mesh uses a bounded, evenly strided sample. The final
+    /// drain and persisted scan still use the complete accumulator.
+    static let maxLivePreviewPoints = 20_000
 
     private(set) var points: [SIMD3<Float>] = []
     private(set) var isFull = false
+    private(set) var currentCameraDistance: Float? = nil
 
     private let maxPoints: Int
     private let publishInterval: TimeInterval
+    private let livePreviewInterval: TimeInterval
     private let voxelCellSize: Float
     /// Occupied voxel cells for dedup — touched only on the actor's executor,
     /// so no extra locking is needed.
@@ -140,15 +173,19 @@ actor PointCloudCollector {
     /// Capture latch, re-checked inside `add` (audit §C2).
     private let gate: CaptureGate?
     private var lastPublish: TimeInterval = 0
+    private var lastLivePreviewPublish: TimeInterval = 0
 
     var onProgress: (@Sendable (Double, Bool) -> Void)?
+    var onLivePreview: (@Sendable (LivePreviewSnapshot) -> Void)?
 
     init(maxPoints: Int = PointCloudCollector.defaultMaxPoints,
          publishInterval: TimeInterval = PointCloudCollector.defaultPublishInterval,
          voxelCellSize: Float = 0,
-         gate: CaptureGate? = nil) {
+         gate: CaptureGate? = nil,
+         livePreviewInterval: TimeInterval = PointCloudCollector.defaultLivePreviewInterval) {
         self.maxPoints = maxPoints
         self.publishInterval = publishInterval
+        self.livePreviewInterval = livePreviewInterval
         self.voxelCellSize = voxelCellSize
         self.gate = gate
     }
@@ -159,9 +196,14 @@ actor PointCloudCollector {
         onProgress = handler
     }
 
+    /// Wire up the provisional mesh/distance snapshot callback.
+    func setLivePreviewHandler(_ handler: (@Sendable (LivePreviewSnapshot) -> Void)?) {
+        onLivePreview = handler
+    }
+
     /// Append one frame's world-space points. Honors `isFull` and the capture
-    /// gate, then throttles the progress publish.
-    func add(_ batch: [SIMD3<Float>]) {
+    /// gate, then throttles the progress and live-preview publishes.
+    func add(_ batch: [SIMD3<Float>], cameraDistance: Float? = nil) {
         guard !batch.isEmpty else { return }
         guard !isFull else { return }
         // Gate re-checked INSIDE the actor (audit §C2): an append that
@@ -169,6 +211,7 @@ actor PointCloudCollector {
         // executing completes before the drain, so no point can land in the
         // collector after the cloud is published.
         if let gate, !gate.isOpen { return }
+        currentCameraDistance = cameraDistance
 
         for p in batch {
             guard p.x.isFinite, p.y.isFinite, p.z.isFinite else { continue }
@@ -194,7 +237,9 @@ actor PointCloudCollector {
         points.removeAll(keepingCapacity: true)
         isFull = false
         seenVoxels.removeAll(keepingCapacity: false)
+        currentCameraDistance = nil
         lastPublish = 0
+        lastLivePreviewPublish = 0
     }
 
     /// Return the accumulated points and clear — the stop-capture handoff.
@@ -211,9 +256,32 @@ actor PointCloudCollector {
 
     private func publish(force: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
-        guard force || (now - lastPublish) >= publishInterval else { return }
-        lastPublish = now
-        onProgress?(fillFraction, isFull)
+        if force || (now - lastPublish) >= publishInterval {
+            lastPublish = now
+            onProgress?(fillFraction, isFull)
+        }
+        if force || (now - lastLivePreviewPublish) >= livePreviewInterval {
+            lastLivePreviewPublish = now
+            let previewPoints: [SIMD3<Float>]
+            if points.count > Self.maxLivePreviewPoints {
+                let step = max(1, points.count / Self.maxLivePreviewPoints)
+                var sampled: [SIMD3<Float>] = []
+                sampled.reserveCapacity(Self.maxLivePreviewPoints)
+                for index in Swift.stride(from: 0, to: points.count, by: step) {
+                    sampled.append(points[index])
+                }
+                previewPoints = sampled
+            } else {
+                previewPoints = points
+            }
+            onLivePreview?(LivePreviewSnapshot(
+                points: previewPoints,
+                totalCount: points.count,
+                cameraDistance: currentCameraDistance,
+                fill: fillFraction,
+                isFull: isFull
+            ))
+        }
     }
 }
 
@@ -251,6 +319,24 @@ struct VoxelCell: Hashable {
 /// camera's projection matrix (the ARKit `unprojectPoint` math, hand-rolled
 /// so it stays unit-testable without an `ARFrame`).
 enum DepthUnprojection {
+    /// Estimated distance from the camera to the sampled surfaces. The median
+    /// is less sensitive to a few nearby walls or outliers than a single
+    /// depth sample, and gives the capture film a useful live readout.
+    static func medianCameraDistance(
+        points: [SIMD3<Float>],
+        cameraTransform: simd_float4x4
+    ) -> Float? {
+        let translation = cameraTransform.columns.3
+        guard translation.x.isFinite, translation.y.isFinite,
+              translation.z.isFinite, translation.w.isFinite else { return nil }
+        let camera = SIMD3<Float>(translation.x, translation.y, translation.z)
+        let distances = points.map { simd_distance($0, camera) }
+            .filter { $0.isFinite }
+            .sorted()
+        guard !distances.isEmpty else { return nil }
+        return distances[distances.count / 2]
+    }
+
     /// Unproject depth pixels into world coordinates.
     ///
     /// `cameraTransform` is `frame.camera.transform` — the camera-to-world
