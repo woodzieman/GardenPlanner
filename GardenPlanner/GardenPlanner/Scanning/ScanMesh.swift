@@ -119,7 +119,10 @@ struct ScanMesh: Sendable {
     ///
     /// - Parameters:
     ///   - heights: row-major `rows × cols` heights above the ground plane;
-    ///     cells ≤ 0 carry no data and are skipped.
+    ///     cells ≤ 0 are at/below the ground plane and build at height 0,
+    ///     so the mesh covers the whole scanned surface instead of only
+    ///     the raised cells (a flat garden previously produced no mesh at
+    ///     all, or a mesh of isolated bumps).
     ///   - cols/rows: grid dimensions (must satisfy `heights.count == cols*rows`).
     ///   - bounds: world extent the grid spans (same bounds the grid was
     ///     bucketed against), in projected ground coordinates.
@@ -159,14 +162,15 @@ struct ScanMesh: Sendable {
 
         func heightAt(_ gx: Int, _ gz: Int) -> Float? {
             guard (0..<cols).contains(gx), (0..<rows).contains(gz) else { return nil }
-            let h = heights[gz * cols + gx]
-            return h > 0 ? h : nil
+            return max(0, heights[gz * cols + gx])
         }
 
         for gz in 0..<rows {
             for gx in 0..<cols {
-                let h = heights[gz * cols + gx]
-                guard h > 0 else { continue }
+                // Every grid node becomes a vertex (ground cells at 0) so
+                // quads span the whole surface; the maxH > 0 guard above
+                // still rejects a grid with no raised cell at all.
+                let h = max(0, heights[gz * cols + gx])
                 vertexIndex[gz * cols + gx] = vertices.count
                 vertices.append(SIMD3<Float>(
                     Float(bounds.minX + Double(gx) * dx),

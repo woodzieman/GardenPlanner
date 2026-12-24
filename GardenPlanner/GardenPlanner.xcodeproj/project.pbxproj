@@ -7,6 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DF547C07DDA34658ABFF644AA45EE5DD /* ScanZoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CCF28F2F104B5E8BFF0FBD91E2AA89 /* ScanZoneTests.swift */; };
+		A3419ED6CCE44197B2D2382C1E19B887 /* ScanDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348F5668DC014B82B2879AA48CFD8E8A /* ScanDetailView.swift */; };
+		FD492C60A1DD451DB07BB420E538AA98 /* ScanZoneFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D06232B4CF5C44C293BD29CF733BF274 /* ScanZoneFactory.swift */; };
+		4BB6E42DA25049A6BBA537A3AD742B93 /* PreservationRecipeStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6572B11D6044ACA3EE9D64CE35056F /* PreservationRecipeStorage.swift */; };
+		F143E25798AB44E2B0575F2E9682F27E /* PreservationRecipeDrying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E320F473AB4D72A93A02072DE043D1 /* PreservationRecipeDrying.swift */; };
+		8F50A6496A634D759826D1854E5A4664 /* PreservationRecipeFerments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353C1AE9CA2643D79D750387A796EA9C /* PreservationRecipeFerments.swift */; };
+		DA314AC61FCD4A428D7569DF9B338218 /* PreservationFreshMarketData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 106709A127BB41D891CE9086B07FB401 /* PreservationFreshMarketData.swift */; };
+		0FCC3C215DB047AD9E1A6D1D8949B7C2 /* PreservationFruitData.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1978C044DE4833B250E3D3D6C2F547 /* PreservationFruitData.swift */; };
+		EC06814EF529448AA168A04377C3E088 /* PreservationHerbsData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9EEFEAC462D425DA7C150C3AD5D12EB /* PreservationHerbsData.swift */; };
+		FF9E7165977C4469920AD77DFC985146 /* PreservationLeafyGreensData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3D19B151564D97A5119B9A2DCBB28A /* PreservationLeafyGreensData.swift */; };
+		033801E8467144A8ACCC37FF26EA92A2 /* PreservationLegumesData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA361A67D5F4563B39D3B6C0097506D /* PreservationLegumesData.swift */; };
+		3DD9C1A2FA5F412F89CCC44625EB393B /* PreservationGourdsData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C07877922B442BB89EAA910787ADD9 /* PreservationGourdsData.swift */; };
+		EA01C3B2F8064284B2F9026291195B3F /* PreservationRootsData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3716A61A5FD048728FFB0260EF7F3D58 /* PreservationRootsData.swift */; };
+		172DA440548546C99FD2192BBA3A431E /* PreservationBrassicasData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80253AD3B9CF4630ACCC5F0721E35D52 /* PreservationBrassicasData.swift */; };
+		8D700C233CCF451AB5D302F61EA6A4D7 /* PreservationNightshadesData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E8F97311B074E238F741B06AF165614 /* PreservationNightshadesData.swift */; };
 		3b7cd9122344112ee682d45a /* ContainerSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0583b7e1229e0cfccb07f404 /* ContainerSetup.swift */; };
 		148b768400f78a5d925e2b28 /* DeviceDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */; };
 		ed6c2f7cd0ccab6d174c8a0b /* ClimatePhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27bc6978679933c718c68304 /* ClimatePhase.swift */; };
@@ -28,9 +43,7 @@
 
 		15831F6DDAE9FD614CD5FFA5 /* PreservationRecipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ACCDFA6C2A58D4F042D1910 /* PreservationRecipe.swift */; };
 
-		B65703FFE5AA3EDD8A5962B4 /* PreservationLibraryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3732F682B68A241508A610EC /* PreservationLibraryData.swift */; };
 
-		089507F3BD1007BD5FFAA846 /* PreservationGardenData.swift in Sources */ = {isa = PBXBuildFile; fileRef = C758EC22EFE4D82049C59733 /* PreservationGardenData.swift */; };
 
 		DF8D781D122099932E510F81 /* PreservationMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF07E297A439F5C4A0BF378B /* PreservationMethod.swift */; };
 
@@ -119,6 +132,21 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		10CCF28F2F104B5E8BFF0FBD91E2AA89 /* ScanZoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanZoneTests.swift; sourceTree = "<group>"; };
+		348F5668DC014B82B2879AA48CFD8E8A /* ScanDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanDetailView.swift; sourceTree = "<group>"; };
+		D06232B4CF5C44C293BD29CF733BF274 /* ScanZoneFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanZoneFactory.swift; sourceTree = "<group>"; };
+		DE6572B11D6044ACA3EE9D64CE35056F /* PreservationRecipeStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationRecipeStorage.swift; sourceTree = "<group>"; };
+		06E320F473AB4D72A93A02072DE043D1 /* PreservationRecipeDrying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationRecipeDrying.swift; sourceTree = "<group>"; };
+		353C1AE9CA2643D79D750387A796EA9C /* PreservationRecipeFerments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationRecipeFerments.swift; sourceTree = "<group>"; };
+		106709A127BB41D891CE9086B07FB401 /* PreservationFreshMarketData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationFreshMarketData.swift; sourceTree = "<group>"; };
+		CC1978C044DE4833B250E3D3D6C2F547 /* PreservationFruitData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationFruitData.swift; sourceTree = "<group>"; };
+		D9EEFEAC462D425DA7C150C3AD5D12EB /* PreservationHerbsData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationHerbsData.swift; sourceTree = "<group>"; };
+		4A3D19B151564D97A5119B9A2DCBB28A /* PreservationLeafyGreensData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationLeafyGreensData.swift; sourceTree = "<group>"; };
+		9EA361A67D5F4563B39D3B6C0097506D /* PreservationLegumesData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationLegumesData.swift; sourceTree = "<group>"; };
+		A9C07877922B442BB89EAA910787ADD9 /* PreservationGourdsData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationGourdsData.swift; sourceTree = "<group>"; };
+		3716A61A5FD048728FFB0260EF7F3D58 /* PreservationRootsData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationRootsData.swift; sourceTree = "<group>"; };
+		80253AD3B9CF4630ACCC5F0721E35D52 /* PreservationBrassicasData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationBrassicasData.swift; sourceTree = "<group>"; };
+		4E8F97311B074E238F741B06AF165614 /* PreservationNightshadesData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationNightshadesData.swift; sourceTree = "<group>"; };
 		0583b7e1229e0cfccb07f404 /* ContainerSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerSetup.swift; sourceTree = "<group>"; };
 		d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDiagnostics.swift; sourceTree = "<group>"; };
 		27bc6978679933c718c68304 /* ClimatePhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClimatePhase.swift; sourceTree = "<group>"; };
@@ -140,9 +168,7 @@
 
 		2ACCDFA6C2A58D4F042D1910 /* PreservationRecipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationRecipe.swift; sourceTree = "<group>"; };
 
-		3732F682B68A241508A610EC /* PreservationLibraryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationLibraryData.swift; sourceTree = "<group>"; };
 
-		C758EC22EFE4D82049C59733 /* PreservationGardenData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationGardenData.swift; sourceTree = "<group>"; };
 
 		BF07E297A439F5C4A0BF378B /* PreservationMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreservationMethod.swift; sourceTree = "<group>"; };
 
@@ -246,6 +272,19 @@
 		254f45a960fd7bbefb5a69ea /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				D06232B4CF5C44C293BD29CF733BF274 /* ScanZoneFactory.swift */,
+				DE6572B11D6044ACA3EE9D64CE35056F /* PreservationRecipeStorage.swift */,
+				06E320F473AB4D72A93A02072DE043D1 /* PreservationRecipeDrying.swift */,
+				353C1AE9CA2643D79D750387A796EA9C /* PreservationRecipeFerments.swift */,
+				106709A127BB41D891CE9086B07FB401 /* PreservationFreshMarketData.swift */,
+				CC1978C044DE4833B250E3D3D6C2F547 /* PreservationFruitData.swift */,
+				D9EEFEAC462D425DA7C150C3AD5D12EB /* PreservationHerbsData.swift */,
+				4A3D19B151564D97A5119B9A2DCBB28A /* PreservationLeafyGreensData.swift */,
+				9EA361A67D5F4563B39D3B6C0097506D /* PreservationLegumesData.swift */,
+				A9C07877922B442BB89EAA910787ADD9 /* PreservationGourdsData.swift */,
+				3716A61A5FD048728FFB0260EF7F3D58 /* PreservationRootsData.swift */,
+				80253AD3B9CF4630ACCC5F0721E35D52 /* PreservationBrassicasData.swift */,
+				4E8F97311B074E238F741B06AF165614 /* PreservationNightshadesData.swift */,
 				8ddd054ef0d403722478b0c6 /* BarcodeMatcherService.swift */,
 				5ce7270601863ce54e628a51 /* BarcodeScannerService.swift */,
 				3089066d9b2127a8a3ac541c /* CompanionPlantService.swift */,
@@ -262,8 +301,6 @@
 				3357503710C7E0BCD657797E /* ForecastStore.swift */,
 				04B4536B290A1F8BF157041A /* ReminderScheduler.swift */,
 				31B27EAA4B9C35685B53C163 /* PreservationLibrary.swift */,
-				C758EC22EFE4D82049C59733 /* PreservationGardenData.swift */,
-				3732F682B68A241508A610EC /* PreservationLibraryData.swift */,
 				2ACCDFA6C2A58D4F042D1910 /* PreservationRecipe.swift */,
 				F455E4710A5DA6014C269824 /* TaskLibrary.swift */,
 			27bc6978679933c718c68304 /* ClimatePhase.swift */,
@@ -285,6 +322,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 		3cffce6ca245adf5fc27600d /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				348F5668DC014B82B2879AA48CFD8E8A /* ScanDetailView.swift */,
 				aa2cc26916b695b8e3c96d47 /* HarvestView.swift */,
 				16053c234bfffd6950c1a64e /* JournalView.swift */,
 				99f1b13649cdfc6234b460b7 /* LayoutEditorView.swift */,
@@ -337,6 +375,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 		8CACF7E7B356B8A954852FEB /* GardenPlannerTests */ = {
 			isa = PBXGroup;
 			children = (
+				10CCF28F2F104B5E8BFF0FBD91E2AA89 /* ScanZoneTests.swift */,
 				3396A1EC0565B5FAF2A17D33 /* FrostDateServiceTests.swift */,
 				9C8FBF58AB0D560151F6C03B /* GardenExportTests.swift */,
 				754F7085BAA0506777BB4AC4 /* GeometryTests.swift */,
@@ -502,11 +541,23 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A3419ED6CCE44197B2D2382C1E19B887 /* ScanDetailView.swift in Sources */,
+				FD492C60A1DD451DB07BB420E538AA98 /* ScanZoneFactory.swift in Sources */,
+				4BB6E42DA25049A6BBA537A3AD742B93 /* PreservationRecipeStorage.swift in Sources */,
+				F143E25798AB44E2B0575F2E9682F27E /* PreservationRecipeDrying.swift in Sources */,
+				8F50A6496A634D759826D1854E5A4664 /* PreservationRecipeFerments.swift in Sources */,
+				DA314AC61FCD4A428D7569DF9B338218 /* PreservationFreshMarketData.swift in Sources */,
+				0FCC3C215DB047AD9E1A6D1D8949B7C2 /* PreservationFruitData.swift in Sources */,
+				EC06814EF529448AA168A04377C3E088 /* PreservationHerbsData.swift in Sources */,
+				FF9E7165977C4469920AD77DFC985146 /* PreservationLeafyGreensData.swift in Sources */,
+				033801E8467144A8ACCC37FF26EA92A2 /* PreservationLegumesData.swift in Sources */,
+				3DD9C1A2FA5F412F89CCC44625EB393B /* PreservationGourdsData.swift in Sources */,
+				EA01C3B2F8064284B2F9026291195B3F /* PreservationRootsData.swift in Sources */,
+				172DA440548546C99FD2192BBA3A431E /* PreservationBrassicasData.swift in Sources */,
+				8D700C233CCF451AB5D302F61EA6A4D7 /* PreservationNightshadesData.swift in Sources */,
 				AC36579D4DF6108BDB4651D7 /* PreservationLibrary.swift in Sources */,
 				59E5BB0EDC7CE1A8AA277C81 /* PreservationMethodListView.swift in Sources */,
 				DF8D781D122099932E510F81 /* PreservationMethod.swift in Sources */,
-				089507F3BD1007BD5FFAA846 /* PreservationGardenData.swift in Sources */,
-				B65703FFE5AA3EDD8A5962B4 /* PreservationLibraryData.swift in Sources */,
 				15831F6DDAE9FD614CD5FFA5 /* PreservationRecipe.swift in Sources */,
 				FF2F57FE0F4F5B9516D385EB /* TaskLibrary.swift in Sources */,
 				9F0FE0163E33595D59177EF0 /* TaskLibrarySheet.swift in Sources */,
@@ -580,6 +631,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DF547C07DDA34658ABFF644AA45EE5DD /* ScanZoneTests.swift in Sources */,
 				AD3949A05BD810DDA84165EB /* GardenMapExporterTests.swift in Sources */,
 				B80039CD3E146FCBBFC7668F /* PreservationLibraryTests.swift in Sources */,
 				A60B25983863C5A67C03AFDD /* TaskLibraryTests.swift in Sources */,

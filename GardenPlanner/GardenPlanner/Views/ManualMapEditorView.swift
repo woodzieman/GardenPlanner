@@ -206,6 +206,15 @@ struct ManualMapEditorView: View {
         
         garden.surfaceZones = (garden.surfaceZones ?? []) + [newZone]
         modelContext.insert(newZone)
+        // Persist explicitly (as ScanCaptureView does): a silently
+        // un-saved zone was the manual path's version of the scan-save bug.
+        do {
+            try modelContext.save()
+        } catch {
+            garden.surfaceZones = (garden.surfaceZones ?? []).filter { $0.id != newZone.id }
+            modelContext.delete(newZone)
+            return
+        }
         dismiss()
     }
 }

@@ -288,6 +288,10 @@ enum DepthUnprojection {
 
         let basePtr = base.assumingMemoryBound(to: Float.self)
 
+        // Pixel-center NDC needs at least a 2×2 buffer; a 1-pixel axis has
+        // no well-defined `x / (width - 1)`.
+        guard width > 1, height > 1 else { return [] }
+
         // Stride sampling — keep the per-frame point count bounded.
         // `stepX`/`stepY`, not `stride`: a local named `stride` shadows the
         // standard-library `stride(from:to:by:)` and the loops below then try
@@ -307,18 +311,36 @@ enum DepthUnprojection {
                 let nx = Float(x) / Float(width - 1)
                 let ny = Float(y) / Float(height - 1)
 
-                // Build the camera-space ray from the projection matrix.
-                let clip = SIMD4<Float>(
-                    (2 * nx - 1) * z,
-                    (1 - 2 * ny) * z,
-                    -z,
-                    -1
-                )
-                let camPoint = projectionMatrix.inverse * clip
-                guard abs(camPoint.w) > 0.0001 else { continue }
-                let cameraSpace = SIMD3<Float>(camPoint.x / camPoint.w,
-                                               camPoint.y / camPoint.w,
-                                               camPoint.z / camPoint.w)
+                // Unproject the pixel's ray through the projection matrix,
+                // then rescale it to the measured depth.
+                //
+                // The previous code built a clip vector of
+                // `((2nx−1)·z, (1−2ny)·z, −z, −1)` and divided by w. That
+                // only looks plausible under an identity projection matrix
+                // (the only matrix the tests used) — with a real
+                // perspective matrix it returned z ≈ 0.2 m for a 2 m depth
+                // and flipped/scales x and y at the frame corners, so every
+                // on-device cloud was scrambled before RANSAC ever saw it.
+                // The correct route: unproject NDC (x, y) at any depth
+                // (here the far plane, clip z = 1) to get a camera-space
+                // point on the pixel's ray, then scale that point so its
+                // forward distance (−z, ARKit camera space) equals the
+                // measured depth. This is independent of near/far.
+                let clip = SIMD4<Float>(2 * nx - 1, 1 - 2 * ny, 1, 1)
+                let farPoint = projectionMatrix.inverse * clip
+                guard abs(farPoint.w) > 0.0001 else { continue }
+                let farCamera = SIMD3<Float>(farPoint.x / farPoint.w,
+                                             farPoint.y / farPoint.w,
+                                             farPoint.z / farPoint.w)
+                // Forward is −z in camera space (ARKit/OpenGL convention),
+                // so the scale that puts the ray at forward distance `z`
+                // is `z / -farCamera.z`. A zero forward component means
+                // the projection maps the pixel to infinity — skip it.
+                // (The identity matrix in the unit tests has +z forward;
+                // the same formula still lands the point at −z, which is
+                // why the distance-based identity tests are unaffected.)
+                guard abs(farCamera.z) > 0.0001 else { continue }
+                let cameraSpace = farCamera * (z / -farCamera.z)
 
                 // Transform to world space.
                 let worldPoint = cameraTransform * SIMD4<Float>(cameraSpace, 1)

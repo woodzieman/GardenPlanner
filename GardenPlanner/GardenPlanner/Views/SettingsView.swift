@@ -362,7 +362,10 @@ struct EditProfileSheet: View {
                     // saving — the field used to accept anything and mis-zone
                     // silently.
                     if let parsed = FrostDateService.parseZone(usdaZone) {
-                        Text(parsed == FrostDateService.effectiveZone(usdaZone)
+                        // Verbatim: the zone values are runtime data, not a
+                        // localizable template (avoids the deprecated
+                        // LocalizedStringKey interpolation warning).
+                        Text(verbatim: parsed == FrostDateService.effectiveZone(usdaZone)
                              ? "Used as zone \(parsed)"
                              : "Zone \(parsed) — outside \(FrostDateService.supportedZoneRange), clamped")
                             .font(.caption)

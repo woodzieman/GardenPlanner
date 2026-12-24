@@ -514,8 +514,27 @@ struct GardenDetailView: View {
                     Text("No scans yet.")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(garden.scans ?? []) { scan in
-                        Text(scan.capturedDate, style: .date)
+                    ForEach((garden.scans ?? []).sorted { $0.capturedDate > $1.capturedDate }) { scan in
+                        NavigationLink {
+                            ScanDetailView(scan: scan, garden: garden)
+                        } label: {
+                            HStack {
+                                Image(systemName: "scan")
+                                    .foregroundStyle(.secondary)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(scan.capturedDate, style: .date)
+                                    if let area = scan.boundaryArea {
+                                        Text((garden.profile?.units ?? .metric).areaString(area))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                                Text(ScanZoneFactory.zoneExists(for: scan, in: garden) ? "Zone" : "View")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                     }
                 }
             }

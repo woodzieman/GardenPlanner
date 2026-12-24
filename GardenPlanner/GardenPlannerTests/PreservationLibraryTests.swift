@@ -61,8 +61,8 @@ final class PreservationLibraryTests: XCTestCase {
 
     func testMethodCountExceedsEitherSingleTable() {
         let merged = PreservationLibrary.methodCount
-        XCTAssertGreaterThan(merged, PreservationLibraryData.nightshades.values.reduce(0) { $0 + $1.count })
-        XCTAssertGreaterThan(merged, PreservationGardenData.curated.count)
+        XCTAssertGreaterThan(merged, PreservationNightshadesData.entries.values.reduce(0) { $0 + $1.count })
+        XCTAssertGreaterThan(merged, PreservationGourdsData.entries.count)
     }
 
     // MARK: Lookup

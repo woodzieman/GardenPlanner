@@ -110,6 +110,38 @@ struct LayoutEditorView: View {
                 #endif
             }
             
+            // Saved scans: a scan alone is not a garden area — offer to
+            // turn its boundary into an editable zone (ScanZoneFactory).
+            if !(garden.scans ?? []).isEmpty {
+                Section("Scans") {
+                    ForEach((garden.scans ?? []).sorted { $0.capturedDate > $1.capturedDate }) { scan in
+                        HStack {
+                            Image(systemName: "scan")
+                                .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(scan.capturedDate, style: .date)
+                                if let area = scan.boundaryArea {
+                                    Text((garden.profile?.units ?? .metric).areaString(area))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                            if ScanZoneFactory.zoneExists(for: scan, in: garden) {
+                                Label("Zone", systemImage: "checkmark")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Button("Make Zone") {
+                                    _ = ScanZoneFactory.createZone(from: scan, in: garden, context: modelContext)
+                                }
+                                .disabled(scan.boundaryArea == nil)
+                            }
+                        }
+                    }
+                }
+            }
+
             // Plant instances section
             Section("Planted") {
                 if (garden.plantInstances ?? []).isEmpty {

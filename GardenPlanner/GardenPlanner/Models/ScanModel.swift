@@ -306,6 +306,9 @@ internal enum CloudKitGeometry {
         guard let heightCount = readUInt32(), let heights = readFloats(Int(heightCount)) else { return nil }
         guard heights.count == Int(heightCount) else { return nil } // count overflow guard
         guard let boundaryCount = readUInt32() else { return nil }
+        // Each vertex needs 16 bytes; reject counts the remaining bytes
+        // cannot possibly hold before reserving capacity for them.
+        guard boundaryCount <= UInt32((bytes.count - off) / 16) else { return nil }
         var boundary: [[Double]] = []
         boundary.reserveCapacity(Int(boundaryCount))
         for _ in 0..<boundaryCount {

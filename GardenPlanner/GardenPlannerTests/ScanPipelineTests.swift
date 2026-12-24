@@ -144,10 +144,11 @@ final class DepthUnprojectionTests: XCTestCase {
     /// origin. It only ever ran on a LiDAR device before (it skipped on the
     /// simulator — audit N1), and un-skipping it showed the premise was wrong:
     /// with an identity projection the reconstruction is
-    /// `(-(2nx-1)z, -(1-2ny)z, z)`, whose length is `z·√((2nx-1)² + (1-2ny)² + 1)`
+    /// `(-(2nx-1)z, -(1-2ny)z, -z)`, whose length is `z·√((2nx-1)² + (1-2ny)² + 1)`
     /// — 2.0 at the centre and 2√3 ≈ 3.464 at the corners, which is exactly the
     /// value the failure reported. The math was right; the assertion described
-    /// orthographic projection.
+    /// orthographic projection. (A real perspective matrix is covered by
+    /// `testPerspectiveMatrixRecoversMeasuredDepth` below.)
     func testUniformDepthLiesOnAPlaneAtThatDepth() throws {
         // 32×32 at stride 32 -> stride 1: every pixel is sampled.
         let depth: Float = 2.0
@@ -209,6 +210,40 @@ final class DepthUnprojectionTests: XCTestCase {
                                         "cloud must sit around the translated camera, not the origin")
             XCTAssertLessThanOrEqual(p.x, 11.0 + 0.001)
         }
+    }
+
+    /// Regression test for the real-hardware unprojection bug: the old
+    /// clip-vector formula only produced sane points under an identity
+    /// projection matrix. With a genuine perspective matrix it returned
+    /// z ≈ 0.2 m for a 2 m depth and flipped/scales x and y at the corners.
+    /// Every reconstructed point must sit at the measured forward depth
+    /// (−z) and on the pixel's ray (x/y from the focal lengths).
+    func testPerspectiveMatrixRecoversMeasuredDepth() throws {
+        let f: Float = 1.5
+        let aspect: Float = 16.0 / 9.0
+        let near: Float = 0.1, far: Float = 10.0
+        var p = simd_float4x4()
+        p.columns.0 = SIMD4<Float>(f / aspect, 0, 0, 0)
+        p.columns.1 = SIMD4<Float>(0, f, 0, 0)
+        p.columns.2 = SIMD4<Float>(0, 0, (far + near) / (near - far), -1)
+        p.columns.3 = SIMD4<Float>(0, 0, 2 * far * near / (near - far), 0)
+
+        let depth: Float = 2.0
+        let points = DepthUnprojection.worldPoints(
+            depthMap: try makeDepthBuffer(width: 32, height: 32) { _, _ in depth },
+            projectionMatrix: p,
+            cameraTransform: matrix_identity_float4x4
+        )
+        XCTAssertEqual(points.count, 32 * 32)
+        for point in points {
+            XCTAssertEqual(point.z, -depth, accuracy: 0.001,
+                           "forward depth must be the measured depth")
+            XCTAssertLessThanOrEqual(abs(point.x), depth / (f / aspect) + 0.001)
+            XCTAssertLessThanOrEqual(abs(point.y), depth / f + 0.001)
+        }
+        // The sample nearest the optical axis is near (0, 0, -depth).
+        let nearest = points.min(by: { simd_distance($0, SIMD3<Float>(0, 0, -depth)) < simd_distance($1, SIMD3<Float>(0, 0, -depth)) })!
+        XCTAssertLessThan(simd_distance(nearest, SIMD3<Float>(0, 0, -depth)), depth * 0.05)
     }
 
     func testStrideReducesSampleCount() throws {

@@ -171,7 +171,13 @@ enum GardenMapBuilder {
             throw ScanError.noGroundPlane
         }
 
-        let iterations = 60
+        // 200 iterations: when ground is only ~30% of the cloud (walls,
+        // fences, foliage), the chance that a random triple is all-ground
+        // is ~3%, so 60 iterations found no clean triple often enough to
+        // fall back to "lowest 20%" — an edge of the yard on tilted ground.
+        // Early-exit once a plane owns over half the cloud: it is the
+        // dominant surface and further sampling cannot change the fit much.
+        let iterations = 200
         let inlierThreshold: Float = 0.05 // 5 cm tolerance
         let up = simd_float3(0, 1, 0)
         let count = points.count
@@ -206,11 +212,14 @@ enum GardenMapBuilder {
             if score > bestScore && alignment > 0.5 {
                 bestInliers = inliers
                 bestScore = score
+                if bestScore > count / 2 { break }
             }
         }
 
-        // If we couldn't find a confident ground plane, fall back to the lowest points.
-        guard bestScore > count / 10 else {
+        // Any up-facing plane with at least a triple is usable — the
+        // least-squares fit that follows refines it. Only when no aligned
+        // triple existed at all do we fall back to the lowest points.
+        guard bestScore >= 3 else {
 #if DEBUG
             print("⚠ No confident ground plane; using lowest 20% of points")
 #endif

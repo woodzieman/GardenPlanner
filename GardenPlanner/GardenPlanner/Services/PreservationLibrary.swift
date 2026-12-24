@@ -2,15 +2,15 @@ import Foundation
 
 // MARK: - Preservation library
 //
-// The single entry point over the curated preservation data. Two tables ship
-// with the app — `PreservationLibraryData` (nightshades, brassicas, roots &
-// alliums) and `PreservationGardenData` (gourds, legumes, leafy greens, herbs,
-// fruit, and the fresh-market vegetables) — and three crops (Kale, Collards,
-// Mustard Greens) are keyed in *both*, so merging the dictionaries naively
-// would have silently dropped one table's entries. This type merges them by
-// technique instead: a crop present in both keeps every distinct method from
-// either side, so nothing is lost and the result does not depend on table
-// order.
+// The single entry point over the curated preservation data. Nine family
+// tables ship with the app (nightshades, brassicas, roots & alliums, gourds,
+// legumes, leafy greens, herbs, fruit, fresh-market vegetables — one file
+// per family in `Services/Preservation*Data.swift`) — and three crops (Kale,
+// Collards, Mustard Greens) are keyed in *both* tables, so merging the
+// dictionaries naively would have silently dropped one table's entries. This
+// type merges them by technique instead: a crop present in both keeps every
+// distinct method from either side, so nothing is lost and the result does
+// not depend on table order.
 //
 // Everything here is offline and derived from static data — no server, no user
 // input — so the catalog is one lazily-built dictionary.
@@ -20,14 +20,19 @@ enum PreservationLibrary {
     // MARK: Merged catalog
 
     /// Every curated method, keyed by the exact common name used in
-    /// `plants.json`. Merged from both shipped tables (see the file header).
+    /// `plants.json`. Merged from all nine family tables (see file header).
     static let catalog: [String: [PreservationMethod]] = {
         var merged: [String: [PreservationMethod]] = [:]
 
-        for table in [PreservationLibraryData.nightshades,
-                      PreservationLibraryData.brassicas,
-                      PreservationLibraryData.roots,
-                      PreservationGardenData.curated] {
+        for table in [PreservationNightshadesData.entries,
+                      PreservationBrassicasData.entries,
+                      PreservationRootsData.entries,
+                      PreservationGourdsData.entries,
+                      PreservationLegumesData.entries,
+                      PreservationLeafyGreensData.entries,
+                      PreservationHerbsData.entries,
+                      PreservationFruitData.entries,
+                      PreservationFreshMarketData.entries] {
             for (plant, methods) in table {
                 var existing = merged[plant] ?? []
                 // Union by technique: the first table to offer a technique wins,

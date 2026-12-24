@@ -103,6 +103,12 @@ struct ScanCaptureView: View {
                         .font(.caption)
                         .foregroundStyle(saveMessageIsError ? .red : .green)
                         .multilineTextAlignment(.center)
+                    // A failed save leaves the processed map on screen —
+                    // retry it instead of forcing a whole new walk.
+                    if scanner.status == .ready, saveMessageIsError {
+                        Button("Save again") { saveScan() }
+                            .font(.caption.weight(.semibold))
+                    }
                 }
 
                 Spacer()
@@ -167,7 +173,20 @@ struct ScanCaptureView: View {
                             Task { scanner.resumeFromBackground() }
                         case .idle, .error:
                             Task { await scanner.startCapture(with: arView.session) }
-                        case .processing, .ready, .pointCloudFull:
+                        case .ready:
+                            // Scan again without dismissing: clear the
+                            // previous result first (saveScan is guarded by
+                            // hasSavedScan, so it must reset before the next
+                            // .ready fires).
+                            hasSavedScan = false
+                            saveMessage = nil
+                            saveMessageIsError = false
+                            shadeProfile = nil
+                            scanner.processedMap = nil
+                            scanner.groundOrientation = nil
+                            scanner.progress = 0
+                            Task { await scanner.startCapture(with: arView.session) }
+                        case .processing, .pointCloudFull:
                             // Nothing to do yet
                             return
                         }
@@ -180,7 +199,7 @@ struct ScanCaptureView: View {
                             .cornerRadius(10)
                     }
                     .accessibilityLabel(scanButtonTitle)
-                    .disabled(scanner.status == .processing || scanner.status == .ready || scanner.status == .pointCloudFull)
+                    .disabled(scanner.status == .processing || scanner.status == .pointCloudFull)
                 }
             }
             .padding()
@@ -353,6 +372,7 @@ struct ScanCaptureView: View {
         switch scanner.status {
         case .capturing: return String(localized: "Stop Scan")
         case .paused: return String(localized: "Resume Scan")
+        case .ready: return String(localized: "Scan Again")
         default: return String(localized: "Start Scan")
         }
     }
