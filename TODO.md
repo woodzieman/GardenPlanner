@@ -4,10 +4,10 @@
 >
 > **✅ Suite is green: 295 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 > (iPhone 18 Pro simulator, Xcode 27.2; unsigned `CI_UNSIGNED` path and signed
-> build both verified). 16 test files. Current release is **2.4.1 / build 15**
+> build both verified). 16 test files. Current release is **2.4.2 / build 16**
 > (uploaded to App Store Connect/TestFlight on 2026-12-24; ASC state `VALID`).
-> The scan-pipeline fixes, splits, CI/localization batch, and release fixes are
-> included in build 15. Physical LiDAR validation remains pending.
+> Build 16 includes the live capture preview/distance film and the prior
+> scan-pipeline and release fixes. Physical LiDAR validation remains pending.
 >
 > Full history: `git log` + `docs/archive/`.
 
@@ -43,7 +43,7 @@ The 2026-12-24 scan fixes are simulator-tested only. On device, verify:
 
 ### 2. TestFlight + App Store release
 
-- Build 15 (2.4.1) was uploaded to App Store Connect/TestFlight on 2026-12-24;
+- Build 16 (2.4.2) was uploaded to App Store Connect/TestFlight on 2026-12-24;
   ASC reports `VALID`. External-group distribution and Beta App Review were
   not performed; use the `distribute` lane if needed. Privacy questionnaire:
   `docs/AppStoreConnect_Checklist.md`, `docs/privacy.html`.
