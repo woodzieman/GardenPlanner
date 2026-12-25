@@ -11,15 +11,21 @@ final class BarcodeScannerService: NSObject {
     var scannedBarcode: String?
     var isScanning = false
 
-    let session = AVCaptureSession()
     private let metadataOutput = AVCaptureMetadataOutput()
+
+    /// The capture session, owned by `sessionActor`. Exposed synchronously
+    /// (the preview needs it at view-build time) because the actor stores it
+    /// as a `nonisolated let` — an immutable reference, never reassigned.
+    /// `startRunning`/`stopRunning` themselves are only ever called from
+    /// inside the actor, so lifecycle stays serialized (Swift 6: handing a
+    /// main-actor `session` to the actor's initializer was a data race).
+    var session: AVCaptureSession { sessionActor.session }
 
     /// Actor that owns the capture-session lifecycle so start/stop calls are
     /// serialized and no `@unchecked Sendable` boxing is needed.
-    /// `@ObservationIgnored`: plumbing, not view state — and the `@Observable`
-    /// macro can't wrap a `lazy` stored property anyway.
+    /// `@ObservationIgnored`: plumbing, not view state.
     @ObservationIgnored
-    private lazy var sessionActor: SessionActor = SessionActor(session: session)
+    private let sessionActor = SessionActor()
 
     func setupSession() {
         // Get the device BEFORE beginConfiguration(): an early return inside
@@ -69,10 +75,14 @@ final class BarcodeScannerService: NSObject {
 
     /// Actor that holds the AVCaptureSession and serializes
     /// start/stop calls. This replaces the `@unchecked Sendable` SessionBox.
+    /// `session` is `nonisolated(unsafe)` so the view can read it
+    /// synchronously; it is a `let` created once here and never mutated.
+    /// `AVCaptureSession` is not `Sendable` in Swift 6, but Apple documents
+    /// `startRunning`/`stopRunning` as thread-safe and only the actor ever
+    /// calls them — the `unsafe` annotation records that contract instead
+    /// of pretending the type is `Sendable`.
     private actor SessionActor {
-        let session: AVCaptureSession
-
-        init(session: AVCaptureSession) { self.session = session }
+        nonisolated(unsafe) let session = AVCaptureSession()
 
         func startRunning() async {
             if !session.isRunning {

@@ -40,6 +40,13 @@ final class PlantDatabaseService {
         return _cachedVarieties ?? []
     }
 
+    /// Reload the bundled database, clearing the session cache first.
+    /// Used by the degraded banner's explicit recovery action.
+    func reloadVarieties() -> [Variety] {
+        _cachedVarieties = nil
+        return loadVarietiesSync()
+    }
+
     /// Decode the bundled plants.json once, falling back to demo data on failure.
     ///
     /// Decoding is per-variety, not per-file: one malformed row used to fail

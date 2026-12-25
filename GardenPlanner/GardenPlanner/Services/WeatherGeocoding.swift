@@ -1,27 +1,40 @@
 import Foundation
 import CoreLocation
+import MapKit
 
 // MARK: - Geocoding
 
 extension WeatherService {
-    /// Geocode a profile location (city name or US ZIP) with CLGeocoder —
-    /// Apple, keyless. Falls back to a small city table so a recognized city
-    /// still resolves. Returns nil when nothing matches, so callers can say so
-    /// explicitly. This is the single source of truth (audit §9.1): the
-    /// copies that used to live in WateringPlanService and WeatherView are gone.
+    /// Geocode a profile location (city name or US ZIP) with MapKit's
+    /// `MKGeocodingRequest` (the iOS 26 replacement for the deprecated
+    /// `CLGeocoder`) — Apple, keyless. Falls back to a small city table so a
+    /// recognized city still resolves. Returns nil when nothing matches, so
+    /// callers can say so explicitly. This is the single source of truth
+    /// (audit §9.1): the copies that used to live in WateringPlanService and
+    /// WeatherView are gone.
     /// Successful lookups, keyed by trimmed lowercased input. A profile
     /// location is geocoded on every poll (and by ForecastStore + WeatherView
-    /// separately); caching keeps it to one CLGeocoder round trip per
-    /// location per session.
-    private static var geocodeCache: [String: (Double, Double)] = [:]
+    /// separately); caching keeps it to one geocoding round trip per location
+    /// per session. An actor, not a static `var`: `geocode` runs off the main
+    /// actor, and a shared mutable dictionary was a Swift 6 data race.
+    private actor GeocodeCache {
+        private var entries: [String: (Double, Double)] = [:]
+
+        func value(for key: String) -> (Double, Double)? { entries[key] }
+
+        func store(_ value: (Double, Double), for key: String) { entries[key] = value }
+    }
+
+    private static let geocodeCache = GeocodeCache()
 
     static func geocode(_ location: String) async -> (Double, Double)? {
         let key = location.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if let cached = geocodeCache[key] { return cached }
-        let placemarks = try? await CLGeocoder().geocodeAddressString(location)
-        if let first = placemarks?.first?.location {
+        if let cached = await geocodeCache.value(for: key) { return cached }
+        guard let request = MKGeocodingRequest(addressString: location) else { return nil }
+        let items = try? await request.mapItems
+        if let first = items?.first?.location {
             let result = (first.coordinate.latitude, first.coordinate.longitude)
-            geocodeCache[key] = result
+            await geocodeCache.store(result, for: key)
             return result
         }
 
@@ -36,7 +49,7 @@ extension WeatherService {
         ]
         let lower = key
         for (cityKey, coords) in cityMap where lower.contains(cityKey) {
-            geocodeCache[key] = coords
+            await geocodeCache.store(coords, for: key)
             return coords
         }
         return nil

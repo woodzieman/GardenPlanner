@@ -137,12 +137,18 @@ final class PreviewContainerView: UIView {
 
 struct ScannerOverlay: View {
     var body: some View {
-        ZStack {
-            Rectangle()
-                .stroke(Color.white.opacity(0.5), lineWidth: 2)
-                .frame(width: 250, height: 150)
-                .cornerRadius(12)
-                .accessibilityHidden(true)
+        // G-2: the aim frame was a fixed 250×150 pt box that overflowed
+        // narrow/small screens. Size it from the available area instead.
+        GeometryReader { geometry in
+            let width = min(geometry.size.width * 0.8, 320)
+            ZStack {
+                Rectangle()
+                    .stroke(Color.white.opacity(0.5), lineWidth: 2)
+                    .frame(width: width, height: width * 0.6)
+                    .cornerRadius(12)
+                    .accessibilityHidden(true)
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .accessibilityLabel("Barcode scanner overlay. Align the barcode in this area.")
     }

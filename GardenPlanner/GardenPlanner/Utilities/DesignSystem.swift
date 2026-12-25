@@ -313,18 +313,46 @@ extension View {
 /// the app fell back to demo varieties (audit §5.2). Same pattern as
 /// `CloudKitDegradedBanner`: surface the fallback instead of hiding it.
 struct PlantDatabaseDegradedBanner: View {
+    @State private var isReloading = false
+    @State private var reloadResult: String?
+
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .accessibilityHidden(true)
-            Text("Plant database unavailable — showing demo varieties. Reinstall or update the app to restore the full list.")
-                .font(.caption)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Plant database unavailable — showing demo varieties. Reinstall or update the app to restore the full list.")
+                    .font(.caption)
+                if let reloadResult {
+                    Text(reloadResult)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Spacer()
+            Button(isReloading ? "Reloading…" : "Reload") {
+                reload()
+            }
+            .font(.caption.weight(.medium))
+            .disabled(isReloading)
         }
         .padding(.horizontal)
         .padding(.vertical, 6)
         .background(Color.gardenWarning.opacity(0.15))
-        .accessibilityElement(children: .combine)
+        // Keep the Reload button as a separate VoiceOver action rather than
+        // combining the whole banner into one non-actionable element.
+    }
+
+    private func reload() {
+        isReloading = true
+        reloadResult = nil
+        let varieties = PlantDatabaseService.shared.reloadVarieties()
+        isReloading = false
+        if PlantDatabaseService.isDegraded {
+            reloadResult = "Database is still unavailable — showing demo varieties."
+        } else {
+            reloadResult = "Loaded \(varieties.count) varieties."
+        }
     }
 }
 

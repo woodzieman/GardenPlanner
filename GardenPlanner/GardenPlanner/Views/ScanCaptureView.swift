@@ -420,13 +420,13 @@ struct ScanCaptureView: View {
             summary = Text("Scan error. \(message)")
         }
         if batterySaver {
-            summary = summary + Text(" Battery saver on.")
+            summary = Text("\(summary) Battery saver on.")
         }
         if let distance = scanner.currentCameraDistance {
-            summary = summary + Text(" Estimated surface distance: \(String(format: "%.2f", Double(distance))) meters.")
+            summary = Text("\(summary) Estimated surface distance: \(String(format: "%.2f", Double(distance))) meters.")
         }
         if let mesh = scanner.liveMesh {
-            summary = summary + Text(" Live mesh preview: \(mesh.triangleCount) triangles.")
+            summary = Text("\(summary) Live mesh preview: \(mesh.triangleCount) triangles.")
         }
         return summary
     }

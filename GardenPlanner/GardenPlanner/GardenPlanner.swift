@@ -54,7 +54,9 @@ struct RootView: View {
 // MARK: - Main Tab Bar
 
 struct MainTabView: View {
-    @AppStorage("selectedTab") private var selectedTab = "garden"
+    // Today is the morning entry point; fresh installs land there, while
+    // returning users keep whatever tab they last used (@AppStorage wins).
+    @AppStorage("selectedTab") private var selectedTab = "today"
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
     /// @Observable singleton (audit §4.2/§8.1) — plain reference; `body` tracks
@@ -78,6 +80,12 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
+            TodayView()
+                .tabItem {
+                    Label("Today", systemImage: "sun.max.fill")
+                }
+                .tag("today")
+
             GardenListView()
                 .tabItem {
                     Label("Gardens", systemImage: "leaf.fill")

@@ -69,6 +69,7 @@ struct PlantingHealthView: View {
 
                     if let garden = selectedGarden {
                         healthScoreSection(for: garden)
+                        recommendationsSection(for: garden)
                         mismatchesSection(for: garden)
                         conflictsSection
                     }
@@ -150,6 +151,33 @@ struct PlantingHealthView: View {
         case 85...: return .gardenSuccess
         case 60..<85: return .gardenCaution
         default: return .gardenWarning
+        }
+    }
+
+    // MARK: - Recommendations
+
+    @ViewBuilder
+    private func recommendationsSection(for garden: Garden) -> some View {
+        let recs = GardenHealthService.recommendations(for: garden)
+        if !recs.isEmpty {
+            Section("Recommendations") {
+                ForEach(recs) { rec in
+                    HStack(spacing: 10) {
+                        Image(systemName: rec.systemImage)
+                            .foregroundStyle(rec.isUrgent ? Color.gardenWarning : Color.gardenInfo)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(rec.title)
+                                .font(.subheadline)
+                            Text(rec.detail)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(rec.title)
+                }
+            }
         }
     }
 

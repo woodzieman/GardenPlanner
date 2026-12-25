@@ -135,4 +135,47 @@ enum WateringPlanService {
                 )
             }
     }
+
+    // MARK: - Per-bed watering reminders
+
+    /// One manual task per *urgent* bed, due today. Normal beds stay as
+    /// plan-only advice (they'd flood the task list every refresh), and
+    /// skipped beds need nothing. The caller persists the result — this is
+    /// deliberately a pure mapping over `plan(for:forecast:)`, so the
+    /// dedupe rule below is testable without a model context.
+    @MainActor
+    static func wateringTasks(
+        for garden: Garden,
+        forecast: [WeatherService.Forecast],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [TaskItem] {
+        plan(for: garden, forecast: forecast)
+            .filter { $0.level == .urgent }
+            .map { plan in
+                TaskItem(
+                    title: "Water \(plan.zoneName)",
+                    dueDate: calendar.startOfDay(for: now),
+                    isManual: true
+                )
+            }
+    }
+
+    /// Drop candidates that already exist as an incomplete task with the
+    /// same title due on the same day — refreshing the plan twice in one
+    /// morning must not create two “Water Raised Bed A” tasks. Completed
+    /// copies don't block a fresh one (the bed may need water again).
+    static func newWateringTasks(
+        existing: [TaskItem],
+        candidates: [TaskItem],
+        calendar: Calendar = .current
+    ) -> [TaskItem] {
+        candidates.filter { candidate in
+            !existing.contains { existingTask in
+                !existingTask.completed
+                    && existingTask.title == candidate.title
+                    && calendar.isDate(existingTask.dueDate, inSameDayAs: candidate.dueDate)
+            }
+        }
+    }
 }

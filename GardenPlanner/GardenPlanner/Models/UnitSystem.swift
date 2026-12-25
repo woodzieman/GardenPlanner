@@ -35,11 +35,13 @@ struct AppState {
     /// container setup — no mutable global state (audit §E3: the old
     /// `nonisolated(unsafe) static var` was only ever written from the
     /// container closure, so it never needed to be writable at all).
+    @MainActor
     static var cloudKitSyncDegraded: Bool { GardenPlannerApp.containerSetup.cloudKitDegraded }
 
     /// True when even the on-disk stores failed and the app is running on an
     /// in-memory container (audit §E2): nothing persists beyond this session.
     /// The Gardens banner says so plainly.
+    @MainActor
     static var storageDegraded: Bool { GardenPlannerApp.containerSetup.storageDegraded }
 
     /// G-12: re-validate the CloudKit container without relaunching. Builds a

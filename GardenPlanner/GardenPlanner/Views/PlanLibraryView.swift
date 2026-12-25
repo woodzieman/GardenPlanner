@@ -9,6 +9,7 @@ import SwiftData
 
 struct PlanLibraryView: View {
     @Query(sort: \PlanBlock.name) private var blocks: [PlanBlock]
+    @State private var showingAddGarden = false
 
     private let columns = [GridItem(.adaptive(minimum: 260), spacing: 12)]
 
@@ -33,6 +34,9 @@ struct PlanLibraryView: View {
         .navigationTitle("Plan Library")
         // Audit §A2/§A5: cap content width on iPad / landscape.
         .maxContentWidth()
+        .sheet(isPresented: $showingAddGarden) {
+            AddGardenSheet()
+        }
     }
 
     private var emptyState: some View {
@@ -40,11 +44,16 @@ struct PlanLibraryView: View {
         // Type; ContentUnavailableView is system-standard, scales, and matches
         // the app-wide empty-state pattern. Plans are seeded at launch, so the
         // description tells the user what would fix an empty library.
-        ContentUnavailableView(
-            "No plans yet",
-            systemImage: "stack.3d",
-            description: Text("Curated succession plans appear here. If this stays empty, restart the app to reseed the plan library.")
-        )
+        ContentUnavailableView {
+            Label("No plans yet", systemImage: "stack.3d")
+        } description: {
+            Text("Create a garden to start planning, or restart the app to reseed the plan library.")
+        } actions: {
+            Button("Create Garden") {
+                showingAddGarden = true
+            }
+            .buttonStyle(.borderedProminent)
+        }
     }
 
     private func planCard(_ block: PlanBlock) -> some View {

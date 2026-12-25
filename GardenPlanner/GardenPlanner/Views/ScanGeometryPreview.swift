@@ -21,6 +21,10 @@ struct ScanGeometryPreview: View {
     let gridCols: Int
     let gridRows: Int
 
+    // G-2: a hard-coded 170 pt frame clipped the map at accessibility text
+    // sizes. Grow with the user's text size like BloomSequence's chart.
+    @ScaledMetric(relativeTo: .body) private var scanHeight: CGFloat = 170
+
     /// Boundary bounds in projected ground coordinates (normalized overlay space).
     private var boundaryRect: CGRect {
         var minX = Double.greatestFiniteMagnitude, maxX = -Double.greatestFiniteMagnitude
@@ -61,7 +65,7 @@ struct ScanGeometryPreview: View {
             ctx.stroke(path, with: .color(.white), lineWidth: 1.5)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 170)
+        .frame(height: scanHeight)
         .background(Color.black.opacity(0.85))
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .ignore)
@@ -71,7 +75,10 @@ struct ScanGeometryPreview: View {
 
     /// Height grid → heat-ramp UIImage (green → amber → red with elevation;
     /// cells at or below the ground plane stay dark). Pure and testable.
-    static func elevationImage(_ grid: [Float], cols: Int, rows: Int) -> UIImage? {
+    /// Pure image generation (no view state) — `nonisolated` so unit tests
+    /// and off-main-actor callers can use it without hopping to the main
+    /// actor (Swift 6 inferred main-actor isolation from the enclosing View).
+    nonisolated static func elevationImage(_ grid: [Float], cols: Int, rows: Int) -> UIImage? {
         guard cols > 0, rows > 0, grid.count == cols * rows else { return nil }
         let maxH = grid.max() ?? 0
         guard maxH > 0 else { return nil }

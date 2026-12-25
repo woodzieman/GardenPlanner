@@ -11,6 +11,9 @@ struct ScannedGroundCard: View {
     let map: GardenMap
     @State private var mode: Mode = .mesh3D
 
+    // G-2: mesh height grows with Dynamic Type instead of clipping.
+    @ScaledMetric(relativeTo: .body) private var meshHeight: CGFloat = 220
+
     enum Mode: String, CaseIterable, Identifiable {
         case mesh3D = "3D mesh"
         case map2D = "2D map"
@@ -34,7 +37,7 @@ struct ScannedGroundCard: View {
             case .mesh3D:
                 if let mesh = map.mesh {
                     ScanMeshPreview(mesh: mesh)
-                        .frame(height: 220)
+                        .frame(height: meshHeight)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 } else {
                     Text("No 3D mesh for this scan — no scanned cell rose above the ground plane.")

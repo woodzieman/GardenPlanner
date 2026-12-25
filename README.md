@@ -7,7 +7,7 @@ harvest forecast, garden health score), weather-driven garden reminders, and
 preserve-and-store recipes for what you actually harvest.
 
 - **Stack:** SwiftUI + SwiftData + CloudKit (private DB), ARKit scene depth
-- **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 17+**
+- **Bundle:** `com.josephwoods.GardenPlanner` · **Team:** `2LFBN27WK8` · **iOS 26+** (one version behind iOS 27) · **Swift 6** language mode
 - **Plant database:** **159 varieties** (dataset v2.2.0), bundled as `plants.json`
 - **Current release:** **2.4.2 (build 16)** — uploaded to App Store Connect/TestFlight
   on 2026-12-24; App Store Connect reports `VALID`. Build 15 was shipped the
@@ -16,10 +16,12 @@ preserve-and-store recipes for what you actually harvest.
 - **Release contents:** live capture mesh/distance film (`7ad5509`), scan-pipeline
   fixes (`309a632`), file splits/CI/localization (`bcdc15c`), improvement batch
   (`abc7f5f`), and release build fixes (`16f5781`, `b66e44d`, `e75aff3`).
-  **Tests:** **295 green, 0 failures** across
-  16 files in `GardenPlannerTests` — verified 2026-12-24 (iPhone 18 Pro simulator,
-  Xcode 27.2); signed archive/export also succeeds. Physical LiDAR validation
-  remains pending.
+  **Tests:** **315 green, 0 failures** across
+  18 files in `GardenPlannerTests` — verified 2026-12-25 (iPhone 18 Pro simulator,
+  Xcode 27.3, iOS 26 floor / Swift 6). Physical LiDAR validation remains pending.
+  **In development (unreleased):** Today dashboard, scan-boundary editing
+  before Make Zone, health recommendations + per-bed watering tasks, Spanish
+  localization, and the iOS 26 / Swift 6 migration.
 
 ## 🌱 Garden Reminders (shipped in 2.3.0)
 
@@ -83,8 +85,8 @@ xcodebuild -project GardenPlanner.xcodeproj -scheme GardenPlanner \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test   # or `build`
 ```
 
-Last verified run: **295 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
-(2026-12-24, iPhone 18 Pro simulator, Xcode 27.2). CI
+Last verified run: **315 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+(2026-12-25, iPhone 18 Pro simulator, Xcode 27.3). CI
 (`.github/workflows/ci.yml`) runs the same suite on `macos-latest` for every
 push/PR, with Xcode pinned to the 27/26 lines and a guard that the executed
 count matches the defined test count.

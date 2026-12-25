@@ -35,6 +35,9 @@ struct LiveScanCard: View {
     let pointCount: Int
     let detail: ScanDetail
 
+    // G-2: live mesh height grows with Dynamic Type instead of clipping.
+    @ScaledMetric(relativeTo: .body) private var liveMeshHeight: CGFloat = 180
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Live mesh preview", systemImage: "square.dashed")
@@ -42,7 +45,7 @@ struct LiveScanCard: View {
 
             if let mesh {
                 ScanMeshPreview(mesh: mesh)
-                    .frame(height: 180)
+                    .frame(height: liveMeshHeight)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
             } else {
                 Text("Waiting for enough points to build a preview…")

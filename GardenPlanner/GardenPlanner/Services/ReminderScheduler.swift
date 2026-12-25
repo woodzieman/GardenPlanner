@@ -9,7 +9,11 @@ import UIKit
 /// User-facing reminder settings. UserDefaults-backed (not SwiftData) so they
 /// never touch the CloudKit schema and stay @AppStorage-compatible.
 enum ReminderSettings {
-    private static let defaults = UserDefaults.standard
+    // `UserDefaults.standard` is a thread-safe singleton (Apple-documented);
+    // Swift 6 just doesn't model that, so the unsafe annotation records the
+    // contract instead of forcing every caller (including tests) onto the
+    // main actor for a prefs read.
+    private static nonisolated(unsafe) let defaults = UserDefaults.standard
 
     // MARK: Climate / timing
 

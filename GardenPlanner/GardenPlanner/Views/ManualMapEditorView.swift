@@ -24,6 +24,9 @@ struct ManualMapEditorView: View {
     @State private var pan: CGSize = .zero
     @State private var panMode = false
 
+    // G-2: canvas minimum height grows with Dynamic Type.
+    @ScaledMetric(relativeTo: .body) private var canvasMinHeight: CGFloat = 300
+
     enum DrawingMode: CaseIterable {
         case rectangle
         case polygon
@@ -43,7 +46,7 @@ struct ManualMapEditorView: View {
                     pan: $pan,
                     panMode: $panMode
                 )
-                .frame(minHeight: 300)
+                .frame(minHeight: canvasMinHeight)
                 .background(Color(.systemGray6))
                 .cornerRadius(12)
                 .padding(.horizontal)

@@ -9,6 +9,12 @@
             "state": "translated",
             "value": " Battery saver on."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " Ahorro de batería activado."
+          }
         }
       }
     },
@@ -19,6 +25,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "3D mesh of scanned ground"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malla 3D del terreno escaneado"
           }
         }
       }
@@ -31,6 +43,12 @@
             "state": "translated",
             "value": "7-Day Forecast"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico de 7 días"
+          }
         }
       }
     },
@@ -41,6 +59,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "About"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de"
           }
         }
       }
@@ -53,6 +77,12 @@
             "state": "translated",
             "value": "Add"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
+          }
         }
       }
     },
@@ -63,6 +93,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add Task"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir tarea"
           }
         }
       }
@@ -75,6 +111,12 @@
             "state": "translated",
             "value": "Add Zone"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir zona"
+          }
         }
       }
     },
@@ -85,6 +127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add Zone Manually"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir zona manualmente"
           }
         }
       }
@@ -97,6 +145,12 @@
             "state": "translated",
             "value": "Add a new surface zone manually"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una nueva zona superficial manualmente"
+          }
         }
       }
     },
@@ -107,6 +161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir foto"
           }
         }
       }
@@ -119,6 +179,12 @@
             "state": "translated",
             "value": "Add photos to journal notes, and each plant grows a season time-lapse here."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade fotos a las notas del diario y cada planta crecerá en un vídeo time-lapse de la temporada aquí."
+          }
         }
       }
     },
@@ -129,6 +195,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add plan to a garden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir plan a un huerto"
           }
         }
       }
@@ -141,6 +213,12 @@
             "state": "translated",
             "value": "Add to Tasks"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a tareas"
+          }
         }
       }
     },
@@ -151,6 +229,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Align barcode in center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alinea el código de barras en el centro"
           }
         }
       }
@@ -163,6 +247,12 @@
             "state": "translated",
             "value": "All"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo"
+          }
         }
       }
     },
@@ -173,6 +263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "All plants match their zone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las plantas coinciden con su zona."
           }
         }
       }
@@ -185,6 +281,12 @@
             "state": "translated",
             "value": "Allow notifications"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir notificaciones"
+          }
         }
       }
     },
@@ -195,6 +297,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Already a zone in this garden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya es una zona de este huerto"
           }
         }
       }
@@ -207,6 +315,12 @@
             "state": "translated",
             "value": "Any notes about this zone?"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Alguna nota sobre esta zona?"
+          }
         }
       }
     },
@@ -217,6 +331,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attach a photo to this journal entry"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjunta una foto a esta entrada del diario"
           }
         }
       }
@@ -229,6 +349,12 @@
             "state": "translated",
             "value": "Back"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
+          }
         }
       }
     },
@@ -239,6 +365,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Barcode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de barras"
           }
         }
       }
@@ -251,6 +383,12 @@
             "state": "translated",
             "value": "Barcode scanner overlay. Align the barcode in this area."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superposición del escáner de códigos de barras. Alinea el código de barras en esta zona."
+          }
         }
       }
     },
@@ -261,6 +399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Battery saver"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorro de batería"
           }
         }
       }
@@ -273,6 +417,12 @@
             "state": "translated",
             "value": "Battery saver (slower capture, less drain)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorro de batería (captura más lenta, menos consumo)"
+          }
         }
       }
     },
@@ -283,6 +433,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Big harvest? Preserve the surplus — freeze, can, dehydrate, or share it. Log what you pick in Harvest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Gran cosecha? Conserva el excedente: congélalo, enlatado, deshidrátalo o compártelo. Registra lo que recojas en Cosecha."
           }
         }
       }
@@ -295,6 +451,12 @@
             "state": "translated",
             "value": "Bloom calendar"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendario de floración"
+          }
         }
       }
     },
@@ -305,6 +467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Browse Common Tasks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorar tareas habituales"
           }
         }
       }
@@ -317,6 +485,12 @@
             "state": "translated",
             "value": "Cancel"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
         }
       }
     },
@@ -327,6 +501,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel scan and close"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar escaneo y cerrar"
           }
         }
       }
@@ -339,6 +519,12 @@
             "state": "translated",
             "value": "Canner required"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesita olla a presión"
+          }
         }
       }
     },
@@ -349,6 +535,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Category"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría"
           }
         }
       }
@@ -361,6 +553,12 @@
             "state": "translated",
             "value": "Caterpillar host plants"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantas hospedadoras de orugas"
+          }
         }
       }
     },
@@ -371,6 +569,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Checking the forecast…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando el pronóstico…"
           }
         }
       }
@@ -383,6 +587,12 @@
             "state": "translated",
             "value": "City or ZIP (optional)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciudad o código postal (opcional)"
+          }
         }
       }
     },
@@ -393,6 +603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close companion list"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar lista de compañeras"
           }
         }
       }
@@ -405,6 +621,12 @@
             "state": "translated",
             "value": "Common Tasks"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas habituales"
+          }
         }
       }
     },
@@ -415,6 +637,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Companion Planting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cultivo en asociación"
           }
         }
       }
@@ -427,6 +655,12 @@
             "state": "translated",
             "value": "Companion Quick Reference"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia rápida de asociación"
+          }
         }
       }
     },
@@ -437,6 +671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Companion conflicts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflictos de asociación"
           }
         }
       }
@@ -449,6 +689,12 @@
             "state": "translated",
             "value": "Completed"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completado"
+          }
         }
       }
     },
@@ -459,6 +705,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuous bloom — no gaps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floración continua, sin huecos."
           }
         }
       }
@@ -471,6 +723,12 @@
             "state": "translated",
             "value": "Create"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear"
+          }
         }
       }
     },
@@ -481,6 +739,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create Garden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear huerto"
           }
         }
       }
@@ -493,6 +757,12 @@
             "state": "translated",
             "value": "Create a JSON export of this garden and preview it"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una exportación JSON de este huerto y visualízala"
+          }
         }
       }
     },
@@ -503,6 +773,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a garden first to see local weather."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea primero un huerto para ver el clima local."
           }
         }
       }
@@ -515,6 +791,12 @@
             "state": "translated",
             "value": "Create a garden first, then build a watering plan."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea primero un huerto y luego crea un plan de riego."
+          }
         }
       }
     },
@@ -525,6 +807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a garden first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea primero un huerto."
           }
         }
       }
@@ -537,6 +825,12 @@
             "state": "translated",
             "value": "Create a garden on the Gardens tab, then come back to plan its rotation."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto en la pestaña Huertos y vuelve para planificar su rotación."
+          }
         }
       }
     },
@@ -547,6 +841,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a garden on the Gardens tab, then track its bloom sequence here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto en la pestaña Huertos y sigue su secuencia de floración aquí."
           }
         }
       }
@@ -559,6 +859,12 @@
             "state": "translated",
             "value": "Create a garden or select one from the Gardens tab."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto o selecciona uno desde la pestaña Huertos."
+          }
         }
       }
     },
@@ -569,6 +875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a garden to see its health score and conflicts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto para ver su puntuación de salud y conflictos."
           }
         }
       }
@@ -581,6 +893,12 @@
             "state": "translated",
             "value": "Create a garden to see planting dates."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto para ver las fechas de plantación."
+          }
         }
       }
     },
@@ -591,6 +909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a garden to see what's ready to harvest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto para ver qué está listo para cosechar."
           }
         }
       }
@@ -603,6 +927,12 @@
             "state": "translated",
             "value": "Create a garden to track your seasons."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto para seguir tus temporadas."
+          }
         }
       }
     },
@@ -613,6 +943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a new garden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear un huerto nuevo"
           }
         }
       }
@@ -625,6 +961,12 @@
             "state": "translated",
             "value": "Create a new journal note"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear una nota de diario nueva"
+          }
         }
       }
     },
@@ -635,6 +977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create your first garden to start planning beds, plants, and tasks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea tu primer huerto para empezar a planificar bancales, plantas y tareas."
           }
         }
       }
@@ -647,6 +995,12 @@
             "state": "translated",
             "value": "Creates a new garden from a .json export (from this app or another device)."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto nuevo desde una exportación .json (de esta app o de otro dispositivo)."
+          }
         }
       }
     },
@@ -657,6 +1011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Creates an editable zone from the scan boundary, sized in real meters."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una zona editable desde el límite del escaneo, con medidas reales en metros."
           }
         }
       }
@@ -669,6 +1029,12 @@
             "state": "translated",
             "value": "Creates plants in the chosen zone, with sowing dates computed from the planting calendar (indoor-start vs. direct-sow)."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea plantas en la zona elegida, con fechas de siembra calculadas desde el calendario de plantación (inicio en interior frente a siembra directa)."
+          }
         }
       }
     },
@@ -679,6 +1045,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Curated succession plans appear here. If this stays empty, restart the app to reseed the plan library."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí aparecen los planes de sucesión seleccionados. Si sigue vacío, reinicia la app para volver a cargar la biblioteca de planes."
           }
         }
       }
@@ -691,6 +1063,12 @@
             "state": "translated",
             "value": "Date"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha"
+          }
         }
       }
     },
@@ -701,6 +1079,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Date & Time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha y hora"
           }
         }
       }
@@ -713,6 +1097,12 @@
             "state": "translated",
             "value": "Dates are computed from your frost dates. Change them in Settings → Edit Profile."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fechas se calculan desde tus fechas de helada. Cámbialas en Ajustes → Editar perfil."
+          }
         }
       }
     },
@@ -723,6 +1113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
           }
         }
       }
@@ -735,6 +1131,12 @@
             "state": "translated",
             "value": "Delete Garden…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar huerto…"
+          }
         }
       }
     },
@@ -745,6 +1147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete Plant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar planta"
           }
         }
       }
@@ -757,6 +1165,12 @@
             "state": "translated",
             "value": "Delete Scan"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar escaneo"
+          }
         }
       }
     },
@@ -767,6 +1181,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete Zone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar zona"
           }
         }
       }
@@ -779,6 +1199,12 @@
             "state": "translated",
             "value": "Description (optional)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descripción (opcional)"
+          }
         }
       }
     },
@@ -789,6 +1215,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles"
           }
         }
       }
@@ -801,6 +1233,12 @@
             "state": "translated",
             "value": "Direction unknown — this scan wasn't compass-aligned (LiDAR devices align to true north; location access must be allowed)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección desconocida: este escaneo no estaba alineado con la brújula (los dispositivos LiDAR se alinean al norte verdadero; debes permitir el acceso a la ubicación)"
+          }
         }
       }
     },
@@ -811,6 +1249,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dismiss next steps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar próximos pasos"
           }
         }
       }
@@ -823,6 +1267,12 @@
             "state": "translated",
             "value": "Do today"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazlo hoy"
+          }
         }
       }
     },
@@ -833,6 +1283,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
           }
         }
       }
@@ -845,6 +1301,12 @@
             "state": "translated",
             "value": "Downhill direction indeterminate — tilt only"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección de pendiente indeterminada: solo inclinación"
+          }
         }
       }
     },
@@ -855,6 +1317,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Draw Map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibujar mapa"
           }
         }
       }
@@ -867,6 +1335,12 @@
             "state": "translated",
             "value": "Due date"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de vencimiento"
+          }
         }
       }
     },
@@ -877,6 +1351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit Profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar perfil"
           }
         }
       }
@@ -889,6 +1369,12 @@
             "state": "translated",
             "value": "El Niño and La Niña move your frost dates by about a week in opposite directions. Set your real frost dates in Settings → Edit Profile — they always win, and the stepper covers local quirks."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Niño y La Niña mueven tus fechas de helada unas semanas en direcciones opuestas. Establece tus fechas reales de helada en Ajustes → Editar perfil: siempre prevalecen, y el selector cubre las particularidades locales."
+          }
         }
       }
     },
@@ -899,6 +1385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elevation (meters above ground)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevación (metros sobre el suelo)"
           }
         }
       }
@@ -911,6 +1403,12 @@
             "state": "translated",
             "value": "Environment"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entorno"
+          }
         }
       }
     },
@@ -921,6 +1419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estimate covers slope & aspect only — trees, fences, and buildings aren't detected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La estimación solo cubre pendiente y orientación: no detecta árboles, vallas ni edificios."
           }
         }
       }
@@ -933,6 +1437,12 @@
             "state": "translated",
             "value": "Export"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar"
+          }
         }
       }
     },
@@ -943,6 +1453,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export / Import"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar / Importar"
           }
         }
       }
@@ -955,6 +1471,12 @@
             "state": "translated",
             "value": "Export / Import garden …"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar / Importar huerto…"
+          }
         }
       }
     },
@@ -965,6 +1487,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export as PDF…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar como PDF…"
           }
         }
       }
@@ -977,6 +1505,12 @@
             "state": "translated",
             "value": "Export as PNG…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar como PNG…"
+          }
         }
       }
     },
@@ -987,6 +1521,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export garden to JSON"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar huerto a JSON"
           }
         }
       }
@@ -999,6 +1539,12 @@
             "state": "translated",
             "value": "Export preview"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de exportación"
+          }
         }
       }
     },
@@ -1009,6 +1555,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fill gaps with biennials (honesty: they bloom year 2), early bulbs, or late asters/goldenrod."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rellena los huecos con bienales (honestidad: florecen en el año 2), bulbos tempranos o asteres y solidago tardíos."
           }
         }
       }
@@ -1021,6 +1573,12 @@
             "state": "translated",
             "value": "Filters"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtros"
+          }
         }
       }
     },
@@ -1031,6 +1589,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fine-tune frost dates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajusta finamente las fechas de helada"
           }
         }
       }
@@ -1043,6 +1607,12 @@
             "state": "translated",
             "value": "First Fall Frost (MM DD)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primera helada de otoño (MM DD)"
+          }
         }
       }
     },
@@ -1053,6 +1623,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "First fall frost (e.g. Oct 15)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primera helada de otoño (p. ej., 15 oct)"
           }
         }
       }
@@ -1065,6 +1641,12 @@
             "state": "translated",
             "value": "Flat ground — no slope aspect"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terreno llano: sin orientación de pendiente"
+          }
         }
       }
     },
@@ -1075,6 +1657,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Forecast"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico"
           }
         }
       }
@@ -1087,6 +1675,12 @@
             "state": "translated",
             "value": "Free Forever"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis para siempre"
+          }
         }
       }
     },
@@ -1097,6 +1691,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Freehand"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mano alzada"
           }
         }
       }
@@ -1109,6 +1709,12 @@
             "state": "translated",
             "value": "Frost Alerts"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas de helada"
+          }
         }
       }
     },
@@ -1119,6 +1725,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frost Dates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechas de helada"
           }
         }
       }
@@ -1131,6 +1743,12 @@
             "state": "translated",
             "value": "Frost Tolerance"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolerancia a la helada"
+          }
         }
       }
     },
@@ -1141,6 +1759,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frost date (first)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de helada (primera)"
           }
         }
       }
@@ -1153,6 +1777,12 @@
             "state": "translated",
             "value": "Frost date (last)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de helada (última)"
+          }
         }
       }
     },
@@ -1163,6 +1793,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frost date adjustment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste de fecha de helada"
           }
         }
       }
@@ -1175,6 +1811,12 @@
             "state": "translated",
             "value": "Frost dates are used to calculate when to sow, transplant, and harvest. You can always change them later."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fechas de helada se usan para calcular cuándo sembrar, trasplantar y cosechar. Siempre puedes cambiarlas después."
+          }
         }
       }
     },
@@ -1185,6 +1827,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Full Sun"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol pleno"
           }
         }
       }
@@ -1197,6 +1845,12 @@
             "state": "translated",
             "value": "Gap months: "
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meses con huecos: "
+          }
         }
       }
     },
@@ -1207,6 +1861,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huerto"
           }
         }
       }
@@ -1219,6 +1879,12 @@
             "state": "translated",
             "value": "Garden Details"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del huerto"
+          }
         }
       }
     },
@@ -1229,6 +1895,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garden Info"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información del huerto"
           }
         }
       }
@@ -1241,6 +1913,12 @@
             "state": "translated",
             "value": "Garden Reminders"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorios del huerto"
+          }
         }
       }
     },
@@ -1251,6 +1929,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garden area"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superficie del huerto"
           }
         }
       }
@@ -1263,6 +1947,12 @@
             "state": "translated",
             "value": "Garden health score"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntuación de salud del huerto"
+          }
         }
       }
     },
@@ -1273,6 +1963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garden map preview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del mapa del huerto"
           }
         }
       }
@@ -1285,6 +1981,12 @@
             "state": "translated",
             "value": "Garden name"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del huerto"
+          }
         }
       }
     },
@@ -1295,6 +1997,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garden scan camera preview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de la cámara de escaneo del huerto"
           }
         }
       }
@@ -1307,6 +2015,12 @@
             "state": "translated",
             "value": "Garden to export"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huerto a exportar"
+          }
         }
       }
     },
@@ -1317,6 +2031,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gardens"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huertos"
           }
         }
       }
@@ -1329,6 +2049,12 @@
             "state": "translated",
             "value": "Get Started"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar"
+          }
         }
       }
     },
@@ -1339,6 +2065,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ground orientation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orientación del suelo"
           }
         }
       }
@@ -1351,6 +2083,12 @@
             "state": "translated",
             "value": "Harvest"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosecha"
+          }
         }
       }
     },
@@ -1361,6 +2099,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Harvest Details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles de la cosecha"
           }
         }
       }
@@ -1373,6 +2117,12 @@
             "state": "translated",
             "value": "Harvest Forecast"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico de cosecha"
+          }
         }
       }
     },
@@ -1383,6 +2133,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Harvest date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de cosecha"
           }
         }
       }
@@ -1395,6 +2151,12 @@
             "state": "translated",
             "value": "Harvest icon"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono de cosecha"
+          }
         }
       }
     },
@@ -1405,6 +2167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Imperial (feet, inches)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imperial (pies, pulgadas)"
           }
         }
       }
@@ -1417,6 +2185,12 @@
             "state": "translated",
             "value": "Import"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar"
+          }
         }
       }
     },
@@ -1427,6 +2201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import garden from file …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar huerto desde un archivo…"
           }
         }
       }
@@ -1439,6 +2219,12 @@
             "state": "translated",
             "value": "Info"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información"
+          }
         }
       }
     },
@@ -1449,6 +2235,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "JSON contents (truncated)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido JSON (truncado)"
           }
         }
       }
@@ -1461,6 +2253,12 @@
             "state": "translated",
             "value": "Journal"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diario"
+          }
         }
       }
     },
@@ -1471,6 +2269,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last Frost"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última helada"
           }
         }
       }
@@ -1483,6 +2287,12 @@
             "state": "translated",
             "value": "Last Spring Frost (MM DD)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última helada de primavera (MM DD)"
+          }
         }
       }
     },
@@ -1493,6 +2303,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last spring frost (e.g. Apr 15)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última helada de primavera (p. ej., 15 abr)"
           }
         }
       }
@@ -1505,6 +2321,12 @@
             "state": "translated",
             "value": "Later this season"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más adelante esta temporada"
+          }
         }
       }
     },
@@ -1515,6 +2337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Layout"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distribución"
           }
         }
       }
@@ -1527,6 +2355,12 @@
             "state": "translated",
             "value": "Legend"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyenda"
+          }
         }
       }
     },
@@ -1537,6 +2371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "LiDAR Capability Check:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobación de capacidad LiDAR:"
           }
         }
       }
@@ -1549,6 +2389,12 @@
             "state": "translated",
             "value": "LiDAR Device"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo LiDAR"
+          }
         }
       }
     },
@@ -1559,6 +2405,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "LiDAR Scan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneo LiDAR"
           }
         }
       }
@@ -1571,6 +2423,12 @@
             "state": "translated",
             "value": "Light"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luz"
+          }
         }
       }
     },
@@ -1581,6 +2439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Light level slider. Adjust from shade to full sun."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control deslizante de nivel de luz. Ajusta desde sombra a sol pleno."
           }
         }
       }
@@ -1593,6 +2457,12 @@
             "state": "translated",
             "value": "Location"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación"
+          }
         }
       }
     },
@@ -1603,6 +2473,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Location (city or ZIP)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación (ciudad o código postal)"
           }
         }
       }
@@ -1615,6 +2491,12 @@
             "state": "translated",
             "value": "Log"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro"
+          }
         }
       }
     },
@@ -1625,6 +2507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log Harvest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar cosecha"
           }
         }
       }
@@ -1637,6 +2525,12 @@
             "state": "translated",
             "value": "Log a new harvest record"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar un nuevo registro de cosecha"
+          }
         }
       }
     },
@@ -1647,6 +2541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Low and high temperature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura mínima y máxima"
           }
         }
       }
@@ -1659,6 +2559,12 @@
             "state": "translated",
             "value": "Make Zone"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear zona"
+          }
         }
       }
     },
@@ -1669,6 +2575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Make Zone from This Scan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear zona desde este escaneo"
           }
         }
       }
@@ -1681,6 +2593,12 @@
             "state": "translated",
             "value": "Manage Gardens"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionar huertos"
+          }
         }
       }
     },
@@ -1691,6 +2609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Map Preview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del mapa"
           }
         }
       }
@@ -1703,6 +2627,12 @@
             "state": "translated",
             "value": "Map drawing canvas"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lienzo de dibujo del mapa"
+          }
         }
       }
     },
@@ -1713,6 +2643,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matched variety!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Variedad coincidente!"
           }
         }
       }
@@ -1725,6 +2661,12 @@
             "state": "translated",
             "value": "Mesh detail"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalle de la malla"
+          }
         }
       }
     },
@@ -1735,6 +2677,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Metric (meters, centimeters)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métrico (metros, centímetros)"
           }
         }
       }
@@ -1747,6 +2695,12 @@
             "state": "translated",
             "value": "Moisture"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humedad"
+          }
         }
       }
     },
@@ -1757,6 +2711,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monitor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitorear"
           }
         }
       }
@@ -1769,6 +2729,12 @@
             "state": "translated",
             "value": "My Gardens"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis huertos"
+          }
         }
       }
     },
@@ -1779,6 +2745,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "My Planted Crops"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis cultivos plantados"
           }
         }
       }
@@ -1791,6 +2763,12 @@
             "state": "translated",
             "value": "Name"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
         }
       }
     },
@@ -1801,6 +2779,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Needs attention"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesita atención"
           }
         }
       }
@@ -1813,6 +2797,12 @@
             "state": "translated",
             "value": "New Garden"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huerto nuevo"
+          }
         }
       }
     },
@@ -1823,6 +2813,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "New Note"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota nueva"
           }
         }
       }
@@ -1835,6 +2831,12 @@
             "state": "translated",
             "value": "New Task"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarea nueva"
+          }
         }
       }
     },
@@ -1845,6 +2847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
           }
         }
       }
@@ -1857,6 +2865,12 @@
             "state": "translated",
             "value": "Next 2 weeks"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas 2 semanas"
+          }
         }
       }
     },
@@ -1867,6 +2881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next steps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos pasos"
           }
         }
       }
@@ -1879,6 +2899,12 @@
             "state": "translated",
             "value": "No 3D mesh for this scan — no scanned cell rose above the ground plane."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin malla 3D para este escaneo: ninguna celda escaneada sobresalió del plano del suelo."
+          }
         }
       }
     },
@@ -1889,6 +2915,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No ads · No paywall · No accounts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin anuncios · Sin pago · Sin cuentas"
           }
         }
       }
@@ -1901,6 +2933,12 @@
             "state": "translated",
             "value": "No compass alignment — this scan was not north-aligned."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin alineación con la brújula: este escaneo no estaba orientado al norte."
+          }
         }
       }
     },
@@ -1911,6 +2949,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No gardens yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay huertos"
           }
         }
       }
@@ -1923,6 +2967,12 @@
             "state": "translated",
             "value": "No gardens yet."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay huertos."
+          }
         }
       }
     },
@@ -1933,6 +2983,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No items."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin elementos."
           }
         }
       }
@@ -1945,6 +3001,12 @@
             "state": "translated",
             "value": "No known conflicts."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conflictos conocidos."
+          }
         }
       }
     },
@@ -1955,6 +3017,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No known hosts planted. Milkweed (monarchs) and fennel (swallowtails) are the big wins."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay plantas hospedadoras conocidas plantadas. La asclepia (monarcas) y el hinojo (mariposas golondrinas) son las grandes victorias."
           }
         }
       }
@@ -1967,6 +3035,12 @@
             "state": "translated",
             "value": "No mapped geometry yet — draw a zone to see it here."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay geometría dibujada: dibuja una zona para verla aquí."
+          }
         }
       }
     },
@@ -1977,6 +3051,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No matching plant found in database."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ninguna planta coincidente en la base de datos."
           }
         }
       }
@@ -1989,6 +3069,12 @@
             "state": "translated",
             "value": "No plantable zones yet. Add a garden bed or raised bed in the Layout tab."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay zonas plantables. Añade un bancal o un huerto elevado en la pestaña Distribución."
+          }
         }
       }
     },
@@ -1999,6 +3085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No planted beds to water yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay bancales plantados que regar."
           }
         }
       }
@@ -2011,6 +3103,12 @@
             "state": "translated",
             "value": "No planted beds yet — place some plants in the Layout editor first."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay bancales plantados: coloca algunas plantas primero en el editor de distribución."
+          }
         }
       }
     },
@@ -2021,6 +3119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No plants in this garden yet — add some to get watering advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay plantas en este huerto: añade algunas para recibir consejos de riego."
           }
         }
       }
@@ -2033,6 +3137,12 @@
             "state": "translated",
             "value": "No plants placed yet."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se han colocado plantas."
+          }
         }
       }
     },
@@ -2043,6 +3153,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No plants placed yet. Tap a zone to plant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se han colocado plantas. Toca una zona para plantar."
           }
         }
       }
@@ -2055,6 +3171,12 @@
             "state": "translated",
             "value": "No scans yet."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay escaneos."
+          }
         }
       }
     },
@@ -2065,6 +3187,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No varieties available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay variedades disponibles"
           }
         }
       }
@@ -2077,6 +3205,12 @@
             "state": "translated",
             "value": "No zones yet. Create a scan or add manually."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay zonas. Crea un escaneo o añádelo manualmente."
+          }
         }
       }
     },
@@ -2087,6 +3221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No zones yet. Start with a scan or add manually."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay zonas. Empieza con un escaneo o añádelo manualmente."
           }
         }
       }
@@ -2099,6 +3239,12 @@
             "state": "translated",
             "value": "Note"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota"
+          }
         }
       }
     },
@@ -2109,6 +3255,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas"
           }
         }
       }
@@ -2121,6 +3273,12 @@
             "state": "translated",
             "value": "Notes (optional)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas (opcional)"
+          }
         }
       }
     },
@@ -2131,6 +3289,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing placed yet — add plants in the Layout editor, or relax the filters."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se ha colocado nada: añade plantas en el editor de distribución o relaja los filtros."
           }
         }
       }
@@ -2143,6 +3307,12 @@
             "state": "translated",
             "value": "Nothing planted yet. Add plants in the Layout tab to see their schedule here."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se ha plantado nada. Añade plantas en la pestaña Distribución para ver su calendario aquí."
+          }
         }
       }
     },
@@ -2153,6 +3323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notification timing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de las notificaciones"
           }
         }
       }
@@ -2165,6 +3341,12 @@
             "state": "translated",
             "value": "Notifications are off for this app. Reminders can't be delivered until you turn them on in the iOS Settings app."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones de esta app están desactivadas. Los recordatorios no se entregarán hasta que las actives en la app Ajustes de iOS."
+          }
         }
       }
     },
@@ -2175,6 +3357,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar"
           }
         }
       }
@@ -2187,6 +3375,12 @@
             "state": "translated",
             "value": "Open Settings"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
         }
       }
     },
@@ -2197,6 +3391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open Settings to allow camera access"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Ajustes para permitir el acceso a la cámara"
           }
         }
       }
@@ -2209,6 +3409,12 @@
             "state": "translated",
             "value": "Open the photo time-lapse timeline"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la línea de tiempo de fotos en time-lapse"
+          }
         }
       }
     },
@@ -2219,6 +3425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens the zone editor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre el editor de zonas"
           }
         }
       }
@@ -2231,6 +3443,12 @@
             "state": "translated",
             "value": "Overdue"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencido"
+          }
         }
       }
     },
@@ -2241,6 +3459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
           }
         }
       }
@@ -2253,6 +3477,12 @@
             "state": "translated",
             "value": "Photo (optional)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto (opcional)"
+          }
         }
       }
     },
@@ -2263,6 +3493,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photo Timeline"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea de tiempo de fotos"
           }
         }
       }
@@ -2275,6 +3511,12 @@
             "state": "translated",
             "value": "Pick a garden to plan its rotation."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un huerto para planificar su rotación."
+          }
         }
       }
     },
@@ -2285,6 +3527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pick a garden to see its bloom calendar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un huerto para ver su calendario de floración."
           }
         }
       }
@@ -2297,6 +3545,12 @@
             "state": "translated",
             "value": "Placement mismatches"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desajustes de ubicación"
+          }
         }
       }
     },
@@ -2308,6 +3562,12 @@
             "state": "translated",
             "value": "Placement, companions, spacing, rotation, and harvest timing."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación, asociación, espaciamiento, rotación y momento de la cosecha."
+          }
         }
       }
     },
@@ -2315,6 +3575,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Plan"
@@ -2330,6 +3596,12 @@
             "state": "translated",
             "value": "Plan Library"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca de planes"
+          }
         }
       }
     },
@@ -2340,6 +3612,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plans"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planes"
           }
         }
       }
@@ -2352,6 +3630,12 @@
             "state": "translated",
             "value": "Plant"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planta"
+          }
         }
       }
     },
@@ -2362,6 +3646,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plant Database"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base de datos de plantas"
           }
         }
       }
@@ -2374,6 +3664,12 @@
             "state": "translated",
             "value": "Plant Library"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca de plantas"
+          }
         }
       }
     },
@@ -2384,6 +3680,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plant Types Harvested"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipos de plantas cosechadas"
           }
         }
       }
@@ -2396,6 +3698,12 @@
             "state": "translated",
             "value": "Plant database unavailable — showing demo varieties. Reinstall or update the app to restore the full list."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base de datos de plantas no disponible: se muestran variedades de demostración. Reinstala o actualiza la app para restaurar la lista completa."
+          }
         }
       }
     },
@@ -2406,6 +3714,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plant name (e.g., 'Tomato Celebrity')"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de la planta (p. ej., «Tomate Celebrity»)"
           }
         }
       }
@@ -2418,6 +3732,12 @@
             "state": "translated",
             "value": "Planted"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantado"
+          }
         }
       }
     },
@@ -2428,6 +3748,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planting Calendar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendario de plantación"
           }
         }
       }
@@ -2440,6 +3766,12 @@
             "state": "translated",
             "value": "Planting Guide"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guía de plantación"
+          }
         }
       }
     },
@@ -2450,6 +3782,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planting Health"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salud de la plantación"
           }
         }
       }
@@ -2462,6 +3800,12 @@
             "state": "translated",
             "value": "Planting Season"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporada de plantación"
+          }
         }
       }
     },
@@ -2472,6 +3816,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planting Window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana de plantación"
           }
         }
       }
@@ -2484,6 +3834,12 @@
             "state": "translated",
             "value": "Plants"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantas"
+          }
         }
       }
     },
@@ -2494,6 +3850,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plants blooming per month (curated bloom data). Tap a month below for details."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantas en flor por mes (datos de floración seleccionados). Toca un mes abajo para ver detalles."
           }
         }
       }
@@ -2506,6 +3868,12 @@
             "state": "translated",
             "value": "Point cloud full. Finishing the scan."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nube de puntos completa. Terminando el escaneo."
+          }
         }
       }
     },
@@ -2516,6 +3884,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pollinator-friendly only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo apto para polinizadores"
           }
         }
       }
@@ -2528,6 +3902,12 @@
             "state": "translated",
             "value": "Pollinators & Blooms"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polinizadores y flores"
+          }
         }
       }
     },
@@ -2538,6 +3918,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Polygon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polígono"
           }
         }
       }
@@ -2550,6 +3936,12 @@
             "state": "translated",
             "value": "Precipitation"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precipitación"
+          }
         }
       }
     },
@@ -2560,6 +3952,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preferences"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferencias"
           }
         }
       }
@@ -2572,6 +3970,12 @@
             "state": "translated",
             "value": "Preserving"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservando"
+          }
         }
       }
     },
@@ -2582,6 +3986,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preview export"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de exportación"
           }
         }
       }
@@ -2594,6 +4004,12 @@
             "state": "translated",
             "value": "Preview mesh failed to build"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo crear la malla de vista previa"
+          }
         }
       }
     },
@@ -2604,6 +4020,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Processing the scan into a map."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesando el escaneo para convertirlo en un mapa."
           }
         }
       }
@@ -2616,6 +4038,12 @@
             "state": "translated",
             "value": "Profile"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil"
+          }
         }
       }
     },
@@ -2626,6 +4054,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rain barrel or deep soak"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barril de lluvia o riego profundo"
           }
         }
       }
@@ -2638,6 +4072,12 @@
             "state": "translated",
             "value": "Ready now — eat it!"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Listo ahora: cómetelo!"
+          }
         }
       }
     },
@@ -2648,6 +4088,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ready. No scan in progress."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo. No hay ningún escaneo en curso."
           }
         }
       }
@@ -2660,6 +4106,12 @@
             "state": "translated",
             "value": "Rectangle"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rectángulo"
+          }
         }
       }
     },
@@ -2670,6 +4122,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Refresh the forecast"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar el pronóstico"
           }
         }
       }
@@ -2682,6 +4140,12 @@
             "state": "translated",
             "value": "Reminders"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorios"
+          }
         }
       }
     },
@@ -2692,6 +4156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
           }
         }
       }
@@ -2704,6 +4174,12 @@
             "state": "translated",
             "value": "Requires a canner — follow tested times and pressures"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere olla a presión: sigue los tiempos y presiones probados"
+          }
         }
       }
     },
@@ -2714,6 +4190,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset App Data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer datos de la app"
           }
         }
       }
@@ -2726,6 +4208,12 @@
             "state": "translated",
             "value": "Reset Everything"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todo"
+          }
         }
       }
     },
@@ -2736,6 +4224,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset zoom and pan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer zoom y desplazamiento"
           }
         }
       }
@@ -2748,6 +4242,12 @@
             "state": "translated",
             "value": "Restore now"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar ahora"
+          }
         }
       }
     },
@@ -2758,6 +4258,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resume Scan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar escaneo"
           }
         }
       }
@@ -2770,6 +4276,12 @@
             "state": "translated",
             "value": "Rotatable 3D view of the scanned terrain."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista 3D rotatoria del terreno escaneado."
+          }
         }
       }
     },
@@ -2780,6 +4292,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rotation Planner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planificador de rotación"
           }
         }
       }
@@ -2792,6 +4310,12 @@
             "state": "translated",
             "value": "Rotation cycle"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclo de rotación"
+          }
         }
       }
     },
@@ -2802,6 +4326,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
           }
         }
       }
@@ -2814,6 +4344,12 @@
             "state": "translated",
             "value": "Save Seed"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar semilla"
+          }
         }
       }
     },
@@ -2824,6 +4360,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar de nuevo"
           }
         }
       }
@@ -2836,6 +4378,12 @@
             "state": "translated",
             "value": "Save this seed to your records"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda esta semilla en tus registros"
+          }
         }
       }
     },
@@ -2846,6 +4394,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved Scan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneo guardado"
           }
         }
       }
@@ -2858,6 +4412,12 @@
             "state": "translated",
             "value": "Saving seed record"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardando registro de semilla"
+          }
         }
       }
     },
@@ -2868,6 +4428,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneo"
           }
         }
       }
@@ -2880,6 +4446,12 @@
             "state": "translated",
             "value": "Scan Again"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear de nuevo"
+          }
         }
       }
     },
@@ -2890,6 +4462,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan Seed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear semilla"
           }
         }
       }
@@ -2902,6 +4480,12 @@
             "state": "translated",
             "value": "Scan Yard"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear patio"
+          }
         }
       }
     },
@@ -2912,6 +4496,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan a seed packet barcode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea el código de barras de un sobre de semillas"
           }
         }
       }
@@ -2924,6 +4514,12 @@
             "state": "translated",
             "value": "Scan garden surface using LiDAR camera"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea la superficie del huerto con la cámara LiDAR"
+          }
         }
       }
     },
@@ -2934,6 +4530,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan paused — return to the app to continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneo en pausa: vuelve a la app para continuar"
           }
         }
       }
@@ -2946,6 +4548,12 @@
             "state": "translated",
             "value": "Scan paused. Return to the app to continue."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneo en pausa. Vuelve a la app para continuar."
+          }
         }
       }
     },
@@ -2956,6 +4564,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan with LiDAR"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear con LiDAR"
           }
         }
       }
@@ -2968,6 +4582,12 @@
             "state": "translated",
             "value": "Scanned ground"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terreno escaneado"
+          }
         }
       }
     },
@@ -2978,6 +4598,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scanned ground map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa del terreno escaneado"
           }
         }
       }
@@ -2990,6 +4616,12 @@
             "state": "translated",
             "value": "Scans"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneos"
+          }
         }
       }
     },
@@ -3000,6 +4632,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scope"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcance"
           }
         }
       }
@@ -3012,6 +4650,12 @@
             "state": "translated",
             "value": "Season History"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de temporadas"
+          }
         }
       }
     },
@@ -3022,6 +4666,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Season Summary"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen de temporada"
           }
         }
       }
@@ -3034,6 +4684,12 @@
             "state": "translated",
             "value": "Season diff"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diferencia de temporada"
+          }
         }
       }
     },
@@ -3044,6 +4700,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seasonal jobs grouped by category — add any with one tap."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabajos de temporada agrupados por categoría: añade cualquiera con un toque."
           }
         }
       }
@@ -3056,6 +4718,12 @@
             "state": "translated",
             "value": "See what's due this week"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver qué vence esta semana"
+          }
         }
       }
     },
@@ -3066,6 +4734,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seed saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semilla guardada"
           }
         }
       }
@@ -3078,6 +4752,12 @@
             "state": "translated",
             "value": "Select"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar"
+          }
         }
       }
     },
@@ -3088,6 +4768,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select Plant (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar planta (opcional)"
           }
         }
       }
@@ -3100,6 +4786,12 @@
             "state": "translated",
             "value": "Select…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar…"
+          }
         }
       }
     },
@@ -3110,6 +4802,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set your location in Settings → Edit Profile so weather and watering plans work."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Establece tu ubicación en Ajustes → Editar perfil para que funcionen el clima y los planes de riego."
           }
         }
       }
@@ -3122,6 +4820,12 @@
             "state": "translated",
             "value": "Settings"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
         }
       }
     },
@@ -3132,6 +4836,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shade"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombra"
           }
         }
       }
@@ -3144,6 +4854,12 @@
             "state": "translated",
             "value": "Share"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
         }
       }
     },
@@ -3154,6 +4870,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share this export file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparte este archivo de exportación"
           }
         }
       }
@@ -3166,6 +4888,12 @@
             "state": "translated",
             "value": "Show again"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar de nuevo"
+          }
         }
       }
     },
@@ -3176,6 +4904,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show blooms for"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar flores de"
           }
         }
       }
@@ -3188,6 +4922,12 @@
             "state": "translated",
             "value": "Show library varieties or my placed plants"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar variedades de la biblioteca o mis plantas colocadas"
+          }
         }
       }
     },
@@ -3198,6 +4938,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show only pollinator-friendly plants"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar solo plantas aptas para polinizadores"
           }
         }
       }
@@ -3210,6 +4956,12 @@
             "state": "translated",
             "value": "Snooze"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posponer"
+          }
         }
       }
     },
@@ -3220,6 +4972,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soil type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de suelo"
           }
         }
       }
@@ -3232,6 +4990,12 @@
             "state": "translated",
             "value": "Sort by"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar por"
+          }
         }
       }
     },
@@ -3242,6 +5006,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sort results"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar resultados"
           }
         }
       }
@@ -3254,6 +5024,12 @@
             "state": "translated",
             "value": "Start Scan"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar escaneo"
+          }
         }
       }
     },
@@ -3264,6 +5040,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start recording notes about your garden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza a registrar notas sobre tu huerto."
           }
         }
       }
@@ -3276,6 +5058,12 @@
             "state": "translated",
             "value": "Stop Scan"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener escaneo"
+          }
         }
       }
     },
@@ -3286,6 +5074,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Storage is unavailable — changes made now won't be saved. Restart the app, and free up device storage or reinstall if this persists."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El almacenamiento no está disponible: los cambios que hagas ahora no se guardarán. Reinicia la app y libera espacio en el dispositivo o reinstálala si el problema persiste."
           }
         }
       }
@@ -3298,6 +5092,12 @@
             "state": "translated",
             "value": "Summary"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
         }
       }
     },
@@ -3308,6 +5108,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sun Requirement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesidad de sol"
           }
         }
       }
@@ -3320,6 +5126,12 @@
             "state": "translated",
             "value": "Surface Zones"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas superficiales"
+          }
         }
       }
     },
@@ -3330,6 +5142,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Surface type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de superficie"
           }
         }
       }
@@ -3342,6 +5160,12 @@
             "state": "translated",
             "value": "Sync"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar"
+          }
         }
       }
     },
@@ -3352,6 +5176,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap Start to begin scanning your garden space"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca Iniciar para empezar a escanear tu espacio de huerto"
           }
         }
       }
@@ -3364,6 +5194,12 @@
             "state": "translated",
             "value": "Tap to place points. In freehand mode, drag to draw. Pinch to zoom."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para colocar puntos. En modo a mano alzada, arrastra para dibujar. Pellizca para acercar."
+          }
         }
       }
     },
@@ -3374,6 +5210,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Task Details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles de la tarea"
           }
         }
       }
@@ -3386,6 +5228,12 @@
             "state": "translated",
             "value": "Task title"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título de la tarea"
+          }
         }
       }
     },
@@ -3396,6 +5244,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tasks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas"
           }
         }
       }
@@ -3408,6 +5262,12 @@
             "state": "translated",
             "value": "The bundled plant database didn't load — showing a small demo set. Reinstall the app or contact support if this persists."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La base de datos de plantas incorporada no se cargó: se muestra un conjunto pequeño de demostración. Reinstala la app o contacta con soporte si el problema persiste."
+          }
         }
       }
     },
@@ -3418,6 +5278,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The classic cycle: legumes fix nitrogen → heavy feeders (brassicas, greens) spend it → fruiting crops (tomato, corn, squash) are hungriest → roots & alliums clean up light. Repeat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ciclo clásico: las leguminosas fijan nitrógeno → los grandes consumidores (brásicas, verduras) lo gastan → los cultivos fructíferos (tomate, maíz, calabaza) son los más hambrientos → las raíces y las aliáceas limpian la luz. Repite."
           }
         }
       }
@@ -3430,6 +5296,12 @@
             "state": "translated",
             "value": "The sync engine fell back to local-only storage (CloudKit schema issue). Your data is safe on this device and will sync once this is fixed."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El motor de sincronización volvió al almacenamiento local (problema con el esquema de CloudKit). Tus datos están seguros en este dispositivo y se sincronizarán cuando se corrija."
+          }
         }
       }
     },
@@ -3440,6 +5312,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This Season"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta temporada"
           }
         }
       }
@@ -3452,6 +5330,12 @@
             "state": "translated",
             "value": "This affects all measurements throughout the app."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto afecta a todas las medidas de toda la app."
+          }
         }
       }
     },
@@ -3462,6 +5346,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto no se puede deshacer."
           }
         }
       }
@@ -3474,6 +5364,12 @@
             "state": "translated",
             "value": "This garden will be your default. You can create additional gardens later."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este huerto será tu predeterminado. Puedes crear huertos adicionales más tarde."
+          }
         }
       }
     },
@@ -3484,6 +5380,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This removes its zones, plants, tasks, and history. This cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto elimina sus zonas, plantas, tareas e historial. No se puede deshacer."
           }
         }
       }
@@ -3496,6 +5398,12 @@
             "state": "translated",
             "value": "This scan has no saved geometry to display."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este escaneo no tiene geometría guardada que mostrar."
+          }
         }
       }
     },
@@ -3506,6 +5414,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This season:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta temporada:"
           }
         }
       }
@@ -3518,6 +5432,12 @@
             "state": "translated",
             "value": "This week"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana"
+          }
         }
       }
     },
@@ -3528,6 +5448,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This will delete all gardens, zones, plantings, and records. This cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto eliminará todos los huertos, zonas, plantaciones y registros. No se puede deshacer."
           }
         }
       }
@@ -3540,6 +5466,12 @@
             "state": "translated",
             "value": "Tip: lower screen brightness to save more battery."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consejo: reduce el brillo de la pantalla para ahorrar más batería."
+          }
         }
       }
     },
@@ -3550,6 +5482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
           }
         }
       }
@@ -3562,6 +5500,12 @@
             "state": "translated",
             "value": "Top Harvested"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más cosechado"
+          }
         }
       }
     },
@@ -3572,6 +5516,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total Records"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros totales"
           }
         }
       }
@@ -3584,6 +5534,12 @@
             "state": "translated",
             "value": "Total Yield"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendimiento total"
+          }
         }
       }
     },
@@ -3594,6 +5550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Track"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguimiento"
           }
         }
       }
@@ -3606,6 +5568,12 @@
             "state": "translated",
             "value": "Track Season"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir la temporada"
+          }
         }
       }
     },
@@ -3616,6 +5584,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Try a different word, or clear the category filter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba con otra palabra o borra el filtro de categoría."
           }
         }
       }
@@ -3628,6 +5602,12 @@
             "state": "translated",
             "value": "Try: "
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba: "
+          }
         }
       }
     },
@@ -3638,6 +5618,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "USDA Growing Zone (1-10)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona de cultivo USDA (1-10)"
           }
         }
       }
@@ -3650,6 +5636,12 @@
             "state": "translated",
             "value": "USDA Zone"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona USDA"
+          }
         }
       }
     },
@@ -3660,6 +5652,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "USDA zone (e.g. 5 or 5b)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona USDA (p. ej., 5 o 5b)"
           }
         }
       }
@@ -3672,6 +5670,12 @@
             "state": "translated",
             "value": "Undo"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
         }
       }
     },
@@ -3682,6 +5686,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Units"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidades"
           }
         }
       }
@@ -3694,6 +5704,12 @@
             "state": "translated",
             "value": "Unknown Product"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Producto desconocido"
+          }
         }
       }
     },
@@ -3704,6 +5720,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upcoming"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas"
           }
         }
       }
@@ -3716,6 +5738,12 @@
             "state": "translated",
             "value": "Use the buttons below to start, stop, or resume scanning."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa los botones de abajo para iniciar, detener o reanudar el escaneo."
+          }
         }
       }
     },
@@ -3726,6 +5754,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verdicts combine each bed's wetness setting, its plants' water needs, and the forecast. Drip-line estimates come from your bed geometry."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los veredictos combinan el ajuste de humedad de cada bancal, las necesidades de agua de sus plantas y el pronóstico. Las estimaciones de línea de goteo proceden de la geometría de tus bancales."
           }
         }
       }
@@ -3738,6 +5772,12 @@
             "state": "translated",
             "value": "Version"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
+          }
         }
       }
     },
@@ -3748,6 +5788,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "View"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista"
           }
         }
       }
@@ -3760,6 +5806,12 @@
             "state": "translated",
             "value": "Water Needs"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesidades de agua"
+          }
         }
       }
     },
@@ -3770,6 +5822,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Watering"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riego"
           }
         }
       }
@@ -3782,6 +5840,12 @@
             "state": "translated",
             "value": "Watering Plan"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan de riego"
+          }
         }
       }
     },
@@ -3792,6 +5856,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Watering advice icon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono de consejo de riego"
           }
         }
       }
@@ -3804,6 +5874,12 @@
             "state": "translated",
             "value": "Weather"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clima"
+          }
         }
       }
     },
@@ -3814,6 +5890,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weather year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año meteorológico"
           }
         }
       }
@@ -3826,6 +5908,12 @@
             "state": "translated",
             "value": "Welcome"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenido"
+          }
         }
       }
     },
@@ -3836,6 +5924,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wetness"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humedad"
           }
         }
       }
@@ -3848,6 +5942,12 @@
             "state": "translated",
             "value": "What's in the plan"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué incluye el plan"
+          }
         }
       }
     },
@@ -3858,6 +5958,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wind exposure"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposición al viento"
           }
         }
       }
@@ -3870,6 +5976,12 @@
             "state": "translated",
             "value": "Wind speed"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad del viento"
+          }
         }
       }
     },
@@ -3880,6 +5992,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Worth knowing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vale la pena saberlo"
           }
         }
       }
@@ -3892,6 +6010,12 @@
             "state": "translated",
             "value": "Your First Garden"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu primer huerto"
+          }
         }
       }
     },
@@ -3902,6 +6026,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your USDA zone determines planting dates for all your crops. Enter it yourself — we don't auto-look up your zone from a city or ZIP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu zona USDA determina las fechas de plantación de todos tus cultivos. Introdúcela tú mismo: no buscamos automáticamente tu zona a partir de una ciudad o código postal."
           }
         }
       }
@@ -3914,6 +6044,12 @@
             "state": "translated",
             "value": "Zone"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona"
+          }
         }
       }
     },
@@ -3924,6 +6060,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zone Details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles de la zona"
           }
         }
       }
@@ -3936,6 +6078,12 @@
             "state": "translated",
             "value": "Zone light/wetness unknown — check manually."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luz/humedad de la zona desconocidas: compruébalo manualmente."
+          }
         }
       }
     },
@@ -3946,6 +6094,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zone name (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de la zona (opcional)"
           }
         }
       }
@@ -3958,6 +6112,12 @@
             "state": "translated",
             "value": "Zones"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas"
+          }
         }
       }
     },
@@ -3968,6 +6128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zones are drawn to scale. Warnings on plant dots mean a light/wetness mismatch — tap the zone row to adjust."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las zonas se dibujan a escala. Las advertencias en los puntos de plantas indican un desajuste de luz/humedad: toca la fila de la zona para ajustarla."
           }
         }
       }
@@ -3980,6 +6146,12 @@
             "state": "translated",
             "value": "Zones created from this scan are kept."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las zonas creadas desde este escaneo se conservan."
+          }
         }
       }
     },
@@ -3990,6 +6162,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom and pan controls"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controles de zoom y desplazamiento"
           }
         }
       }
@@ -4002,6 +6180,12 @@
             "state": "translated",
             "value": "Zoom in"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acercar"
+          }
         }
       }
     },
@@ -4012,6 +6196,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alejar"
           }
         }
       }
@@ -4024,6 +6214,12 @@
             "state": "translated",
             "value": "iCloud sync is off — changes stay on this device only."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sincronización con iCloud está desactivada: los cambios se quedan solo en este dispositivo."
+          }
         }
       }
     },
@@ -4035,6 +6231,12 @@
             "state": "translated",
             "value": "over an hour old — pull to refresh"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hace más de una hora: tira para actualizar"
+          }
         }
       }
     },
@@ -4042,6 +6244,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "·"
@@ -4057,6 +6265,12 @@
             "state": "translated",
             "value": "— None —"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— Ninguno —"
+          }
         }
       }
     },
@@ -4067,6 +6281,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Start reminders” is how many days before each task it becomes actionable; “Schedule ahead” is how far into the future notifications are pre-loaded. Both are recomputed on every daily poll."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Iniciar recordatorios» indica cuántos días antes de cada tarea se vuelve accionable; «Programar con antelación» indica hasta cuánto en el futuro se precargan las notificaciones. Ambos se recalculan en cada consulta diaria."
           }
         }
       }
@@ -4079,6 +6299,12 @@
             "state": "translated",
             "value": "⚠️ Point cloud full — finishing scan"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ Nube de puntos completa: terminando el escaneo"
+          }
         }
       }
     },
@@ -4090,6 +6316,12 @@
             "state": "translated",
             "value": "📸 Scanning..."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "📸 Escaneando…"
+          }
         }
       }
     },
@@ -4100,6 +6332,420 @@
           "stringUnit": {
             "state": "translated",
             "value": "🔍 Processing..."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Procesando…"
+          }
+        }
+      }
+    },
+    "Frost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frost"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helada"
+          }
+        }
+      }
+    },
+    "All Tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Tasks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las tareas"
+          }
+        }
+      }
+    },
+    "Mark task as completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark task as completed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar tarea como completada"
+          }
+        }
+      }
+    },
+    "Mark task as not completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark task as not completed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar tarea como no completada"
+          }
+        }
+      }
+    },
+    "Task completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task completed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarea completada"
+          }
+        }
+      }
+    },
+    "Task not completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task not completed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarea sin completar"
+          }
+        }
+      }
+    },
+    "Edit Scan Boundary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Scan Boundary"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar límite del escaneo"
+          }
+        }
+      }
+    },
+    "Boundary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boundary"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite"
+          }
+        }
+      }
+    },
+    "Vertices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertices"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vértices"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        }
+      }
+    },
+    "Health recommendations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health recommendations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomendaciones de salud"
+          }
+        }
+      }
+    },
+    "Coming up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas"
+          }
+        }
+      }
+    },
+    "Jump to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump to"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir a"
+          }
+        }
+      }
+    },
+    "Create a garden and Today will show what needs you — overdue tasks, frost risk, and harvests ready to pick.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a garden and Today will show what needs you — overdue tasks, frost risk, and harvests ready to pick."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un huerto y Hoy te mostrará lo que te necesita: tareas vencidas, riesgo de helada y cosechas listas para recoger."
+          }
+        }
+      }
+    },
+    "No forecast yet — it refreshes when you open Weather or Reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No forecast yet — it refreshes when you open Weather or Reminders."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay pronóstico: se actualiza cuando abres Clima o Recordatorios."
+          }
+        }
+      }
+    },
+    "Needs you now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs you now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te necesita ahora"
+          }
+        }
+      }
+    },
+    "Tap a circle to complete a task.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a circle to complete a task."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca un círculo para completar una tarea."
+          }
+        }
+      }
+    },
+    "Sow, harden off, and transplant dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sow, harden off, and transplant dates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechas de siembra, endurecimiento y trasplante"
+          }
+        }
+      }
+    },
+    "Per-bed verdicts — add urgent beds as tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per-bed verdicts — add urgent beds as tasks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veredictos por bancal: añade los urgentes como tareas"
+          }
+        }
+      }
+    },
+    "Weekly list and common-task library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly list and common-task library"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista semanal y biblioteca de tareas habituales"
+          }
+        }
+      }
+    },
+    "This shape has no area — move a vertex so the boundary encloses ground.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This shape has no area — move a vertex so the boundary encloses ground."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta forma no tiene superficie: mueve un vértice para que el límite encierre terreno."
+          }
+        }
+      }
+    },
+    "Scan boundary editor canvas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan boundary editor canvas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lienzo del editor de límites del escaneo"
+          }
+        }
+      }
+    },
+    "Drag a vertex to move it, or tap an edge to add a vertex.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a vertex to move it, or tap an edge to add a vertex."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra un vértice para moverlo o toca un borde para añadir un vértice."
+          }
+        }
+      }
+    },
+    "Area": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superficie"
           }
         }
       }

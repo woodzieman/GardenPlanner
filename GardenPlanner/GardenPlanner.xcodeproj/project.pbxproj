@@ -133,6 +133,11 @@
 		875FB95C1581C5FD51884429 /* ScanPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752F892C45A5EAC79C6E4300 /* ScanPipelineTests.swift */; };
 		3009EF5BBCB9AF9CACB1FEFE /* GardenMapMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA033A04DD62F4739039DBA /* GardenMapMath.swift */; };
 		0215881BD6AC02BE23772828 /* PointCloudCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B97EFA64180A3D337725AF5 /* PointCloudCollector.swift */; };
+		579CD8A2F00C182FFD3F8142 /* TodayService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B24516B002CD81B7FC3147A /* TodayService.swift */; };
+		3258D137B4958F0339868AD0 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72F156B13BF60C070483D30F /* TodayView.swift */; };
+		3D90E1922A481C445CAE58F2 /* TodayServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B09C284B48B8DA4A06EAD13 /* TodayServiceTests.swift */; };
+		16CC5DEEDE329497C8FED0DE /* ScanBoundaryEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6509D32DAC83E3D17F806AA /* ScanBoundaryEditorView.swift */; };
+		63DB77223F298FC9AC28262C /* ScanBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379F83A52F7BB9834E2ADCA9 /* ScanBoundaryTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -275,6 +280,11 @@
 		752F892C45A5EAC79C6E4300 /* ScanPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanPipelineTests.swift; sourceTree = "<group>"; };
 		CCA033A04DD62F4739039DBA /* GardenMapMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GardenMapMath.swift; sourceTree = "<group>"; };
 		2B97EFA64180A3D337725AF5 /* PointCloudCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointCloudCollector.swift; sourceTree = "<group>"; };
+		3B24516B002CD81B7FC3147A /* TodayService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayService.swift; sourceTree = "<group>"; };
+		72F156B13BF60C070483D30F /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		9B09C284B48B8DA4A06EAD13 /* TodayServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayServiceTests.swift; sourceTree = "<group>"; };
+		E6509D32DAC83E3D17F806AA /* ScanBoundaryEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanBoundaryEditorView.swift; sourceTree = "<group>"; };
+		379F83A52F7BB9834E2ADCA9 /* ScanBoundaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanBoundaryTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -306,6 +316,7 @@
 				52635E3274AA42D2BC66338766E4C5FA /* ReminderFrostMath.swift */,
 				44725CFDE2DF49B1BEE9F3EE4943BF0B /* ReminderModels.swift */,
 				D06232B4CF5C44C293BD29CF733BF274 /* ScanZoneFactory.swift */,
+				3B24516B002CD81B7FC3147A /* TodayService.swift */,
 				DE6572B11D6044ACA3EE9D64CE35056F /* PreservationRecipeStorage.swift */,
 				06E320F473AB4D72A93A02072DE043D1 /* PreservationRecipeDrying.swift */,
 				353C1AE9CA2643D79D750387A796EA9C /* PreservationRecipeFerments.swift */,
@@ -362,6 +373,8 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				183F53C43D874C4392F0BCE69C37AB08 /* ScanGeometryPreview.swift */,
 				FFAE6AEF574640C8A76CEF5F3D757297 /* ScannedGroundCard.swift */,
 				348F5668DC014B82B2879AA48CFD8E8A /* ScanDetailView.swift */,
+				E6509D32DAC83E3D17F806AA /* ScanBoundaryEditorView.swift */,
+				72F156B13BF60C070483D30F /* TodayView.swift */,
 				aa2cc26916b695b8e3c96d47 /* HarvestView.swift */,
 				16053c234bfffd6950c1a64e /* JournalView.swift */,
 				99f1b13649cdfc6234b460b7 /* LayoutEditorView.swift */,
@@ -416,6 +429,8 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 			children = (
 				8329ADB48F144FB0809B75BC8B4B6F2C /* ImprovementsTests.swift */,
 				10CCF28F2F104B5E8BFF0FBD91E2AA89 /* ScanZoneTests.swift */,
+				379F83A52F7BB9834E2ADCA9 /* ScanBoundaryTests.swift */,
+				9B09C284B48B8DA4A06EAD13 /* TodayServiceTests.swift */,
 				3396A1EC0565B5FAF2A17D33 /* FrostDateServiceTests.swift */,
 				9C8FBF58AB0D560151F6C03B /* GardenExportTests.swift */,
 				754F7085BAA0506777BB4AC4 /* GeometryTests.swift */,
@@ -597,7 +612,10 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				65381AE7164B43E2BF936EEAAFBF3741 /* ScanGeometryPreview.swift in Sources */,
 				24DB7C8261DF4AC3A1EFDB6B2A9529B7 /* ScannedGroundCard.swift in Sources */,
 				A3419ED6CCE44197B2D2382C1E19B887 /* ScanDetailView.swift in Sources */,
+				16CC5DEEDE329497C8FED0DE /* ScanBoundaryEditorView.swift in Sources */,
+				3258D137B4958F0339868AD0 /* TodayView.swift in Sources */,
 				FD492C60A1DD451DB07BB420E538AA98 /* ScanZoneFactory.swift in Sources */,
+				579CD8A2F00C182FFD3F8142 /* TodayService.swift in Sources */,
 				4BB6E42DA25049A6BBA537A3AD742B93 /* PreservationRecipeStorage.swift in Sources */,
 				F143E25798AB44E2B0575F2E9682F27E /* PreservationRecipeDrying.swift in Sources */,
 				8F50A6496A634D759826D1854E5A4664 /* PreservationRecipeFerments.swift in Sources */,
@@ -688,6 +706,8 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 			files = (
 				1F70F97A92F24D8BBF968DE1ECAAAA90 /* ImprovementsTests.swift in Sources */,
 				DF547C07DDA34658ABFF644AA45EE5DD /* ScanZoneTests.swift in Sources */,
+				63DB77223F298FC9AC28262C /* ScanBoundaryTests.swift in Sources */,
+				3D90E1922A481C445CAE58F2 /* TodayServiceTests.swift in Sources */,
 				AD3949A05BD810DDA84165EB /* GardenMapExporterTests.swift in Sources */,
 				B80039CD3E146FCBBFC7668F /* PreservationLibraryTests.swift in Sources */,
 				A60B25983863C5A67C03AFDD /* TaskLibraryTests.swift in Sources */,
@@ -763,7 +783,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -831,14 +851,14 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlanner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.9;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 			};
@@ -902,14 +922,14 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlanner;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.9;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -963,7 +983,7 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -984,13 +1004,13 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 2LFBN27WK8;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlannerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.9;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GardenPlanner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GardenPlanner";
 			};
@@ -1007,13 +1027,13 @@ d0b9e8547f98fa0db958464c /* DeviceDiagnostics.swift */,
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 2LFBN27WK8;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.josephwoods.GardenPlannerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.9;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GardenPlanner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GardenPlanner";
 				VALIDATE_PRODUCT = YES;

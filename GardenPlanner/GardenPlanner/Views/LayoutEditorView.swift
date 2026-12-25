@@ -21,6 +21,9 @@ struct LayoutEditorView: View {
     @State private var showingScanner = false
     @State private var shareURL: URL?
 
+    // G-2: map thumbnail grows with Dynamic Type instead of clipping.
+    @ScaledMetric(relativeTo: .body) private var thumbnailHeight: CGFloat = 150
+
     /// Garden currently being edited — follows the shared selection (GUI #1)
     /// and falls back to the first garden.
     private var currentGarden: Garden? {
@@ -50,7 +53,7 @@ struct LayoutEditorView: View {
             // the exporter's world-space mapping.
             Section("Map Preview") {
                 GardenMapThumbnail(garden: garden)
-                    .frame(height: 150)
+                    .frame(height: thumbnailHeight)
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
                 Text("Zones are drawn to scale. Warnings on plant dots mean a light/wetness mismatch — tap the zone row to adjust.")
                     .font(.caption2)

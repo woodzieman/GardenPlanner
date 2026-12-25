@@ -1,10 +1,11 @@
 # Garden Planner — TODO
 
-> **Updated 2026-12-24.**
+> **Updated 2026-12-25.**
 >
-> **✅ Suite is green: 295 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
-> (iPhone 18 Pro simulator, Xcode 27.2; unsigned `CI_UNSIGNED` path and signed
-> build both verified). 16 test files. Current release is **2.4.2 / build 16**
+> **✅ Suite is green: 315 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+> (iPhone 18 Pro simulator, Xcode 27.3, iOS 26 floor / Swift 6; unsigned
+> `CI_UNSIGNED` path verified). 18 test files. Current release is **2.4.2 / build 16**
+> (the iOS 26 / Swift 6 migration and §5 backlog below are unreleased).
 > (uploaded to App Store Connect/TestFlight on 2026-12-24; ASC state `VALID`).
 > Build 16 includes the live capture preview/distance film and the prior
 > scan-pipeline and release fixes. Physical LiDAR validation remains pending.
@@ -113,11 +114,45 @@ reminders feature, accessibility / `@Observable` / collector migrations.
 
 ## 4. Open (not blocked)
 
-1. **Broader SwiftFormat style normalization** (optional; CI now checks
-   trailing whitespace with pinned SwiftFormat 0.58.7).
-2. **Translations** for `Localizable.xcstrings` beyond English.
+1. **Full-tree SwiftFormat style normalization** (scoped done 2026-12-25:
+   `.swiftformat` config for Swift 6, CI lint moved to `--swift-version 6.0`;
+   a whole-tree reformat is still deferred — see `.swiftformat`).
+2. **Translations:** Spanish added 2026-12-25 (373/373 catalog keys).
+   Run Xcode string extraction once to pick up the new Today / boundary-editor
+   literals, then translate those.
 3. **GitHub push** remains separate from the App Store Connect upload; push the
-   release commits if you want CI to see them.
+   release commits if you want CI to see them. The iOS 26 / Swift 6 + backlog
+   changes are likewise uncommitted pending review.
+
+## 5. Improvement backlog — 2026-12-24
+
+The 50-item GUI/app brainstorm is now tracked here. The first implementation
+batch is small and verifiable:
+
+- [x] Add a reload action to `PlantDatabaseDegradedBanner`; reload clears the
+  session cache and reports whether the full database recovered.
+- [x] Make the Plan Library empty state actionable with a **Create Garden**
+  sheet instead of a dead-end message.
+
+Next backlog items — completed 2026-12-25 (iOS 26 / Swift 6, 315 tests green):
+
+- [x] Dynamic Type and VoiceOver pass over fixed-size charts and custom drawing.
+  `@ScaledMetric` on the scan/mesh/map canvases and manual-editor canvas,
+  GeometryReader-sized scanner aim frame; canvases already expose
+  `accessibilityLabel`/`accessibilityValue` summaries.
+- [x] Today dashboard (`TodayView` + pure `TodayService`): overdue/due-today
+  tasks, frost risk from the cached forecast, harvest readiness, health
+  recommendations, and upcoming tasks. First tab; offline, no fetch on load.
+- [x] Garden-health recommendations (`GardenHealthService.recommendations`,
+  surfaced in Planting Health and Today) and per-bed watering reminders
+  (urgent beds → deduplicated due-today tasks from `WateringPlanView`).
+- [x] Edit scan boundaries before converting (`ScanBoundaryEditorView`:
+  drag vertices, tap edges to insert, vertex steppers; `ScanZoneFactory`
+  boundary helpers + edited-boundary `createZone`).
+- [x] Remaining GUI/feature items from the 2026-12-24 brainstorm that were
+  tractable offline: Spanish localization (373/373), SwiftFormat config +
+  CI Swift 6, deployment floor iOS 26 / Swift 6 language mode. The
+  device-only items (LiDAR pass, VoiceOver human pass) stay in §2.
 
 ## Closed in sessions 1–4 (pointers)
 

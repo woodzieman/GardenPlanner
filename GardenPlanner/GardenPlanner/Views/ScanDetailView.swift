@@ -21,6 +21,10 @@ struct ScanDetailView: View {
     @State private var mode: Mode = .mesh3D
     @State private var showDeleteConfirm = false
     @State private var zoneMessage: String?
+    @State private var showingBoundaryEditor = false
+
+    // G-2: mesh height grows with Dynamic Type instead of clipping.
+    @ScaledMetric(relativeTo: .body) private var meshHeight: CGFloat = 240
 
     enum Mode: String, CaseIterable, Identifiable {
         case mesh3D = "3D mesh"
@@ -85,7 +89,7 @@ struct ScanDetailView: View {
                     case .mesh3D:
                         if let mesh {
                             ScanMeshPreview(mesh: mesh)
-                                .frame(height: 240)
+                                .frame(height: meshHeight)
                                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         } else {
                             Text("No 3D mesh for this scan — no scanned cell rose above the ground plane.")
@@ -123,7 +127,13 @@ struct ScanDetailView: View {
                         Label("Make Zone from This Scan", systemImage: "square.grid.2x2")
                     }
                     .disabled(!hasGeometry)
-                    Text("Creates an editable zone from the scan boundary, sized in real meters.")
+                    Button {
+                        showingBoundaryEditor = true
+                    } label: {
+                        Label("Edit Boundary & Make Zone", systemImage: "pencil.ruler")
+                    }
+                    .disabled(!hasGeometry)
+                    Text("Creates an editable zone from the scan boundary, sized in real meters. Edit first to trim stray corners before converting.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -138,6 +148,13 @@ struct ScanDetailView: View {
         }
         .navigationTitle("Saved Scan")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showingBoundaryEditor, onDismiss: {
+            if ScanZoneFactory.zoneExists(for: scan, in: garden) {
+                zoneMessage = "Zone created — find it in the Layout tab."
+            }
+        }) {
+            ScanBoundaryEditorView(scan: scan, garden: garden)
+        }
         .confirmationDialog("Delete this scan?", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) {
                 modelContext.delete(scan)

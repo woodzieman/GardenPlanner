@@ -7,7 +7,10 @@ import SwiftData
 ///
 /// Complements WeatherView's per-plant advice with a "walk the beds" checklist.
 struct WateringPlanView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Garden.name) private var gardens: [Garden]
+    @Query private var existingTasks: [TaskItem]
+    @State private var wateringTaskMessage: String?
     @State private var selectedGardenID: UUID?
     @State private var forecast: [WeatherService.Forecast] = []
     @State private var isLoading = false
@@ -86,6 +89,20 @@ struct WateringPlanView: View {
 
                             ForEach(plans) { plan in
                                 zoneRow(plan)
+                            }
+
+                            let urgent = plans.filter { $0.level == .urgent }
+                            if !urgent.isEmpty {
+                                Button {
+                                    addUrgentBedsAsTasks(for: urgent)
+                                } label: {
+                                    Label("Add \(urgent.count) urgent bed(s) as tasks", systemImage: "checkmark.circle")
+                                }
+                                if let wateringTaskMessage {
+                                    Text(wateringTaskMessage)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
 
                             Section {
@@ -183,6 +200,28 @@ struct WateringPlanView: View {
         case .skip: return "No watering needed"
         case .normal: return "Normal watering"
         case .urgent: return "Urgent — water today"
+        }
+    }
+
+    /// Persist one due-today task per urgent bed, skipping beds that
+    /// already have an incomplete task for today (refresh-safe).
+    @MainActor
+    private func addUrgentBedsAsTasks(for urgent: [ZoneWateringPlan]) {
+        let candidates = urgent.map { plan in
+            TaskItem(title: "Water \(plan.zoneName)", dueDate: Calendar.current.startOfDay(for: Date()), isManual: true)
+        }
+        let fresh = WateringPlanService.newWateringTasks(existing: existingTasks, candidates: candidates)
+        guard !fresh.isEmpty else {
+            wateringTaskMessage = "Urgent beds already have tasks for today."
+            return
+        }
+        fresh.forEach { modelContext.insert($0) }
+        do {
+            try modelContext.save()
+            wateringTaskMessage = "Added \(fresh.count) watering task(s) for today."
+        } catch {
+            fresh.forEach { modelContext.delete($0) }
+            wateringTaskMessage = "Couldn't save the tasks: \(error.localizedDescription)"
         }
     }
 

@@ -123,9 +123,71 @@ struct GardenHealthService {
 
     // MARK: - Garden adapter
 
-    /// Build the full report for a garden. Uses the bundled variety database
-    /// to fill gaps when an instance has no linked variety.
-    static func report(for garden: Garden) -> Report {
+    /// Actionable follow-ups for a health report's inputs, one per problem
+    /// class. Pure over `Inputs` (like `score`), so the Today dashboard and
+    /// Planting Health can show the *next step*, not just the penalty.
+    struct Recommendation: Identifiable {
+        let id = UUID()
+        let title: String
+        let detail: String
+        let systemImage: String
+        /// True when the fix is urgent (harvests rotting / frost exposure),
+        /// false when it's a tidy-up (rotation, spacing).
+        let isUrgent: Bool
+    }
+
+    static func recommendations(from inputs: Inputs) -> [Recommendation] {
+        var out: [Recommendation] = []
+        if !inputs.mismatches.isEmpty {
+            let names = inputs.mismatches.prefix(3).map(\.name).joined(separator: ", ")
+            out.append(Recommendation(
+                title: "Move \(inputs.mismatches.count) plant(s) to a matching bed",
+                detail: "\(names) \(inputs.mismatches.count == 1 ? "is" : "are") in a zone whose light or wetness doesn't match what it wants. Edit the zone's light/wetness, or move the plant.",
+                systemImage: "sun.max",
+                isUrgent: false
+            ))
+        }
+        if !inputs.companionConflicts.isEmpty {
+            let pairs = inputs.companionConflicts.prefix(3).map { "\($0.a) + \($0.b)" }.joined(separator: ", ")
+            out.append(Recommendation(
+                title: "Separate \(inputs.companionConflicts.count) conflicting pair(s)",
+                detail: "\(pairs) don't grow well together. Space them into different beds next season, or swap one out.",
+                systemImage: "leaf",
+                isUrgent: false
+            ))
+        }
+        if !inputs.crowdedZones.isEmpty {
+            let zones = inputs.crowdedZones.map(\.zone).joined(separator: ", ")
+            out.append(Recommendation(
+                title: "Thin out \(inputs.crowdedZones.count) overcrowded bed(s)",
+                detail: "\(zones) exceed their spacing budget — plants will shade and compete. Remove the weakest seedlings or split the row.",
+                systemImage: "arrow.up.left.and.arrow.down.right",
+                isUrgent: false
+            ))
+        }
+        if !inputs.rotationRepeats.isEmpty {
+            out.append(Recommendation(
+                title: "Rotate \(inputs.rotationRepeats.count) repeated crop(s) next season",
+                detail: "\(inputs.rotationRepeats.prefix(3).map(\.plant).joined(separator: ", ")) grew in the same bed last year. See the Rotation Planner for a different family for that bed.",
+                systemImage: "arrow.triangle.2.circlepath",
+                isUrgent: false
+            ))
+        }
+        if !inputs.overdueHarvests.isEmpty {
+            let longest = inputs.overdueHarvests.map(\.daysOver).max() ?? 0
+            out.append(Recommendation(
+                title: "Harvest \(inputs.overdueHarvests.count) overdue crop(s) now",
+                detail: "The longest-waiting has been ready \(longest) day(s). Pick, preserve, or share — quality drops fast past the window.",
+                systemImage: "fork.knife",
+                isUrgent: true
+            ))
+        }
+        return out
+    }
+
+    /// Build the health inputs for a garden. Uses the bundled variety
+    /// database to fill gaps when an instance has no linked variety.
+    static func inputs(for garden: Garden) -> Inputs {
         var inputs = Inputs()
         let active = (garden.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
         let db = PlantDatabaseService.shared.loadVarietiesSync()
@@ -191,6 +253,14 @@ struct GardenHealthService {
             ))
         }
 
-        return score(inputs)
+        return inputs
+    }
+
+    static func report(for garden: Garden) -> Report {
+        score(inputs(for: garden))
+    }
+
+    static func recommendations(for garden: Garden) -> [Recommendation] {
+        recommendations(from: inputs(for: garden))
     }
 }
