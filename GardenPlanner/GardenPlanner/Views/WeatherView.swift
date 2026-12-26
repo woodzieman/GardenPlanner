@@ -1,6 +1,6 @@
-import SwiftUI
-import SwiftData
 import CoreLocation
+import SwiftData
+import SwiftUI
 
 /// Weather view — 7-day forecast with frost alerts and planting window info.
 /// Uses Open-Meteo API (free, keyless) — no server required.
@@ -76,7 +76,7 @@ struct WeatherView: View {
                 }
             }
 
-            if let error = error {
+            if let error {
                 Section {
                     Label(error, systemImage: "wifi.exclamationmark")
                         .font(.caption)
@@ -133,8 +133,10 @@ struct WeatherView: View {
                     .foregroundStyle(.orange)
                     .font(.caption)
                     .accessibilityHidden(true)
-                Text("\(String(format: "%.0f", forecast.temperature))° / \(String(format: "%.0f", forecast.temperatureMax))°C")
-                    .font(.body)
+                Text(
+                    "\(String(format: "%.0f", forecast.temperature))° / \(String(format: "%.0f", forecast.temperatureMax))°C"
+                )
+                .font(.body)
             }
             // GUI #12: minWidth instead of a fixed width so large Dynamic Type
             // text can expand the temperature column instead of clipping.
@@ -205,7 +207,8 @@ struct WeatherView: View {
               let profile = garden.profile,
               let location = profile.location,
               !location.isEmpty,
-              location.lowercased() != "auto" else {
+              location.lowercased() != "auto"
+        else {
             error = "Add your city or ZIP in Settings → Edit Profile to get local weather."
             return
         }
@@ -243,9 +246,11 @@ struct AlertRow: View {
                     .font(.body)
                     .fontWeight(.medium)
 
-                Text("Low: \(String(format: "%.0f", alert.minTemperature))°C on \(alert.alertDate.formatted(.dateTime.month(.abbreviated).day().year()))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "Low: \(String(format: "%.0f", alert.minTemperature))°C on \(alert.alertDate.formatted(.dateTime.month(.abbreviated).day().year()))"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
         }
     }
@@ -276,9 +281,9 @@ struct WateringAdviceRow: View {
 
     private var color: Color {
         switch item.level {
-        case .urgent: return .orange
-        case .normal: return .blue
-        case .skip: return .secondary
+        case .urgent: .orange
+        case .normal: .blue
+        case .skip: .secondary
         }
     }
 }

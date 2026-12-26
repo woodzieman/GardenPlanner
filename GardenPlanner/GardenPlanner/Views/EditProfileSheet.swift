@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 // MARK: - Edit Profile Sheet
@@ -38,8 +38,8 @@ struct EditProfileSheet: View {
                         // localizable template (avoids the deprecated
                         // LocalizedStringKey interpolation warning).
                         Text(verbatim: parsed == FrostDateService.effectiveZone(usdaZone)
-                             ? "Used as zone \(parsed)"
-                             : "Zone \(parsed) — outside \(FrostDateService.supportedZoneRange), clamped")
+                            ? "Used as zone \(parsed)"
+                            : "Zone \(parsed) — outside \(FrostDateService.supportedZoneRange), clamped")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else if let zoneWarning {
@@ -61,7 +61,7 @@ struct EditProfileSheet: View {
                             .foregroundStyle(Color.gardenWarning)
                     }
 
-                    Stepper("Household Size: \(householdSize)", value: $householdSize, in: 1...20)
+                    Stepper("Household Size: \(householdSize)", value: $householdSize, in: 1 ... 20)
                 }
             }
             .navigationTitle("Edit Profile")
@@ -99,7 +99,8 @@ struct EditProfileSheet: View {
         // B3: reject unparseable frost dates instead of silently storing a
         // string the frost maths can't read.
         if FrostDateService.parseFrostDate(lastFrostDate, calendar: .current) == nil
-            || FrostDateService.parseFrostDate(firstFrostDate, calendar: .current) == nil {
+            || FrostDateService.parseFrostDate(firstFrostDate, calendar: .current) == nil
+        {
             frostWarning = "Fix the frost dates above — both need an e.g. Apr 15 format."
             return
         }
@@ -128,4 +129,3 @@ struct EditProfileSheet: View {
         dismiss()
     }
 }
-

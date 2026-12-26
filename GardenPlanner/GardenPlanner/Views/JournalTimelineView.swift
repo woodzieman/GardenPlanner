@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Journal Timeline (idea #9 from the 2026-12-16 brainstorm) — per-plant
@@ -63,9 +63,11 @@ struct JournalTimelineView: View {
                     }
 
                     Section {
-                        Text("\(photoEntries.count) photo\(photoEntries.count == 1 ? "" : "s") across \(grouped.count) subject\(grouped.count == 1 ? "" : "s"). Snap one photo of the same plant monthly to build a season time-lapse.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        Text(
+                            "\(photoEntries.count) photo\(photoEntries.count == 1 ? "" : "s") across \(grouped.count) subject\(grouped.count == 1 ? "" : "s"). Snap one photo of the same plant monthly to build a season time-lapse."
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     }
                 }
             }

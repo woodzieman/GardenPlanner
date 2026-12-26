@@ -1,15 +1,19 @@
 # SwiftFormat configuration — matches the codebase's existing style
-# (4-space indent, 120-column lines, Swift 6 language mode).
+# (4-space indent, 120-column lines, Swift 6).
 #
-# Scope: CI lints the whole tree for trailing whitespace only, and new
-# files are formatted with this config before landing. A full-tree style
-# normalization is deliberately deferred: reformatting 21k lines in one
-# pass would bury real changes in diff noise. Run locally with:
+# The whole tree was normalized with this config on 2026-12-26. CI still
+# lints only trailing whitespace (--disable all --enable trailingSpace),
+# which is unaffected by this file. Run locally with:
 #   swiftformat --config .swiftformat GardenPlanner/GardenPlanner GardenPlanner/GardenPlannerTests
 # (pinned SwiftFormat 0.58.7, same as CI).
-swift-version 6.0
-indent 4
-indent-width 4
-max-line-length 120
+#
+# Every option in this file carries the `--` prefix (0.58.7's config
+# parser rejects bare names). An earlier revision used
+# `swift-version`/`indent-width`/`max-line-length`, which 0.58.7
+# rejects — the config had never been executed until the normalization
+# pass, and CI auto-loads this file from the repo root.
+--swift-version 6.0
+--indent 4
+--max-width 120
 --enable trailingSpace
---disable redundantSelf, redundantType, sortedImports
+--disable redundantSelf,redundantType,sortedImports

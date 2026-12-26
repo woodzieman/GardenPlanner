@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Sheet for exporting a garden to JSON (written to a file, then shared through
@@ -84,7 +84,6 @@ struct GardenExportView: View {
                     .foregroundStyle(.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-
         }
         // G-11: preview before sharing — contents, size, and the share action
         // all live in one sheet, so nothing leaves the device unreviewed.
@@ -97,7 +96,8 @@ struct GardenExportView: View {
                             .accessibilityLabel("Export contents: \(preview.summary)")
                         LabeledContent("File", value: preview.fileName)
                         LabeledContent("Size", value: ByteCountFormatter.string(
-                            fromByteCount: Int64(preview.byteCount), countStyle: .file))
+                            fromByteCount: Int64(preview.byteCount), countStyle: .file
+                        ))
                     }
                     Section {
                         ScrollView {
@@ -176,7 +176,7 @@ struct GardenExportView: View {
 
     private func importFile(_ result: Result<[URL], Error>) {
         switch result {
-        case .success(let urls):
+        case let .success(urls):
             guard let url = urls.first else { return }
             guard let data = try? Data(contentsOf: url) else {
                 errorMessage = "Could not read the selected file."
@@ -204,7 +204,7 @@ struct GardenExportView: View {
 
     /// Best-effort: give imported plants a resolved `variety` via the DB.
     private func assignVarieties(in garden: Garden) {
-        for plant in (garden.plantInstances ?? []) {
+        for plant in garden.plantInstances ?? [] {
             if let variety = PlantDatabaseService.shared.search(query: plant.varietyName).first {
                 plant.variety = variety
             }

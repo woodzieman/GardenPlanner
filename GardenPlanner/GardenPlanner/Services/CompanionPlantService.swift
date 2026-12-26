@@ -6,7 +6,6 @@ import Foundation
 
 @MainActor
 struct CompanionPlantService {
-
     private static func matches(_ a: String, _ b: String) -> Bool {
         a.caseInsensitiveCompare(b) == .orderedSame
     }
@@ -55,8 +54,8 @@ struct CompanionPlantService {
     static func conflicts(among plantNames: [String]) -> [(String, String)] {
         var conflicts: [(String, String)] = []
 
-        for i in 0..<plantNames.count {
-            for j in (i+1)..<plantNames.count {
+        for i in 0 ..< plantNames.count {
+            for j in (i + 1) ..< plantNames.count {
                 if !isCompatible(plantNames[i], with: plantNames[j]) {
                     conflicts.append((plantNames[i], plantNames[j]))
                 }
@@ -75,8 +74,9 @@ struct CompanionPlantService {
 
         return allVarieties.filter { variety in
             let name = variety.name
-            guard !existingPlants.contains(where: { matches($0, name) })
-                    && !excluding.contains(where: { matches($0, name) }) else {
+            guard !existingPlants.contains(where: { matches($0, name) }),
+                  !excluding.contains(where: { matches($0, name) })
+            else {
                 return false
             }
             // Must be a companion of at least one existing plant, and

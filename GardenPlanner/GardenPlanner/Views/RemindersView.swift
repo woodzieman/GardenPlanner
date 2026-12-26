@@ -1,7 +1,7 @@
-import SwiftUI
 import SwiftData
-import UserNotifications
+import SwiftUI
 import UIKit
+import UserNotifications
 
 /// Reminders — the weather-driven "what to do in the garden today" screen.
 ///
@@ -119,21 +119,23 @@ struct RemindersView: View {
 
     private var timingSection: some View {
         Section {
-            Stepper(value: $reminderHour, in: 6...21) {
+            Stepper(value: $reminderHour, in: 6 ... 21) {
                 timingRow("Remind at", value: "\(reminderHour):00")
             }
-            Stepper(value: $leadDays, in: 0...14) {
+            Stepper(value: $leadDays, in: 0 ... 14) {
                 timingRow("Start reminders", value: leadDays == 0
                     ? "same day"
                     : "\(leadDays) day\(leadDays == 1 ? "" : "s") ahead")
             }
-            Stepper(value: $horizonDays, in: 1...16) {
+            Stepper(value: $horizonDays, in: 1 ... 16) {
                 timingRow("Schedule ahead", value: "\(horizonDays) days")
             }
         } header: {
             Text("Notification timing")
         } footer: {
-            Text("“Start reminders” is how many days before each task it becomes actionable; “Schedule ahead” is how far into the future notifications are pre-loaded. Both are recomputed on every daily poll.")
+            Text(
+                "“Start reminders” is how many days before each task it becomes actionable; “Schedule ahead” is how far into the future notifications are pre-loaded. Both are recomputed on every daily poll."
+            )
         }
     }
 
@@ -168,7 +170,7 @@ struct RemindersView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Stepper(value: $extraShift, in: -21...21) {
+            Stepper(value: $extraShift, in: -21 ... 21) {
                 HStack {
                     Text("Fine-tune frost dates")
                     Spacer()
@@ -180,7 +182,9 @@ struct RemindersView: View {
         } header: {
             Text("Weather year")
         } footer: {
-            Text("El Niño and La Niña move your frost dates by about a week in opposite directions. Set your real frost dates in Settings → Edit Profile — they always win, and the stepper covers local quirks.")
+            Text(
+                "El Niño and La Niña move your frost dates by about a week in opposite directions. Set your real frost dates in Settings → Edit Profile — they always win, and the stepper covers local quirks."
+            )
         }
     }
 
@@ -209,7 +213,7 @@ struct RemindersView: View {
     private var forecastSection: some View {
         Section {
             HStack(spacing: 12) {
-                Image(systemName: "cloud.sun")  // replaced below if unavailable
+                Image(systemName: "cloud.sun") // replaced below if unavailable
                     .foregroundStyle(.blue)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -235,9 +239,12 @@ struct RemindersView: View {
             // is the iOS Settings app — point the user there explicitly.
             if notificationStatus == .denied {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("Notifications are off for this app. Reminders can't be delivered until you turn them on in the iOS Settings app.", systemImage: "bell.slash")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    Label(
+                        "Notifications are off for this app. Reminders can't be delivered until you turn them on in the iOS Settings app.",
+                        systemImage: "bell.slash"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.orange)
                     Button {
                         ReminderScheduler.openNotificationSettings()
                     } label: {
@@ -255,9 +262,12 @@ struct RemindersView: View {
                     Label("Allow notifications", systemImage: "bell.badge")
                 }
             } else if notificationStatus == .authorized || notificationStatus == .provisional {
-                Label("Notifications on — reminders arrive at \(ReminderSettings.reminderHour):00 each morning.", systemImage: "bell.fill")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Label(
+                    "Notifications on — reminders arrive at \(ReminderSettings.reminderHour):00 each morning.",
+                    systemImage: "bell.fill"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
         } header: {
             Text("Forecast")
@@ -299,7 +309,7 @@ struct RemindersView: View {
                 ForEach(later) { reminderRow($0) }
             }
         }
-        if visible.isEmpty && (run?.set.notes.isEmpty ?? true) {
+        if visible.isEmpty, run?.set.notes.isEmpty ?? true {
             Section {
                 ContentUnavailableView(
                     gardens.isEmpty ? "No gardens yet" : "Nothing due yet",
@@ -339,11 +349,11 @@ struct RemindersView: View {
 
     private func tint(for kind: ReminderKind) -> Color {
         switch kind {
-        case .startSeeds: return .gardenPrimary
-        case .directSow: return .brown
-        case .hardenOff: return .cyan
-        case .transplantOutside: return .green
-        case .frostProtection: return .indigo
+        case .startSeeds: .gardenPrimary
+        case .directSow: .brown
+        case .hardenOff: .cyan
+        case .transplantOutside: .green
+        case .frostProtection: .indigo
         }
     }
 
@@ -382,7 +392,7 @@ struct RemindersView: View {
         isWorking = true
         let result = await ReminderCoordinator.run(modelContext: modelContext, gardens: gardens, force: force)
         run = result
-        hidden = []  // a fresh poll re-evaluates every reminder
+        hidden = [] // a fresh poll re-evaluates every reminder
         notificationStatus = await ReminderScheduler.status
         isWorking = false
     }

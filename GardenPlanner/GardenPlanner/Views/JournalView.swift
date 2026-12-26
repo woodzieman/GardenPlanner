@@ -1,8 +1,8 @@
-import SwiftUI
-import SwiftData
-import PhotosUI
-import UIKit
 import ImageIO
+import PhotosUI
+import SwiftData
+import SwiftUI
+import UIKit
 
 /// Journal view — per-plant/zone notes, dated entries, season archive.
 /// Entries can carry a photo; the Photo Timeline turns those into a per-plant
@@ -71,7 +71,9 @@ struct JournalView: View {
                 isPresented: $showDeleteConfirm
             ) {
                 Button("Delete", role: .destructive) {
-                    for entry in pendingDeletes { modelContext.delete(entry) }
+                    for entry in pendingDeletes {
+                        modelContext.delete(entry)
+                    }
                     pendingDeletes = []
                     UINotificationFeedbackGenerator().notificationOccurred(.warning)
                 }
@@ -84,9 +86,8 @@ struct JournalView: View {
 
     private func availablePlants() -> [String] {
         guard let garden = try? modelContext.fetch(FetchDescriptor<Garden>()).first else { return [] }
-        return (garden.plantInstances ?? []).map { $0.varietyName }
+        return (garden.plantInstances ?? []).map(\.varietyName)
     }
-
 }
 
 // MARK: - Journal Entry Row
@@ -165,7 +166,8 @@ struct NewJournalEntrySheet: View {
 
                 Section("Photo (optional)") {
                     if let photoData,
-                       let uiImage = UIImage(data: photoData) {
+                       let uiImage = UIImage(data: photoData)
+                    {
                         HStack {
                             Image(uiImage: uiImage)
                                 .resizable()
@@ -259,18 +261,16 @@ struct NewJournalEntrySheet: View {
     static func compressForCloudKit(_ data: Data) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let thumbnail = CGImageSourceCreateThumbnailAtIndex(
-                source, 0,
-                [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                 kCGImageSourceThumbnailMaxPixelSize: cloudKitPhotoMaxPixelSize,
-                 kCGImageSourceShouldCache: false] as CFDictionary
+                  source, 0,
+                  [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                   kCGImageSourceThumbnailMaxPixelSize: cloudKitPhotoMaxPixelSize,
+                   kCGImageSourceShouldCache: false] as CFDictionary
               )
         else { return data }
         let uiImage = UIImage(cgImage: thumbnail)
         return uiImage.jpegData(compressionQuality: cloudKitPhotoJPEGQuality) ?? data
     }
 }
-
-
 
 // G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
 #Preview {

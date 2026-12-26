@@ -1,9 +1,10 @@
-import XCTest
 import Foundation
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 // MARK: - TaskLibrary tests
+
 //
 // The catalog is static data, so the tests that matter are the invariants a
 // human editor can quietly break: duplicate ids, a category that drifts to
@@ -11,7 +12,6 @@ import SwiftData
 // and duplicate-suppression that misses a rephrasing of the same job.
 
 final class TaskLibraryTests: XCTestCase {
-
     // MARK: Catalog integrity
 
     func testCatalogHoldsExactlyFiftyTasks() {
@@ -135,13 +135,14 @@ final class TaskLibraryTests: XCTestCase {
     func testSuggestedDueDateIsStartOfDayPlusOffset() {
         let calendar = Calendar.current
         let reference = calendar.date(from: DateComponents(year: 2026, month: 6, day: 15,
-                                                          hour: 23, minute: 45))!
+                                                           hour: 23, minute: 45))!
 
         let immediate = template(id: "t", offset: 0)
         XCTAssertTrue(
             calendar.isDate(TaskLibrary.suggestedDueDate(for: immediate, from: reference, calendar: calendar),
                             inSameDayAs: reference),
-            "offset 0 must stay on the reference day even when added late at night")
+            "offset 0 must stay on the reference day even when added late at night"
+        )
 
         let later = template(id: "t2", offset: 7)
         let due = TaskLibrary.suggestedDueDate(for: later, from: reference, calendar: calendar)

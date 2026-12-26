@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// One physical tray: header facts, a tappable cell grid, and bulk actions.
@@ -85,17 +85,19 @@ struct SeedTrayDetailView: View {
             isPresented: $showClearSelectionConfirm
         ) {
             Button("Clear Cells", role: .destructive) { clearSelectedCells() }
-            Button("Cancel", role: .cancel) { }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Selected cells return to empty.")
         }
         .confirmationDialog("Clear all cells in this tray?", isPresented: $showClearConfirm) {
             Button("Clear Tray", role: .destructive) {
-                for cell in tray.sortedCells { cell.clear() }
+                for cell in tray.sortedCells {
+                    cell.clear()
+                }
                 try? modelContext.save()
                 UINotificationFeedbackGenerator().notificationOccurred(.warning)
             }
-            Button("Cancel", role: .cancel) { }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Every cell returns to empty. The tray and its type stay.")
         }
@@ -105,7 +107,7 @@ struct SeedTrayDetailView: View {
                 try? modelContext.save()
                 dismiss()
             }
-            Button("Cancel", role: .cancel) { }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("This deletes the tray and every cell in it. This cannot be undone.")
         }
@@ -222,10 +224,12 @@ struct SeedTrayDetailView: View {
 
     private var selectionActionBar: some View {
         VStack(spacing: 8) {
-            Text("\(selectedCellIDs.count) cell\(selectedCellIDs.count == 1 ? "" : "s") selected — drag across the grid to select rows and columns, or tap cells individually.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(
+                "\(selectedCellIDs.count) cell\(selectedCellIDs.count == 1 ? "" : "s") selected — drag across the grid to select rows and columns, or tap cells individually."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
             HStack {
                 Button("Sow…") { showingSowSelection = true }
                     .disabled(selectedCellIDs.isEmpty)
@@ -439,8 +443,8 @@ enum TrayGridSelection {
     /// The smallest rect covering both cells, regardless of drag direction.
     static func rectangle(anchor: SeedCell, current: SeedCell) -> Rect {
         Rect(
-            rows: min(anchor.row, current.row)...max(anchor.row, current.row),
-            columns: min(anchor.column, current.column)...max(anchor.column, current.column)
+            rows: min(anchor.row, current.row) ... max(anchor.row, current.row),
+            columns: min(anchor.column, current.column) ... max(anchor.column, current.column)
         )
     }
 
@@ -454,13 +458,13 @@ enum TrayGridSelection {
 extension SeedCellStatus {
     var tileColor: Color {
         switch self {
-        case .empty: return .secondary
-        case .sown: return Color.gardenWarning
-        case .germinated: return Color.gardenPrimary
-        case .seedling: return Color.gardenSecondary
-        case .readyToTransplant: return Color.gardenSuccess
-        case .transplanted: return Color.gardenInfo
-        case .failed: return Color.gardenError
+        case .empty: .secondary
+        case .sown: Color.gardenWarning
+        case .germinated: Color.gardenPrimary
+        case .seedling: Color.gardenSecondary
+        case .readyToTransplant: Color.gardenSuccess
+        case .transplanted: Color.gardenInfo
+        case .failed: Color.gardenError
         }
     }
 }

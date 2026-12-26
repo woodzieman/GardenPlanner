@@ -28,13 +28,13 @@ enum SunRequirement: String, Codable {
     func approximates(lightLevel: Double) -> Bool {
         switch self {
         case .fullShade:
-            return lightLevel <= 25
+            lightLevel <= 25
         case .partialShade:
-            return lightLevel >= 15 && lightLevel <= 60
+            lightLevel >= 15 && lightLevel <= 60
         case .partialSun:
-            return lightLevel >= 30 && lightLevel <= 75
+            lightLevel >= 30 && lightLevel <= 75
         case .fullSun:
-            return lightLevel >= 60
+            lightLevel >= 60
         }
     }
 }
@@ -47,11 +47,11 @@ enum MoistureRequirement: String, Codable {
     func approximates(wetness: String) -> Bool {
         switch self {
         case .low:
-            return wetness == "Dry" || wetness == "Moderate"
+            wetness == "Dry" || wetness == "Moderate"
         case .moderate:
-            return wetness == "Moderate"
+            wetness == "Moderate"
         case .high:
-            return wetness == "Saturated" || wetness == "Moderate"
+            wetness == "Saturated" || wetness == "Moderate"
         }
     }
 }
@@ -72,10 +72,10 @@ enum WaterNeed: String, Codable, CaseIterable {
     /// User-facing display (plants.json stores the case names, e.g. "moderate").
     var displayValue: String {
         switch self {
-        case .low: return "< 2L/week"
-        case .moderate: return "2-4L/week"
-        case .high: return "4-6L/week"
-        case .veryHigh: return "> 6L/week"
+        case .low: "< 2L/week"
+        case .moderate: "2-4L/week"
+        case .high: "4-6L/week"
+        case .veryHigh: "> 6L/week"
         }
     }
 }
@@ -84,10 +84,10 @@ extension WaterNeed {
     /// Ordering used when several plants share a patch (thirstiest first).
     var urgencyRank: Int {
         switch self {
-        case .low: return 0
-        case .moderate: return 1
-        case .high: return 2
-        case .veryHigh: return 3
+        case .low: 0
+        case .moderate: 1
+        case .high: 2
+        case .veryHigh: 3
         }
     }
 }
@@ -97,8 +97,8 @@ extension WaterNeed {
 /// How a variety is sown. Derived at runtime from the bundled sowing notes so the
 /// plants.json needs no schema change.
 enum SowMethod: String, Codable, CaseIterable {
-    case indoorStart  // started indoors, then transplanted outside
-    case directSow    // sown directly in the garden
+    case indoorStart // started indoors, then transplanted outside
+    case directSow // sown directly in the garden
     /// Vegetative planting material — sets, crowns, slips, divisions, tubers,
     /// bulbs, bare-root stock. Planted rather than sown, but timed against the
     /// last frost exactly like a direct sow. Without this case, asparagus, garlic
@@ -108,9 +108,9 @@ enum SowMethod: String, Codable, CaseIterable {
     /// Human-readable label used by the planting calendar.
     var label: String {
         switch self {
-        case .indoorStart: return "Start indoors"
-        case .directSow: return "Sow outside"
-        case .plantMaterial: return "Plant"
+        case .indoorStart: "Start indoors"
+        case .directSow: "Sow outside"
+        case .plantMaterial: "Plant"
         }
     }
 
@@ -136,9 +136,9 @@ enum PlantingSeason: String, Codable, CaseIterable {
     /// Human-readable label for badges and detail rows.
     var label: String {
         switch self {
-        case .spring: return "Spring planting"
-        case .fall: return "Fall planting"
-        case .evergreen: return "Spring or fall"
+        case .spring: "Spring planting"
+        case .fall: "Fall planting"
+        case .evergreen: "Spring or fall"
         }
     }
 

@@ -1,6 +1,6 @@
-import SwiftUI
-import SwiftData
 import ARKit
+import SwiftData
+import SwiftUI
 import UIKit
 
 /// Multi-step onboarding flow: location → USDA zone → frost dates → units → LiDAR check.
@@ -61,7 +61,7 @@ struct OnboardingView: View {
             .navigationTitle("Welcome")
             .navigationBarTitleDisplayMode(.inline)
             .alert("Couldn't finish setup", isPresented: $showOnboardingError) {
-                Button("OK", role: .cancel) { }
+                Button("OK", role: .cancel) {}
             } message: {
                 Text(onboardingErrorMessage)
             }
@@ -111,9 +111,11 @@ struct OnboardingView: View {
 
             zoneValidationCaption
 
-            Text("Your USDA zone determines planting dates for all your crops. Enter it yourself — we don't auto-look up your zone from a city or ZIP.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text(
+                "Your USDA zone determines planting dates for all your crops. Enter it yourself — we don't auto-look up your zone from a city or ZIP."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
     }
 
@@ -123,17 +125,21 @@ struct OnboardingView: View {
     private var zoneValidationCaption: some View {
         let trimmed = usdaZone.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
-            Text("Required — enter a USDA zone from \(FrostDateService.supportedZoneRange.lowerBound) to \(FrostDateService.supportedZoneRange.upperBound) (a half-zone like 5b is fine).")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text(
+                "Required — enter a USDA zone from \(FrostDateService.supportedZoneRange.lowerBound) to \(FrostDateService.supportedZoneRange.upperBound) (a half-zone like 5b is fine)."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
         } else if let parsed = FrostDateService.parseZone(trimmed) {
             Text("Zone \(parsed) — used for all planting dates")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
-            Text("Enter a USDA zone from \(FrostDateService.supportedZoneRange.lowerBound) to \(FrostDateService.supportedZoneRange.upperBound) — the zone determines planting dates.")
-                .font(.caption)
-                .foregroundStyle(.red)
+            Text(
+                "Enter a USDA zone from \(FrostDateService.supportedZoneRange.lowerBound) to \(FrostDateService.supportedZoneRange.upperBound) — the zone determines planting dates."
+            )
+            .font(.caption)
+            .foregroundStyle(.red)
         }
     }
 
@@ -145,10 +151,12 @@ struct OnboardingView: View {
             TextField("First fall frost (e.g. Oct 15)", text: $firstFrostDate)
             frostValidationCaption(for: firstFrostDate, label: "First fall frost")
 
-            Text("Frost dates are used to calculate when to sow, transplant, and harvest. You can always change them later.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 8)
+            Text(
+                "Frost dates are used to calculate when to sow, transplant, and harvest. You can always change them later."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.bottom, 8)
 
             Text("LiDAR Capability Check:")
                 .font(.caption)
@@ -239,7 +247,7 @@ struct OnboardingView: View {
         profile.firstFrostDate = firstFrostDate
         profile.units = units
         #if os(iOS)
-        profile.hasLiDAR = DeviceDiagnostics.sceneDepthAvailable
+            profile.hasLiDAR = DeviceDiagnostics.sceneDepthAvailable
         #endif
 
         do {
@@ -257,15 +265,15 @@ struct OnboardingView: View {
 
     private func checkLiDARStatus() -> String {
         #if os(iOS)
-        if DeviceDiagnostics.sceneDepthAvailable {
-            return "✅ Depth scanning available — LiDAR scan unlocked (LiDAR on Pro models, stereo elsewhere)"
-        } else if ARWorldTrackingConfiguration.isSupported {
-            return "⚠ AR tracking available, but no scene depth — limited scan"
-        } else {
-            return "❌ No AR support on this device — manual map editor is the core path"
-        }
+            if DeviceDiagnostics.sceneDepthAvailable {
+                return "✅ Depth scanning available — LiDAR scan unlocked (LiDAR on Pro models, stereo elsewhere)"
+            } else if ARWorldTrackingConfiguration.isSupported {
+                return "⚠ AR tracking available, but no scene depth — limited scan"
+            } else {
+                return "❌ No AR support on this device — manual map editor is the core path"
+            }
         #else
-        return "ℹ️ Running on simulator — no device check available"
+            return "ℹ️ Running on simulator — no device check available"
         #endif
     }
 }
@@ -279,9 +287,9 @@ enum OnboardingError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidZone:
-            return "Enter a USDA zone between 3 and 10 before starting."
+            "Enter a USDA zone between 3 and 10 before starting."
         case .invalidFrostDates:
-            return "Enter both frost dates as e.g. Apr 15 before starting."
+            "Enter both frost dates as e.g. Apr 15 before starting."
         }
     }
 }

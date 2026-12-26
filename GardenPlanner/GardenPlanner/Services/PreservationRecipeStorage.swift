@@ -38,7 +38,11 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: shelfLife,
             storage: "\(temperature), \(humidity) humidity, in \(place).",
-            equipment: ["Crisper drawer, cellar, or unheated space", "Perforated bags or crates", "Thermometer and hygrometer"],
+            equipment: [
+                "Crisper drawer, cellar, or unheated space",
+                "Perforated bags or crates",
+                "Thermometer and hygrometer",
+            ],
             safety: [
                 "Cold storage slows spoilage; it doesn't stop it. Anything slimy, wrinkled, or smelling off belongs in the compost.",
                 "Keep produce away from ethylene-sensitive neighbors where it matters (herbs and leafy greens near apples or melons).",
@@ -48,6 +52,7 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Jams, jellies & syrups
 
     /// Sugar-preserved product. `processMinutes` nil = freezer/refrigerator keep.
@@ -78,22 +83,34 @@ extension PreservationRecipe {
                 (+5 min at 1,001–3,000 ft, +10 at 3,001–6,000, +15 at 6,001–8,000, +20 at 8,001–10,000).
                 """
             )
-            steps.append("Cool undisturbed 12–24 hours, check seals, label, and store. Let jams set fully before opening — usually a day.")
+            steps
+                .append(
+                    "Cool undisturbed 12–24 hours, check seals, label, and store. Let jams set fully before opening — usually a day."
+                )
         } else {
-            steps.append("Ladle into freezer-safe containers leaving 1/2 inch headspace for expansion, label, and freeze. Refrigerator jams keep a month; frozen keep a year.")
+            steps
+                .append(
+                    "Ladle into freezer-safe containers leaving 1/2 inch headspace for expansion, label, and freeze. Refrigerator jams keep a month; frozen keep a year."
+                )
         }
 
         return PreservationMethod(
             id: PreservationMethod.makeID(plant: plant, technique: .sugarPreserving),
             plantName: plant,
             technique: .sugarPreserving,
-            title: processMinutes == nil ? "Freezer jam from \(plant.lowercased())" : "Make \(plant.lowercased()) jam or jelly",
+            title: processMinutes == nil ? "Freezer jam from \(plant.lowercased())" :
+                "Make \(plant.lowercased()) jam or jelly",
             summary: "Sugar binds water so microbes can't use it, and acid plus heat finish the job. Follow a tested ratio — sugar is part of the preservation, not just the sweetness.",
             steps: steps,
             shelfLife: processMinutes == nil ? "A year frozen; a month refrigerated" : "12–18 months in the pantry",
             storage: processMinutes == nil ? "Freezer at 0 °F, or the fridge for what you'll use soon."
                 : "Cool, dark pantry. Refrigerate after opening.",
-            equipment: ["Wide heavy pot (jelly-cake pan for jelly)", "Jar funnel and lifter", "Thermometer or candy thermometer", "Boiling-water canner (for pantry jams)"],
+            equipment: [
+                "Wide heavy pot (jelly-cake pan for jelly)",
+                "Jar funnel and lifter",
+                "Thermometer or candy thermometer",
+                "Boiling-water canner (for pantry jams)",
+            ],
             safety: [
                 "Don't halve the sugar or skip the acid 'to taste' in a recipe meant for canning — sugar and acid are part of the safety margin.",
                 "If a jar's seal fails, reprocess within 24 hours or move it to the fridge and eat it first.",
@@ -104,6 +121,7 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Infused vinegar
 
     static func infusedVinegar(
@@ -126,8 +144,14 @@ extension PreservationRecipe {
         ]
         steps.append(contentsOf: extraSteps)
         steps.append("Cap and steep at room temperature in the dark for \(steepWeeks), shaking gently every few days.")
-        steps.append("Strain through cheesecloth, squeeze well, funnel into a clean bottle, and label with the crop and the date.")
-        steps.append("Store in a cool, dark place. Flavored vinegars keep for a year or more; the vinegar is the preservative.")
+        steps
+            .append(
+                "Strain through cheesecloth, squeeze well, funnel into a clean bottle, and label with the crop and the date."
+            )
+        steps
+            .append(
+                "Store in a cool, dark place. Flavored vinegars keep for a year or more; the vinegar is the preservative."
+            )
 
         return PreservationMethod(
             id: PreservationMethod.makeID(plant: plant, technique: .infusedVinegar),
@@ -138,7 +162,12 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: "A year or more",
             storage: "Cool and dark, in a glass bottle or jar. No refrigeration needed.",
-            equipment: ["Glass jar with a non-metal lid", "5% acidity vinegar", "Cheesecloth or fine strainer", "Labels"],
+            equipment: [
+                "Glass jar with a non-metal lid",
+                "5% acidity vinegar",
+                "Cheesecloth or fine strainer",
+                "Labels",
+            ],
             safety: [
                 "Stick to 5% acidity vinegar. Weaker vinegar lowers the acid enough that stored garlic or herbs can become a risk.",
                 "Never infuse fresh garlic, fresh herbs, or chili paste in oil at room temperature — that's a botulism setup, not a flavoring.",
@@ -149,6 +178,7 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Herb oils (refrigerate or freeze)
 
     static func infusedOil(
@@ -177,7 +207,12 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: "Days refrigerated; months frozen",
             storage: "Refrigerator, in a sealed jar, and use within the window above. Freeze in ice-cube trays to keep portions.",
-            equipment: ["Clean glass jar", "Cheesecloth", "Ice-cube tray (for freezing)", "Refrigerator thermometer if you're tracking temps"],
+            equipment: [
+                "Clean glass jar",
+                "Cheesecloth",
+                "Ice-cube tray (for freezing)",
+                "Refrigerator thermometer if you're tracking temps",
+            ],
             safety: [
                 "Never store garlic- or herb-in-oil at room temperature. Refrigerate and use within a few days, or freeze.",
                 "If you must keep it longer, acidify the garlic or herbs first (a citric acid solution, then dry) — an unacidified infusion in oil is a documented botulism vehicle.",
@@ -188,13 +223,14 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Seed saving
 
     /// Save seed from a crop. `wetSeed` handles the ferment-and-rinse step that
     /// tomato, cucumber, and melon seed need before drying.
     static func saveSeed(
         _ plant: String,
-        prep: String,
+        prep _: String,
         harvest: String,
         drying: String,
         wetSeed: Bool = false,
@@ -218,13 +254,22 @@ extension PreservationRecipe {
                 coating. Stir daily; the good seed sinks.
                 """
             )
-            steps.append("Pour off the floaters and mold, rinse the good seed thoroughly in a strainer, and spread it thin on a screen or coffee filter to dry.")
+            steps
+                .append(
+                    "Pour off the floaters and mold, rinse the good seed thoroughly in a strainer, and spread it thin on a screen or coffee filter to dry."
+                )
         }
         steps.append(contentsOf: extraSteps)
 
         steps.append(drying)
-        steps.append("Test a few seeds by pressing them: if they snap rather than bend, they're dry enough to store. Bendy seed will mold in the jar.")
-        steps.append("Label with the variety and the date, then store in an airtight container — a jar with a silica pack, in the fridge or a cool dark cupboard.")
+        steps
+            .append(
+                "Test a few seeds by pressing them: if they snap rather than bend, they're dry enough to store. Bendy seed will mold in the jar."
+            )
+        steps
+            .append(
+                "Label with the variety and the date, then store in an airtight container — a jar with a silica pack, in the fridge or a cool dark cupboard."
+            )
         steps.append("Write down germination rate next season so you know whether to sow thick or thin.")
 
         return PreservationMethod(
@@ -236,7 +281,13 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: shelfLife,
             storage: "Airtight, cool (40–50 °F), and dark, with a desiccant packet. Warm and humid is what kills viability.",
-            equipment: ["Paper envelopes or paper bags (never plastic)", "Screens or coffee filters for drying", "Airtight jar", "Silica gel or uncooked rice for desiccant", "Labels"],
+            equipment: [
+                "Paper envelopes or paper bags (never plastic)",
+                "Screens or coffee filters for drying",
+                "Airtight jar",
+                "Silica gel or uncooked rice for desiccant",
+                "Labels",
+            ],
             safety: [
                 "Don't save seed from hybrid (F1) varieties — the offspring won't come true.",
                 "Never save seed from a plant that showed disease; seed-borne pathogens carry straight into next season.",
@@ -247,6 +298,7 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Dividing & overwintering
 
     /// Multiply a clump or save bulbs/tubers for next season.
@@ -275,7 +327,12 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: "Replanted divisions grow next season; lifted bulbs/tubers store for winter",
             storage: "Replant divisions at the same depth they grew before. Store lifted bulbs cool, dry, and dark until planting time.",
-            equipment: ["Garden fork or two pitchforks", "Sharp knife for tough clumps", "Hoe or trowel", "Water for deep soaker-in"],
+            equipment: [
+                "Garden fork or two pitchforks",
+                "Sharp knife for tough clumps",
+                "Hoe or trowel",
+                "Water for deep soaker-in",
+            ],
             safety: [
                 "Divide when the plant is not in flower or fruiting — a plant spending energy on bloom recovers slowly.",
                 "Discard any section that is rotting, hollow, or diseased; only replant the firm outer pieces.",
@@ -285,5 +342,4 @@ extension PreservationRecipe {
             effort: effort
         )
     }
-
 }

@@ -1,6 +1,7 @@
 import Foundation
 
 // MARK: - Frost-date math
+
 //
 // Which frost a variety's offsets run from, and the sowing / transplant
 // dates derived from it — plus the user-facing phrase that quotes the
@@ -38,10 +39,10 @@ extension ReminderEngine {
     /// crops). `transplantOffset` is signed relative to the anchor frost (see
     /// `anchorFrost`): positive lands after it, negative before.
     static func transplantTarget(for variety: Variety, context: ReminderContext) -> Date? {
-        guard variety.sowMethod == .indoorStart, let anchor = anchorFrost(for: variety, context: context) else { return nil }
+        guard variety.sowMethod == .indoorStart,
+              let anchor = anchorFrost(for: variety, context: context) else { return nil }
         return context.calendar.date(byAdding: .day, value: variety.transplantOffset, to: anchor)
     }
-
 
     /// "your El Niño-adjusted last frost (Apr 8)" vs "your last frost (Apr 15)"
     /// — with the first-frost twin for fall plantings, quoted from whichever

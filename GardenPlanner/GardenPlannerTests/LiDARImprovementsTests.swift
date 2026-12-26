@@ -1,16 +1,15 @@
-import XCTest
-import SwiftData
 import ARKit
-import simd
 import CoreVideo
 @testable import GardenPlanner
+import simd
+import SwiftData
+import XCTest
 
 /// The 2026-12-25 LiDAR improvement batch (TODO §6). Pure helpers are
 /// tested directly; the few hardware-adjacent paths (depth buffers,
 /// confidence maps) use the same synthetic `OneComponent32Float` layout
 /// as `DepthUnprojectionTests` so they run on the simulator.
 final class LiDARImprovementsTests: XCTestCase {
-
     // MARK: 1–10: capture / collector
 
     func testSampleStrideTargetsPointBudget() {
@@ -54,17 +53,17 @@ final class LiDARImprovementsTests: XCTestCase {
     func testLivePreviewSamplingNeverExceedsCap() {
         // Just over the cap: stride 2 keeps 10,001 — the invariant that
         // matters is "never exceeds", which holds for any stride sampler.
-        let justOver = (0..<20_001).map { SIMD3<Float>(Float($0), 0, 0) }
-        XCTAssertLessThanOrEqual(PointCloudCollector.sampleForLivePreview(justOver, max: 20_000).count, 20_000)
+        let justOver = (0 ..< 20001).map { SIMD3<Float>(Float($0), 0, 0) }
+        XCTAssertLessThanOrEqual(PointCloudCollector.sampleForLivePreview(justOver, max: 20000).count, 20000)
         // Nearly double the cap: stride 2 keeps 19,501 — the sampler stays
         // close to the cap instead of over-thinning. (With only 20,001
         // points the stride is also 2, but that keeps ~half, so the >19,000
         // retention assertion needs an input nearly double the cap.)
-        let points = (0..<39_001).map { SIMD3<Float>(Float($0), 0, 0) }
-        let sampled = PointCloudCollector.sampleForLivePreview(points, max: 20_000)
-        XCTAssertLessThanOrEqual(sampled.count, 20_000)
-        XCTAssertGreaterThan(sampled.count, 19_000)
-        XCTAssertEqual(PointCloudCollector.sampleForLivePreview(Array(points.prefix(100)), max: 20_000).count, 100)
+        let points = (0 ..< 39001).map { SIMD3<Float>(Float($0), 0, 0) }
+        let sampled = PointCloudCollector.sampleForLivePreview(points, max: 20000)
+        XCTAssertLessThanOrEqual(sampled.count, 20000)
+        XCTAssertGreaterThan(sampled.count, 19000)
+        XCTAssertEqual(PointCloudCollector.sampleForLivePreview(Array(points.prefix(100)), max: 20000).count, 100)
         XCTAssertEqual(PointCloudCollector.sampleForLivePreview(points, max: 0).count, points.count)
     }
 
@@ -93,8 +92,12 @@ final class LiDARImprovementsTests: XCTestCase {
 
     func testSeededRansacIsDeterministic() throws {
         var points: [SIMD3<Float>] = []
-        for i in 0..<120 { points.append(SIMD3<Float>(Float(i % 12) * 0.5, 0, Float(i / 12) * 0.5)) }
-        for i in 0..<80 { points.append(SIMD3<Float>(Float(i % 10), 1.5 + Float(i % 3) * 0.4, Float(i / 10))) }
+        for i in 0 ..< 120 {
+            points.append(SIMD3<Float>(Float(i % 12) * 0.5, 0, Float(i / 12) * 0.5))
+        }
+        for i in 0 ..< 80 {
+            points.append(SIMD3<Float>(Float(i % 10), 1.5 + Float(i % 3) * 0.4, Float(i / 10)))
+        }
         let first = try GardenMapBuilder.extractGroundPlane(points: points, seed: 42)
         let second = try GardenMapBuilder.extractGroundPlane(points: points, seed: 42)
         XCTAssertEqual(first, second)
@@ -110,9 +113,13 @@ final class LiDARImprovementsTests: XCTestCase {
 
     func testSimplifyBoundaryDropsCollinearEdgePoints() {
         var hull: [SIMD2<Double>] = []
-        for x in stride(from: 0.0, through: 10.0, by: 1.0) { hull.append(SIMD2(x, 0)) }
+        for x in stride(from: 0.0, through: 10.0, by: 1.0) {
+            hull.append(SIMD2(x, 0))
+        }
         hull.append(SIMD2(10, 10))
-        for x in stride(from: 9.0, through: 0.0, by: -1.0) { hull.append(SIMD2(x, 10)) }
+        for x in stride(from: 9.0, through: 0.0, by: -1.0) {
+            hull.append(SIMD2(x, 10))
+        }
         hull.append(SIMD2(0, 5))
         let simplified = GardenMapBuilder.simplifyBoundary(hull, tolerance: 0.1)
         // Every collinear interior point goes — the bottom edge (1…9, 0),
@@ -140,7 +147,7 @@ final class LiDARImprovementsTests: XCTestCase {
     }
 
     func testColorScaleUsesPercentileNotMax() {
-        XCTAssertEqual(ScanMesh.colorScale(for: (1...100).map { Float($0) }), 95, accuracy: 0.001)
+        XCTAssertEqual(ScanMesh.colorScale(for: (1 ... 100).map { Float($0) }), 95, accuracy: 0.001)
         XCTAssertEqual(ScanMesh.colorScale(for: []), 1, accuracy: 0.001)
         XCTAssertEqual(ScanMesh.colorScale(for: [Float.nan, -1, 0]), 1, accuracy: 0.001)
     }
@@ -156,8 +163,14 @@ final class LiDARImprovementsTests: XCTestCase {
 
     func testLiveMeshBuilderHandlesWallBesideGround() {
         var points: [SIMD3<Float>] = []
-        for x in 0..<6 { for z in 0..<6 { points.append(SIMD3<Float>(Float(x), 0, Float(z))) } }
-        for y in 1..<4 { points.append(SIMD3<Float>(6, Float(y), 2)) } // fence post
+        for x in 0 ..< 6 {
+            for z in 0 ..< 6 {
+                points.append(SIMD3<Float>(Float(x), 0, Float(z)))
+            }
+        }
+        for y in 1 ..< 4 {
+            points.append(SIMD3<Float>(6, Float(y), 2))
+        } // fence post
         let mesh = LiveScanMeshBuilder.build(points: points, detail: .cm5)
         XCTAssertNotNil(mesh)
         XCTAssertGreaterThanOrEqual(mesh?.vertexCount ?? 0, 4)
@@ -192,7 +205,11 @@ final class LiDARImprovementsTests: XCTestCase {
         CVPixelBufferLockBaseAddress(cvBuffer, [])
         let base = CVPixelBufferGetBaseAddress(cvBuffer)!.assumingMemoryBound(to: Float.self)
         let rowFloats = CVPixelBufferGetBytesPerRow(cvBuffer) / 4
-        for y in 0..<height { for x in 0..<width { base[y * rowFloats + x] = fill(x, y) } }
+        for y in 0 ..< height {
+            for x in 0 ..< width {
+                base[y * rowFloats + x] = fill(x, y)
+            }
+        }
         CVPixelBufferUnlockBaseAddress(cvBuffer, [])
         return cvBuffer
     }
@@ -209,15 +226,25 @@ final class LiDARImprovementsTests: XCTestCase {
         CVPixelBufferLockBaseAddress(cvBuffer, [])
         let base = CVPixelBufferGetBaseAddress(cvBuffer)!.assumingMemoryBound(to: UInt8.self)
         let rowBytes = CVPixelBufferGetBytesPerRow(cvBuffer)
-        for y in 0..<height { for x in 0..<width { base[y * rowBytes + x] = 2 } }
-        for pixel in lowAt { base[pixel.y * rowBytes + pixel.x] = 0 }
+        for y in 0 ..< height {
+            for x in 0 ..< width {
+                base[y * rowBytes + x] = 2
+            }
+        }
+        for pixel in lowAt {
+            base[pixel.y * rowBytes + pixel.x] = 0
+        }
         CVPixelBufferUnlockBaseAddress(cvBuffer, [])
         return cvBuffer
     }
 
     func testLowConfidencePixelsAreDropped() throws {
         let depth = try makeDepthBuffer(width: 32, height: 32) { _, _ in 2.0 }
-        let confidence = try makeConfidenceBuffer(width: 32, height: 32, lowAt: [Pixel(x: 0, y: 0), Pixel(x: 31, y: 31)])
+        let confidence = try makeConfidenceBuffer(
+            width: 32,
+            height: 32,
+            lowAt: [Pixel(x: 0, y: 0), Pixel(x: 31, y: 31)]
+        )
         let without = DepthUnprojection.worldPoints(
             depthMap: depth, projectionMatrix: matrix_identity_float4x4,
             cameraTransform: matrix_identity_float4x4
@@ -238,6 +265,10 @@ final class LiDARImprovementsTests: XCTestCase {
         let base = SIMD3<Float>(1, 0, 0)
         var points = Array(repeating: base, count: 1000)
         points.append(SIMD3<Float>(100, 0, 0)) // outlier must not move the median
-        XCTAssertEqual(DepthUnprojection.medianCameraDistance(points: points, cameraTransform: transform) ?? -1, 1, accuracy: 0.001)
+        XCTAssertEqual(
+            DepthUnprojection.medianCameraDistance(points: points, cameraTransform: transform) ?? -1,
+            1,
+            accuracy: 0.001
+        )
     }
 }

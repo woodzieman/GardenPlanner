@@ -1,5 +1,5 @@
-import Foundation
 import CoreLocation
+import Foundation
 
 // MARK: - Multi-day outlook (daily polling)
 
@@ -57,4 +57,3 @@ enum WeatherError: Error {
     case networkError
     case invalidCoordinates
 }
-

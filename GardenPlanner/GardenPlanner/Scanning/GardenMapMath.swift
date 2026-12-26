@@ -1,8 +1,9 @@
+import CoreLocation
 import Foundation
 import simd
-import CoreLocation
 
 // MARK: - Map math (audit §9.4 split — "capture vs. map math")
+
 //
 // Everything between "a cloud of world-space points" and "a 2D garden map":
 // RANSAC ground extraction, least-squares plane fit, top-down projection,
@@ -38,10 +39,10 @@ struct Plane: Sendable {
 /// frame it was measured in.
 struct GardenMap: Sendable {
     let boundary: [[Double]] // convex hull in 2D (projected ground coords)
-    let heightmap: [Float]   // grid of heights (row-major)
+    let heightmap: [Float] // grid of heights (row-major)
     let groundPlane: Plane
     /// Ground orientation in world/north coordinates (nil when unavailable).
-    var orientation: GroundOrientation? = nil
+    var orientation: GroundOrientation?
     let scanDuration: TimeInterval
     /// Heightmap resolution (mesh-detail feature 2026-12-17): the grid is no
     /// longer a fixed 64×64 — `gridCols × gridRows` cells of `cellSize`
@@ -106,7 +107,7 @@ struct GardenMap: Sendable {
         let boundary = Self.validBoundary(boundary)
         guard boundary.count >= 3 else { return 0 }
         var sum = 0.0
-        for i in 0..<boundary.count {
+        for i in 0 ..< boundary.count {
             let j = (i + 1) % boundary.count
             sum += boundary[i][0] * boundary[j][1]
             sum -= boundary[j][0] * boundary[i][1]
@@ -122,9 +123,9 @@ enum ScanError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noPointCloud: return "No point cloud was captured. Walk around the garden and scan again."
-        case .noGroundPlane: return "No ground plane could be fitted — scan slower, closer to the ground, and cover more of the yard."
-        case .noBoundary: return "The scan did not enclose an area — walk a wider loop around the garden."
+        case .noPointCloud: "No point cloud was captured. Walk around the garden and scan again."
+        case .noGroundPlane: "No ground plane could be fitted — scan slower, closer to the ground, and cover more of the yard."
+        case .noBoundary: "The scan did not enclose an area — walk a wider loop around the garden."
         }
     }
 }
@@ -182,7 +183,6 @@ struct GroundProjector: Sendable {
 /// runs it: ground → plane → projection → boundary → heightmap. Executed
 /// off the main actor by `LiDARScanner.processToMap` (audit §C1).
 enum GardenMapBuilder {
-
     // MARK: Ground plane (RANSAC)
 
     /// Deterministic RNG for seeded RANSAC (SplitMix64). Production calls
@@ -192,10 +192,10 @@ enum GardenMapBuilder {
         private var state: UInt64
         init(seed: UInt64) { state = seed }
         mutating func next() -> UInt64 {
-            state &+= 0x9E3779B97F4A7C15
+            state &+= 0x9E37_79B9_7F4A_7C15
             var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
-            z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
             return z ^ (z >> 31)
         }
     }
@@ -222,7 +222,7 @@ enum GardenMapBuilder {
         var bestInliers: [SIMD3<Float>] = []
         var bestScore = 0
 
-        for _ in 0..<iterations {
+        for _ in 0 ..< iterations {
             // Sample three DISTINCT points (audit §C4 — drawing with
             // replacement could pick duplicates and waste an iteration on a
             // degenerate triple).
@@ -246,7 +246,7 @@ enum GardenMapBuilder {
             }
 
             let score = inliers.count
-            if score > bestScore && alignment > 0.5 {
+            if score > bestScore, alignment > 0.5 {
                 bestInliers = inliers
                 bestScore = score
                 if bestScore > count / 2 { break }
@@ -257,9 +257,9 @@ enum GardenMapBuilder {
         // least-squares fit that follows refines it. Only when no aligned
         // triple existed at all do we fall back to the lowest points.
         guard bestScore >= 3 else {
-#if DEBUG
-            print("⚠ No confident ground plane; using lowest 20% of points")
-#endif
+            #if DEBUG
+                print("⚠ No confident ground plane; using lowest 20% of points")
+            #endif
             let sorted = points.sorted { $0.y < $1.y }
             return Array(sorted.prefix(max(1, count / 5)))
         }
@@ -272,11 +272,15 @@ enum GardenMapBuilder {
     /// probability 1).
     private static func distinctTriple(in count: Int, using rng: inout any RandomNumberGenerator) -> (Int, Int, Int)? {
         guard count >= 3 else { return nil }
-        let i1 = Int.random(in: 0..<count, using: &rng)
+        let i1 = Int.random(in: 0 ..< count, using: &rng)
         var i2 = i1
-        while i2 == i1 { i2 = Int.random(in: 0..<count, using: &rng) }
+        while i2 == i1 {
+            i2 = Int.random(in: 0 ..< count, using: &rng)
+        }
         var i3 = i2
-        while i3 == i1 || i3 == i2 { i3 = Int.random(in: 0..<count, using: &rng) }
+        while i3 == i1 || i3 == i2 {
+            i3 = Int.random(in: 0 ..< count, using: &rng)
+        }
         return (i1, i2, i3)
     }
 
@@ -330,7 +334,7 @@ enum GardenMapBuilder {
             guard end - start > 1 else { return }
             var maxDistance = 0.0
             var maxIndex = start
-            for i in (start + 1)..<end {
+            for i in (start + 1) ..< end {
                 let d = perpendicularDistance(ring[i], from: ring[start], to: ring[end])
                 if d > maxDistance { maxDistance = d; maxIndex = i }
             }
@@ -480,7 +484,8 @@ enum GardenMapBuilder {
         cols = Swift.max(2, cols)
         rows = Swift.max(2, rows)
         guard effective.isFinite,
-              Double(cols) * Double(rows) <= Double(maxGridSamples) else {
+              Double(cols) * Double(rows) <= Double(maxGridSamples)
+        else {
             return emptyGrid(effective)
         }
         let sampleCount = cols * rows
@@ -534,7 +539,6 @@ enum GardenMapBuilder {
 /// on the main actor — the "Processing…" state only hides work if the UI can
 /// actually redraw while it runs.
 enum GardenMapPipeline {
-
     struct Result: Sendable {
         let plane: Plane
         let orientation: GroundOrientation
@@ -552,23 +556,26 @@ enum GardenMapPipeline {
     ///   `GardenMapBuilder.maxGridSamples`.
     static func process(points: [SIMD3<Float>],
                         hasNorthReference: Bool,
-                        detail: ScanDetail = .cm5) throws -> Result {
+                        detail: ScanDetail = .cm5) throws -> Result
+    {
         let groundPoints = try GardenMapBuilder.extractGroundPlane(points: points)
-#if DEBUG
-        print("  ✓ Ground inliers: \(groundPoints.count) / \(points.count)")
-#endif
+        #if DEBUG
+            print("  ✓ Ground inliers: \(groundPoints.count) / \(points.count)")
+        #endif
 
         let plane = GardenMapBuilder.fitGroundPlane(points: groundPoints)
-#if DEBUG
-        print("  ✓ Ground plane normal \(plane.normal), offset \(plane.distance)")
-#endif
+        #if DEBUG
+            print("  ✓ Ground plane normal \(plane.normal), offset \(plane.distance)")
+        #endif
 
         // Orientation of the ground in true-north coordinates when the
         // session ran `.gravityAndHeading` (LiDAR path); tilt-only otherwise.
         let orientation = GroundOrientationService.orientation(plane: plane, hasNorthReference: hasNorthReference)
-#if DEBUG
-        print("  ✓ Ground orientation: tilt \(String(format: "%.1f", orientation.tiltDegrees))°, aspect \(orientation.aspectDegrees.map { String(format: "%.0f°", $0) } ?? "n/a") (north ref: \(hasNorthReference))")
-#endif
+        #if DEBUG
+            print(
+                "  ✓ Ground orientation: tilt \(String(format: "%.1f", orientation.tiltDegrees))°, aspect \(orientation.aspectDegrees.map { String(format: "%.0f°", $0) } ?? "n/a") (north ref: \(hasNorthReference))"
+            )
+        #endif
 
         let projected = GardenMapBuilder.projectTo2D(points: groundPoints, groundPlane: plane)
         var boundary2D = GardenMapBuilder.computeBoundary(points2D: projected)
@@ -596,11 +603,13 @@ enum GardenMapPipeline {
             bounds: grid.bounds,
             boundary: boundaryPairs
         )
-#if DEBUG
-        print("  ✓ Boundary: \(boundary2D.count) vertices · projected \(projected.count)")
-        print("  ✓ Heightmap \(grid.cols)×\(grid.rows) @ ~\(String(format: "%.1f", grid.cellSize * 100)) cm · \(grid.sampleCount) samples (requested \(detail.label))")
-        print("  ✓ Mesh: \(mesh?.triangleCount ?? 0) triangles / \(mesh?.vertexCount ?? 0) vertices")
-#endif
+        #if DEBUG
+            print("  ✓ Boundary: \(boundary2D.count) vertices · projected \(projected.count)")
+            print(
+                "  ✓ Heightmap \(grid.cols)×\(grid.rows) @ ~\(String(format: "%.1f", grid.cellSize * 100)) cm · \(grid.sampleCount) samples (requested \(detail.label))"
+            )
+            print("  ✓ Mesh: \(mesh?.triangleCount ?? 0) triangles / \(mesh?.vertexCount ?? 0) vertices")
+        #endif
 
         return Result(
             plane: plane,

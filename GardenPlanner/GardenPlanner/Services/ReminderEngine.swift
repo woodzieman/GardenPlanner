@@ -6,7 +6,6 @@ import Foundation
 /// per-plant reminders. Every rule here is a pure function so it can be tested
 /// without a device, a network, or a database.
 enum ReminderEngine {
-
     // MARK: Calendar math
 
     /// Whole days between two dates (positive when `to` is after `from`).
@@ -101,7 +100,7 @@ enum ReminderEngine {
 
     // MARK: Copy helpers
 
-    static func shortDate(_ date: Date, calendar: Calendar = .current) -> String {
+    static func shortDate(_ date: Date, calendar _: Calendar = .current) -> String {
         // The two-argument formatting API is the iOS 17-legal one used across
         // the app (see FrostDateService); the `.year(.omitted)` member of the
         // compositional API is iOS 18+ and broke the build (audit §4.1/§5.1).
@@ -164,8 +163,8 @@ enum ReminderEngine {
         // 1. Seeds on hand → sow indoors / sow outside.
         for variety in seeds.sorted(by: { $0.name.lowercased() < $1.name.lowercased() }) {
             guard let target = sowTarget(for: variety, context: context) else { continue }
-            let gap = dayGap(from: today, to: target, calendar: cal)   // >0 = still ahead
-            if gap > 30 { continue }                 // too far out to be useful yet
+            let gap = dayGap(from: today, to: target, calendar: cal) // >0 = still ahead
+            if gap > 30 { continue } // too far out to be useful yet
             if gap < -context.graceDays { continue } // this window has closed
 
             let isIndoor = variety.sowMethod == .indoorStart
@@ -178,11 +177,10 @@ enum ReminderEngine {
             let notifyDate = max(today, leadDate)
             let overdue = gap < 0
 
-            let title: String
-            if isIndoor {
-                title = overdue ? "Start \(variety.name) seeds — running late" : "Start \(variety.name) seeds"
+            let title: String = if isIndoor {
+                overdue ? "Start \(variety.name) seeds — running late" : "Start \(variety.name) seeds"
             } else {
-                title = "\(verb) \(variety.name) outside"
+                "\(verb) \(variety.name) outside"
             }
 
             var detail: String
@@ -200,17 +198,16 @@ enum ReminderEngine {
                 let buffer = variety.directSowBuffer
                 let isFall = variety.plantingSeason.anchorsToFirstFrost
                 let frostName = variety.plantingSeason.frostName
-                let timing: String
-                if buffer < 0 {
-                    timing = isFall
+                let timing: String = if buffer < 0 {
+                    isFall
                         ? "goes in \(abs(buffer)) day\(abs(buffer) == 1 ? "" : "s") before the \(frostName)"
                         : "hardy enough for \(abs(buffer)) day\(abs(buffer) == 1 ? "" : "s") before the \(frostName)"
                 } else if buffer > 0 {
-                    timing = isFall
+                    isFall
                         ? "\(buffer) day\(buffer == 1 ? "" : "s") after the \(frostName)"
                         : "needs soil warm — \(buffer) day\(buffer == 1 ? "" : "s") after the \(frostName)"
                 } else {
-                    timing = isFall ? "around the \(frostName)" : "wait until after the \(frostName)"
+                    isFall ? "around the \(frostName)" : "wait until after the \(frostName)"
                 }
                 let placement = variety.sowMethod == .plantMaterial
                     ? "Plant in the garden"
@@ -225,7 +222,7 @@ enum ReminderEngine {
             var weatherNote: String?
             if let sowDay = outlook.first(where: { cal.isDate($0.date, inSameDayAs: target) }) {
                 weatherNote = weatherLine(sowDay)
-                if !isIndoor && sowDay.precipitationMM >= 20 {
+                if !isIndoor, sowDay.precipitationMM >= 20 {
                     detail += " Heavy rain is forecast that day — wait for the soil to drain or you'll compact it."
                 }
             }
@@ -245,7 +242,10 @@ enum ReminderEngine {
         // 2. Plants in the garden → harden off, transplant, protect.
         for plant in plants {
             guard let variety = plant.variety else {
-                notes.append("No plant-database match for “\(plant.name)” — link it to a variety to get weather reminders.")
+                notes
+                    .append(
+                        "No plant-database match for “\(plant.name)” — link it to a variety to get weather reminders."
+                    )
                 continue
             }
             let tolerance = variety.frostTolerance
@@ -278,13 +278,11 @@ enum ReminderEngine {
                 for (index, day) in feasible.enumerated() {
                     let step = dayGap(from: start, to: day.date, calendar: cal) + 1
                     let isFinal = index == feasible.count - 1 || cal.isDate(day.date, inSameDayAs: target)
-                    let exposureNote: String = {
-                        switch plant.windExposure {
-                        case .exposed, .coastal: return " This bed is windy — keep them tucked out of the gusts."
-                        case .sheltered: return ""
-                        case .moderate, .none: return ""
-                        }
-                    }()
+                    let exposureNote: String = switch plant.windExposure {
+                    case .exposed, .coastal: " This bed is windy — keep them tucked out of the gusts."
+                    case .sheltered: ""
+                    case .moderate, .none: ""
+                    }
                     add(GardenReminder(
                         id: GardenReminder.key(.hardenOff, groupKey(for: plant), day.date, calendar: cal),
                         kind: .hardenOff,
@@ -297,7 +295,10 @@ enum ReminderEngine {
                     ))
                 }
                 if feasible.isEmpty {
-                    notes.append("No hardening-off days in the outlook for \(label) yet — the forecast stays too cold or too gusty before \(shortDate(target, calendar: cal)).")
+                    notes
+                        .append(
+                            "No hardening-off days in the outlook for \(label) yet — the forecast stays too cold or too gusty before \(shortDate(target, calendar: cal))."
+                        )
                 }
 
                 // Transplant window: forecast-driven, not just calendar-driven.
@@ -307,7 +308,7 @@ enum ReminderEngine {
                 ) {
                     // The weather may open before the seedling is big enough —
                     // the reminder then waits for the older of the two dates.
-                    let effectiveDate = [window.date, readyDate].compactMap { $0 }.max() ?? window.date
+                    let effectiveDate = [window.date, readyDate].compactMap(\.self).max() ?? window.date
                     let nights = outlook
                         .filter { cal.startOfDay(for: $0.date) >= cal.startOfDay(for: window.date) }
                         .prefix(tolerance.transplantWarmDays)
@@ -333,7 +334,10 @@ enum ReminderEngine {
                         weatherNote: weatherLine(window)
                     ))
                 } else if dayGap(from: today, to: target, calendar: cal) <= 21 {
-                    notes.append("No warm-enough stretch in the 16-day outlook for \(label) — keep them outside gradually and watch the forecast.")
+                    notes
+                        .append(
+                            "No warm-enough stretch in the 16-day outlook for \(label) — keep them outside gradually and watch the forecast."
+                        )
                 }
 
             case .outdoors:
@@ -388,9 +392,9 @@ extension ReminderEngine {
     /// `nil` means "nothing to remind about" (already harvested / dead).
     static func stage(for status: PlantStatus) -> PlantStage? {
         switch status {
-        case .germinating, .seedling: return .indoors
-        case .planted, .transplanted, .maturing, .harvesting: return .outdoors
-        case .harvested, .dead: return nil
+        case .germinating, .seedling: .indoors
+        case .planted, .transplanted, .maturing, .harvesting: .outdoors
+        case .harvested, .dead: nil
         }
     }
 

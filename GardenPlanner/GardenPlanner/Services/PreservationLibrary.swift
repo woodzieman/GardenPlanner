@@ -1,6 +1,7 @@
 import Foundation
 
 // MARK: - Preservation library
+
 //
 // The single entry point over the curated preservation data. Nine family
 // tables ship with the app (nightshades, brassicas, roots & alliums, gourds,
@@ -16,7 +17,6 @@ import Foundation
 // input — so the catalog is one lazily-built dictionary.
 
 enum PreservationLibrary {
-
     // MARK: Merged catalog
 
     /// Every curated method, keyed by the exact common name used in
@@ -32,7 +32,8 @@ enum PreservationLibrary {
                       PreservationLeafyGreensData.entries,
                       PreservationHerbsData.entries,
                       PreservationFruitData.entries,
-                      PreservationFreshMarketData.entries] {
+                      PreservationFreshMarketData.entries]
+        {
             for (plant, methods) in table {
                 var existing = merged[plant] ?? []
                 // Union by technique: the first table to offer a technique wins,
@@ -84,19 +85,19 @@ enum PreservationLibrary {
     /// in front of the user. Those categories return nil and the caller says so.
     static func representativePlant(for category: PlantCategory) -> String? {
         switch category {
-        case .nightshade: return "Tomatoes"
-        case .brassica:   return "Broccoli"
-        case .root:       return "Carrots"
-        case .allium:     return "Onions"
-        case .legume:     return "Green Beans (Bush)"
+        case .nightshade: "Tomatoes"
+        case .brassica: "Broccoli"
+        case .root: "Carrots"
+        case .allium: "Onions"
+        case .legume: "Green Beans (Bush)"
         case .gourd,
-             .cucurbit:   return "Summer Squash (Zucchini)"
-        case .leafyGreen: return "Spinach"
-        case .herb:       return "Basil"
-        case .fruit:      return "Strawberries (June-bearing)"
+             .cucurbit: "Summer Squash (Zucchini)"
+        case .leafyGreen: "Spinach"
+        case .herb: "Basil"
+        case .fruit: "Strawberries (June-bearing)"
         case .flower,
              .vegetable,
-             .other:      return nil
+             .other: nil
         }
     }
 
@@ -141,7 +142,9 @@ enum PreservationLibrary {
     static var techniquesUsed: [PreservationTechnique] {
         var counts: [PreservationTechnique: Int] = [:]
         for methods in catalog.values {
-            for method in methods { counts[method.technique, default: 0] += 1 }
+            for method in methods {
+                counts[method.technique, default: 0] += 1
+            }
         }
         return counts.keys.sorted {
             let left = (counts[$0] ?? 0, $0.rawValue)
@@ -153,7 +156,7 @@ enum PreservationLibrary {
     /// Methods across the whole catalog that use one technique.
     static func methods(using technique: PreservationTechnique) -> [PreservationMethod] {
         catalog.values
-            .flatMap { $0 }
+            .flatMap(\.self)
             .filter { $0.technique == technique }
             .sorted { $0.plantName < $1.plantName }
     }

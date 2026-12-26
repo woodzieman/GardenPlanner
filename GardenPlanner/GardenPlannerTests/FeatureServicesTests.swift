@@ -1,11 +1,10 @@
-import XCTest
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 /// Coverage for the 2026-12-16 feature batch: rotation groups, per-bed
 /// watering levels, the garden health score core, and pollinator lookups.
 final class FeatureServicesTests: XCTestCase {
-
     // MARK: - Helpers
 
     private func variety(
@@ -27,12 +26,27 @@ final class FeatureServicesTests: XCTestCase {
 
     func testRotationGroupFromCategory() {
         XCTAssertEqual(RotationPlannerService.group(for: variety("Peas", category: .legume)), .legumes)
-        XCTAssertEqual(RotationPlannerService.group(for: variety("Kale", family: "Brassicaceae", category: .brassica)), .heavyGreens)
+        XCTAssertEqual(
+            RotationPlannerService.group(for: variety("Kale", family: "Brassicaceae", category: .brassica)),
+            .heavyGreens
+        )
         XCTAssertEqual(RotationPlannerService.group(for: variety("Lettuce", category: .leafyGreen)), .heavyGreens)
-        XCTAssertEqual(RotationPlannerService.group(for: variety("Tomatoes", family: "Solanaceae", category: .nightshade)), .fruiting)
-        XCTAssertEqual(RotationPlannerService.group(for: variety("Cucumbers", family: "Cucurbitaceae", category: .gourd)), .fruiting)
-        XCTAssertEqual(RotationPlannerService.group(for: variety("Carrots", family: "Apiaceae", category: .root)), .rootsAlliums)
-        XCTAssertEqual(RotationPlannerService.group(for: variety("Onions", family: "Amaryllidaceae", category: .allium)), .rootsAlliums)
+        XCTAssertEqual(
+            RotationPlannerService.group(for: variety("Tomatoes", family: "Solanaceae", category: .nightshade)),
+            .fruiting
+        )
+        XCTAssertEqual(
+            RotationPlannerService.group(for: variety("Cucumbers", family: "Cucurbitaceae", category: .gourd)),
+            .fruiting
+        )
+        XCTAssertEqual(
+            RotationPlannerService.group(for: variety("Carrots", family: "Apiaceae", category: .root)),
+            .rootsAlliums
+        )
+        XCTAssertEqual(
+            RotationPlannerService.group(for: variety("Onions", family: "Amaryllidaceae", category: .allium)),
+            .rootsAlliums
+        )
     }
 
     func testRotationGroupFamilyFallback() {
@@ -129,7 +143,7 @@ final class FeatureServicesTests: XCTestCase {
     func testPenaltiesAccumulateAndClamp() {
         var inputs = GardenHealthService.Inputs()
         // More mismatches than the 30-point cap allows.
-        inputs.mismatches = (0..<5).map { ("Plant \($0)", "wants full sun") }
+        inputs.mismatches = (0 ..< 5).map { ("Plant \($0)", "wants full sun") }
         let report = GardenHealthService.score(inputs)
         XCTAssertEqual(report.score, 70) // 100 - 30 (capped)
         XCTAssertEqual(report.grade, "C")

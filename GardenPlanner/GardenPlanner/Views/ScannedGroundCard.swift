@@ -85,4 +85,3 @@ struct ScannedGroundCard: View {
         return parts.isEmpty ? "Scan geometry." : parts.joined(separator: " · ")
     }
 }
-

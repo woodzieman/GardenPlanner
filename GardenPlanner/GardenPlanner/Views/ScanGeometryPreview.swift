@@ -43,7 +43,8 @@ struct ScanGeometryPreview: View {
         Canvas { ctx, size in
             // Elevation heat grid.
             if gridCols > 0, gridRows > 0,
-               let ui = Self.elevationImage(heightmap, cols: gridCols, rows: gridRows) {
+               let ui = Self.elevationImage(heightmap, cols: gridCols, rows: gridRows)
+            {
                 let resolved = ctx.resolve(Image(uiImage: ui))
                 ctx.draw(resolved, in: CGRect(origin: .zero, size: size))
             }
@@ -85,8 +86,8 @@ struct ScanGeometryPreview: View {
 
         let pixels = UnsafeMutablePointer<UInt8>.allocate(capacity: cols * rows * 4)
         defer { pixels.deallocate() }
-        for gz in 0..<rows {
-            for gx in 0..<cols {
+        for gz in 0 ..< rows {
+            for gx in 0 ..< cols {
                 let h = grid[gz * cols + gx]
                 // Row (rows-1-gz): +z' points up the screen, matching the
                 // boundary overlay's flip.
@@ -111,4 +112,3 @@ struct ScanGeometryPreview: View {
         return UIImage(cgImage: cg)
     }
 }
-

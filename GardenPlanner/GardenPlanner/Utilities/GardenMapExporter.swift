@@ -1,7 +1,7 @@
 import Foundation
+import PDFKit
 import SwiftUI
 import UIKit
-import PDFKit
 import UniformTypeIdentifiers
 
 /// Exports a `Garden` as a labeled, color-coded top-down map (PDF + PNG) that can be
@@ -10,7 +10,6 @@ import UniformTypeIdentifiers
 /// Additive only — renders through SwiftUI `ImageRenderer` and writes a bitmap PDF /
 /// PNG to a temp file. No `project.pbxproj` changes required.
 enum GardenMapExporter {
-
     /// Output format for the exported map.
     enum Format: String {
         case pdf
@@ -54,7 +53,7 @@ enum GardenMapExporter {
     static func pdfData(for image: UIImage) -> Data? {
         let bounds = CGRect(origin: .zero, size: image.size)
         let renderer = UIGraphicsPDFRenderer(bounds: bounds)
-        return renderer.pdfData { context in
+        return renderer.pdfData { _ in
             image.draw(in: bounds)
         }
     }
@@ -152,13 +151,13 @@ struct GardenMapContent: View {
         var minY = CGFloat(inf)
         var maxY = CGFloat(-inf)
 
-        for zone in (garden.surfaceZones ?? []) {
+        for zone in garden.surfaceZones ?? [] {
             for p in zone.polygonPoints where p.count >= 2 {
                 minX = min(minX, CGFloat(p[0])); maxX = max(maxX, CGFloat(p[0]))
                 minY = min(minY, CGFloat(p[1])); maxY = max(maxY, CGFloat(p[1]))
             }
         }
-        for plant in (garden.plantInstances ?? []) {
+        for plant in garden.plantInstances ?? [] {
             if let x = plant.x, let y = plant.y {
                 minX = min(minX, CGFloat(x)); maxX = max(maxX, CGFloat(x))
                 minY = min(minY, CGFloat(y)); maxY = max(maxY, CGFloat(y))
@@ -178,7 +177,7 @@ struct GardenMapContent: View {
 
         return Canvas { context, _ in
             // Zones: filled + stroked polygons, named at their centroid.
-            for zone in (garden.surfaceZones ?? []) where zone.polygonPoints.count >= 3 {
+            for zone in garden.surfaceZones ?? [] where zone.polygonPoints.count >= 3 {
                 var path = Path()
                 for (i, p) in zone.polygonPoints.enumerated() where p.count >= 2 {
                     let pt = world(p[0], p[1])
@@ -198,7 +197,7 @@ struct GardenMapContent: View {
 
             // Plants: colored dot (orange when the placement has a light/wetness warning)
             // with the variety name beside it.
-            for plant in (garden.plantInstances ?? []) {
+            for plant in garden.plantInstances ?? [] {
                 guard let x = plant.x, let y = plant.y else { continue }
                 let p = world(x, y)
                 context.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)),

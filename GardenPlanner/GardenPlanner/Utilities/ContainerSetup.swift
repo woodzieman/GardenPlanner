@@ -22,7 +22,7 @@ extension GardenPlannerApp {
         Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
         SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
         HarvestRecord.self, PlanBlock.self,
-        SeedTrayType.self, SeedTray.self, SeedCell.self
+        SeedTrayType.self, SeedTray.self, SeedCell.self,
     ])
 
     /// Whether this build should skip the CloudKit tier. CI defines
@@ -33,9 +33,9 @@ extension GardenPlannerApp {
     /// straight to local storage instead of trying it. Signed builds never
     /// define the flag and are unaffected.
     #if CI_UNSIGNED
-    private static let skipCloudKitTier = true
+        private static let skipCloudKitTier = true
     #else
-    private static let skipCloudKitTier = false
+        private static let skipCloudKitTier = false
     #endif
 
     /// A single CloudKit-enabled container that syncs *all* models to each user's
@@ -56,8 +56,8 @@ extension GardenPlannerApp {
     /// Gardens tab banner and Settings → Sync read this flag.
     private static func localContainer() -> ContainerSetup {
         do {
-            return ContainerSetup(
-                container: try ModelContainer(for: schema),
+            return try ContainerSetup(
+                container: ModelContainer(for: schema),
                 cloudKitDegraded: true,
                 storageDegraded: false
             )
@@ -69,10 +69,12 @@ extension GardenPlannerApp {
             // own store file so the app always launches. default.store stays
             // on disk untouched and is reclaimed once the CloudKit schema
             // issue (HANDOFF top priority) is fixed.
-            NSLog("GardenPlanner: default store unusable (\(error.localizedDescription)) — creating isolated fallback store")
+            NSLog(
+                "GardenPlanner: default store unusable (\(error.localizedDescription)) — creating isolated fallback store"
+            )
             do {
-                return ContainerSetup(
-                    container: try ModelContainer(
+                return try ContainerSetup(
+                    container: ModelContainer(
                         for: schema,
                         configurations: ModelConfiguration("LocalFallback", cloudKitDatabase: .none)
                     ),
@@ -85,10 +87,12 @@ extension GardenPlannerApp {
                 // I/O, so this tier cannot fail in practice — a degraded
                 // (session-only) app with a visible banner beats the old
                 // crash-loop-at-launch.
-                NSLog("GardenPlanner: local stores unusable (\(error.localizedDescription)) — falling back to in-memory storage; data will NOT persist")
+                NSLog(
+                    "GardenPlanner: local stores unusable (\(error.localizedDescription)) — falling back to in-memory storage; data will NOT persist"
+                )
                 do {
-                    return ContainerSetup(
-                        container: try ModelContainer(
+                    return try ContainerSetup(
+                        container: ModelContainer(
                             for: schema,
                             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
                         ),
@@ -114,13 +118,15 @@ extension GardenPlannerApp {
             return localContainer()
         }
         do {
-            return ContainerSetup(
-                container: try cloudKitContainer(),
+            return try ContainerSetup(
+                container: cloudKitContainer(),
                 cloudKitDegraded: false,
                 storageDegraded: false
             )
         } catch {
-            NSLog("GardenPlanner: CloudKit container failed (\(error.localizedDescription)) — falling back to local-only storage")
+            NSLog(
+                "GardenPlanner: CloudKit container failed (\(error.localizedDescription)) — falling back to local-only storage"
+            )
             return localContainer()
         }
     }()

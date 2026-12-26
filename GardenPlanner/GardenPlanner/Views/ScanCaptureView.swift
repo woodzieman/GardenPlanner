@@ -1,9 +1,9 @@
-import SwiftUI
-import SwiftData
 import ARKit
-import RealityKit
-import UIKit
 import CoreLocation
+import RealityKit
+import SwiftData
+import SwiftUI
+import UIKit
 
 /// Scan capture UI for LiDAR mapping.
 /// The live AR camera viewfinder (`ARViewRepresentable`) and capture
@@ -34,7 +34,7 @@ struct ScanCaptureView: View {
 
     /// The garden this scan should be saved to (passed by LayoutEditorView).
     /// Falls back to the oldest garden when nil (audit §4.9).
-    var garden: Garden? = nil
+    var garden: Garden?
 
     init(garden: Garden? = nil) {
         self.garden = garden
@@ -58,7 +58,8 @@ struct ScanCaptureView: View {
                     }
                     .overlay(alignment: .top) {
                         if scanner.status == .capturing || scanner.status == .paused
-                            || scanner.status == .pointCloudFull {
+                            || scanner.status == .pointCloudFull
+                        {
                             ProximityFilm(
                                 detail: scanner.selectedDetail,
                                 currentDistance: scanner.currentCameraDistance
@@ -78,7 +79,8 @@ struct ScanCaptureView: View {
                 // Provisional mesh updates from the accumulating point cloud.
                 // The processed card below replaces it when processing finishes.
                 if scanner.status == .capturing || scanner.status == .paused
-                    || scanner.status == .pointCloudFull {
+                    || scanner.status == .pointCloudFull
+                {
                     LiveScanCard(
                         mesh: scanner.liveMesh,
                         pointCount: scanner.livePointCount,
@@ -329,7 +331,8 @@ struct ScanCaptureView: View {
         guard let orientation = scanner.groundOrientation, orientation.hasNorthReference else { return }
         var latitude = SunGeometry.defaultLatitude
         if let location = scanTarget?.profile?.location, !location.isEmpty,
-           let coordinate = await WeatherService.geocode(location) {
+           let coordinate = await WeatherService.geocode(location)
+        {
             latitude = coordinate.0
         }
         shadeProfile = ShadeProfile.profile(orientation: orientation, latitude: latitude)
@@ -358,9 +361,11 @@ struct ScanCaptureView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("Direction unknown — this scan wasn't compass-aligned (LiDAR devices align to true north; location access must be allowed)")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "Direction unknown — this scan wasn't compass-aligned (LiDAR devices align to true north; location access must be allowed)"
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
                 }
             }
 
@@ -386,17 +391,17 @@ struct ScanCaptureView: View {
     /// selection is locked then (it's read at start and at processToMap).
     private var scanIsBusy: Bool {
         switch scanner.status {
-        case .capturing, .paused, .processing, .pointCloudFull: return true
-        default: return false
+        case .capturing, .paused, .processing, .pointCloudFull: true
+        default: false
         }
     }
 
     private var scanButtonTitle: String {
         switch scanner.status {
-        case .capturing: return String(localized: "Stop Scan")
-        case .paused: return String(localized: "Resume Scan")
-        case .ready: return String(localized: "Scan Again")
-        default: return String(localized: "Start Scan")
+        case .capturing: String(localized: "Stop Scan")
+        case .paused: String(localized: "Resume Scan")
+        case .ready: String(localized: "Scan Again")
+        default: String(localized: "Start Scan")
         }
     }
 
@@ -404,22 +409,21 @@ struct ScanCaptureView: View {
     /// visible status label so a screen-reader user gets the same information
     /// from the preview itself.
     private var previewAccessibilityValue: Text {
-        var summary: Text
-        switch scanner.status {
+        var summary: Text = switch scanner.status {
         case .idle:
-            summary = Text("Ready. No scan in progress.")
+            Text("Ready. No scan in progress.")
         case .capturing:
-            summary = Text("Scanning. \(Int((scanner.progress * 100).rounded())) percent of the point cloud captured.")
+            Text("Scanning. \(Int((scanner.progress * 100).rounded())) percent of the point cloud captured.")
         case .paused:
-            summary = Text("Scan paused. Return to the app to continue.")
+            Text("Scan paused. Return to the app to continue.")
         case .pointCloudFull:
-            summary = Text("Point cloud full. Finishing the scan.")
+            Text("Point cloud full. Finishing the scan.")
         case .processing:
-            summary = Text("Processing the scan into a map.")
+            Text("Processing the scan into a map.")
         case .ready:
-            summary = Text("Scan complete. \(scanner.pointCloud.count) points captured.")
-        case .error(let message):
-            summary = Text("Scan error. \(message)")
+            Text("Scan complete. \(scanner.pointCloud.count) points captured.")
+        case let .error(message):
+            Text("Scan error. \(message)")
         }
         if batterySaver {
             summary = Text("\(summary) Battery saver on.")
@@ -438,10 +442,12 @@ struct ScanCaptureView: View {
         switch scanner.status {
         case .idle:
             if !DeviceDiagnostics.sceneDepthAvailable {
-                Text("No scene depth on this device — LiDAR/stereo scanning isn't available. Use the manual map editor instead.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
+                Text(
+                    "No scene depth on this device — LiDAR/stereo scanning isn't available. Use the manual map editor instead."
+                )
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
             } else {
                 Text("Tap Start to begin scanning your garden space")
                     .font(.caption)
@@ -483,7 +489,7 @@ struct ScanCaptureView: View {
             Text("✅ Scan complete! \(scanner.pointCloud.count) points captured.")
                 .font(.headline)
                 .foregroundColor(.green)
-        case .error(let message):
+        case let .error(message):
             Text("Error: \(message)")
                 .font(.caption)
                 .foregroundColor(.red)
@@ -496,7 +502,7 @@ struct ScanCaptureView: View {
 struct ARViewRepresentable: UIViewRepresentable {
     let arView: ARView
 
-    func makeUIView(context: Context) -> ARView {
+    func makeUIView(context _: Context) -> ARView {
         // SwiftUI sizes this view to the representable's frame; the old
         // UIScreen.main-based initial rect was deprecated and wrong in
         // multi-scene contexts (audit §E5). Autoresizing keeps the ARView
@@ -505,7 +511,7 @@ struct ARViewRepresentable: UIViewRepresentable {
         return arView
     }
 
-    func updateUIView(_ uiView: ARView, context: Context) {}
+    func updateUIView(_: ARView, context _: Context) {}
 }
 
 // G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.

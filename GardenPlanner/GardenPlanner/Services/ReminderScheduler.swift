@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import UserNotifications
 import SwiftData
 import UIKit
+import UserNotifications
 
 // MARK: - Preferences
 
@@ -13,7 +13,7 @@ enum ReminderSettings {
     // Swift 6 just doesn't model that, so the unsafe annotation records the
     // contract instead of forcing every caller (including tests) onto the
     // main actor for a prefs read.
-    private static nonisolated(unsafe) let defaults = UserDefaults.standard
+    private nonisolated(unsafe) static let defaults = UserDefaults.standard
 
     // MARK: Climate / timing
 
@@ -110,7 +110,8 @@ enum ReminderSettings {
     static func reset() {
         for key in ["reminder.climatePhase", "reminder.extraShiftDays", "reminder.notificationsEnabled",
                     "reminder.hour", "reminder.leadDays", "reminder.horizonDays",
-                    dismissedKey, snoozedKey] {
+                    dismissedKey, snoozedKey]
+        {
             defaults.removeObject(forKey: key)
         }
     }
@@ -196,7 +197,7 @@ enum ReminderScheduler {
 
             let content = UNMutableNotificationContent()
             content.title = reminder.title
-            content.body = [reminder.detail, reminder.weatherNote].compactMap { $0 }.joined(separator: " ")
+            content.body = [reminder.detail, reminder.weatherNote].compactMap(\.self).joined(separator: " ")
             content.userInfo = ["reminderId": reminder.id, "kind": reminder.kind.rawValue]
             content.threadIdentifier = "garden-reminders"
             content.interruptionLevel = reminder.kind.isTimeSensitive ? .timeSensitive : .active
@@ -220,7 +221,9 @@ enum ReminderScheduler {
             do {
                 try await center.add(request)
             } catch {
-                NSLog("GardenPlanner: failed to schedule notification \(request.identifier): \(error.localizedDescription)")
+                NSLog(
+                    "GardenPlanner: failed to schedule notification \(request.identifier): \(error.localizedDescription)"
+                )
             }
         }
 
@@ -288,9 +291,9 @@ final class ReminderStatus {
 
     func update(with set: ReminderSet) {
         let today = Calendar.current.startOfDay(for: Date())
-        dueTodayCount = set.reminders.filter {
+        dueTodayCount = set.reminders.count(where: {
             Calendar.current.startOfDay(for: $0.date) <= today
-        }.count
+        })
         totalCount = set.reminders.count
         lastRun = Date()
     }
@@ -308,7 +311,6 @@ final class ReminderStatus {
 /// Called on launch, on foreground, and from the Reminders screen.
 @MainActor
 enum ReminderCoordinator {
-
     struct Run {
         let set: ReminderSet
         let forecastDays: Int

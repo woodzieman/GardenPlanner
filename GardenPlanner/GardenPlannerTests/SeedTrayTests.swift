@@ -1,11 +1,10 @@
-import XCTest
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 /// Seed-tray presets, grid math, validation, cell lifecycle, and persistence
 /// (cascade delete, idempotent preset seeding).
 final class SeedTrayTests: XCTestCase {
-
     private func makeContainer() throws -> ModelContainer {
         try ModelContainer(
             for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
@@ -30,7 +29,7 @@ final class SeedTrayTests: XCTestCase {
         XCTAssertEqual(large?.totalCells, 16)
         XCTAssertEqual(large?.lengthInches, 24)
         XCTAssertEqual(large?.widthInches, 24)
-        XCTAssertEqual(large?.cellWidthInches ?? -1, 6.0, accuracy: 0.0001)  // 24″ ÷ 4
+        XCTAssertEqual(large?.cellWidthInches ?? -1, 6.0, accuracy: 0.0001) // 24″ ÷ 4
         XCTAssertEqual(large?.cellHeightInches ?? -1, 6.0, accuracy: 0.0001)
 
         let small = presets.first { $0.name == "1′ × 1′ · 9 × 9" }
@@ -60,7 +59,7 @@ final class SeedTrayTests: XCTestCase {
     }
 
     func testSeedIfNeededIsIdempotent() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         SeedTrayType.seedIfNeeded(context)
         SeedTrayType.seedIfNeeded(context)
         let types = try context.fetch(FetchDescriptor<SeedTrayType>())
@@ -69,16 +68,18 @@ final class SeedTrayTests: XCTestCase {
     }
 
     func testSeedIfNeededSkipsWhenBuiltInsAlreadySynced() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         // A second device receiving the synced presets must not re-seed.
-        for preset in SeedTrayType.builtInPresets() { context.insert(preset) }
+        for preset in SeedTrayType.builtInPresets() {
+            context.insert(preset)
+        }
         try context.save()
         SeedTrayType.seedIfNeeded(context)
         XCTAssertEqual(try context.fetch(FetchDescriptor<SeedTrayType>()).count, 2)
     }
 
     func testSeedIfNeededStillAddsPresetsWhenCustomTypesExist() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         context.insert(SeedTrayType(name: "6-pack", rows: 2, columns: 3, lengthInches: 6, widthInches: 4))
         try context.save()
         SeedTrayType.seedIfNeeded(context)
@@ -132,14 +133,14 @@ final class SeedTrayTests: XCTestCase {
     // MARK: - Tray creation and cell lifecycle
 
     func testMakePrepopulatesRowMajorEmptyCells() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let type = SeedTrayType(name: "1′ × 1′ · 9 × 9", rows: 9, columns: 9, lengthInches: 12, widthInches: 12)
         context.insert(type)
         let tray = SeedTray.make(from: type, name: "Test tray", context: context)
 
         XCTAssertEqual(tray.sortedCells.count, 81)
         XCTAssertEqual(tray.totalCells, 81)
-        XCTAssertTrue(tray.sortedCells.allSatisfy { $0.isEmpty })
+        XCTAssertTrue(tray.sortedCells.allSatisfy(\.isEmpty))
         XCTAssertEqual(tray.status, .empty)
         XCTAssertEqual(tray.progress, 0)
         XCTAssertNil(tray.germinationRate)
@@ -151,7 +152,7 @@ final class SeedTrayTests: XCTestCase {
     }
 
     func testMakeForLargeTrayHasSixteenCells() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let type = SeedTrayType(name: "2′ × 2′ · 4 × 4", rows: 4, columns: 4, lengthInches: 24, widthInches: 24)
         context.insert(type)
         let tray = SeedTray.make(from: type, name: "Big", context: context)
@@ -161,7 +162,7 @@ final class SeedTrayTests: XCTestCase {
     }
 
     func testSowAndStatusProgressionDrivesTrayStatus() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let type = SeedTrayType(name: "4 × 4", rows: 4, columns: 4, lengthInches: 24, widthInches: 24)
         context.insert(type)
         let tray = SeedTray.make(from: type, name: "T", context: context)
@@ -173,7 +174,7 @@ final class SeedTrayTests: XCTestCase {
         XCTAssertEqual(tray.status, .sown)
         XCTAssertEqual(tray.sownCount, 1)
         XCTAssertEqual(tray.progress, 1.0 / 16.0, accuracy: 0.0001)
-        XCTAssertEqual(tray.germinationRate ?? -1, 0, accuracy: 0.0001)  // sown but nothing up yet
+        XCTAssertEqual(tray.germinationRate ?? -1, 0, accuracy: 0.0001) // sown but nothing up yet
 
         cells[0].status = .germinated
         XCTAssertEqual(tray.status, .growing)
@@ -188,7 +189,7 @@ final class SeedTrayTests: XCTestCase {
     }
 
     func testGerminationRateCountsFailuresAsSown() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let type = SeedTrayType(name: "2 × 2", rows: 2, columns: 2, lengthInches: 12, widthInches: 12)
         context.insert(type)
         let tray = SeedTray.make(from: type, name: "T", context: context)
@@ -197,7 +198,7 @@ final class SeedTrayTests: XCTestCase {
         cells[0].status = .seedling
         cells[1].sow(varietyName: "Basil")
         cells[1].status = .failed
-        cells[2].sow(varietyName: "Basil")  // still just sown
+        cells[2].sow(varietyName: "Basil") // still just sown
         // 3 ever sown, 1 germinated → 1/3. The untouched cell doesn't count.
         XCTAssertEqual(tray.sownCount, 3)
         XCTAssertEqual(tray.germinatedCount, 1)
@@ -219,7 +220,7 @@ final class SeedTrayTests: XCTestCase {
     }
 
     func testDeletingTrayCascadesCells() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let type = SeedTrayType(name: "4 × 4", rows: 4, columns: 4, lengthInches: 24, widthInches: 24)
         context.insert(type)
         let tray = SeedTray.make(from: type, name: "Doomed", context: context)
@@ -236,8 +237,8 @@ final class SeedTrayTests: XCTestCase {
     func testNonSquareTypeCellSizesDifferByAxis() {
         let type = SeedTrayType(name: "6 × 12", rows: 6, columns: 12, lengthInches: 24, widthInches: 12)
         XCTAssertEqual(type.totalCells, 72)
-        XCTAssertEqual(type.cellWidthInches, 2.0)   // length ÷ columns
-        XCTAssertEqual(type.cellHeightInches, 2.0)  // width ÷ rows
+        XCTAssertEqual(type.cellWidthInches, 2.0) // length ÷ columns
+        XCTAssertEqual(type.cellHeightInches, 2.0) // width ÷ rows
         XCTAssertEqual(type.cellSizeLabel, "2″ cells")
 
         let rectangle = SeedTrayType(name: "odd", rows: 4, columns: 8, lengthInches: 24, widthInches: 12)

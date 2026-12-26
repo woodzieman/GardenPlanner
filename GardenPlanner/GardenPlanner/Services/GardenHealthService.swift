@@ -9,7 +9,6 @@ import SwiftData
 /// without SwiftData; `report(for:)` adapts a `Garden` into those inputs.
 @MainActor
 struct GardenHealthService {
-
     // MARK: - Types
 
     struct Component: Identifiable {
@@ -22,8 +21,8 @@ struct GardenHealthService {
     }
 
     struct Report {
-        let score: Int       // 0–100
-        let grade: String    // "A+" … "F"
+        let score: Int // 0–100
+        let grade: String // "A+" … "F"
         let components: [Component]
 
         var summary: String {
@@ -56,7 +55,7 @@ struct GardenHealthService {
             detail: inputs.mismatches.isEmpty
                 ? "Every plant suits its zone's light and wetness."
                 : "\(inputs.mismatches.count) plant(s) in the wrong zone: "
-                    + inputs.mismatches.prefix(3).map { "\($0.name) (\($0.problem))" }.joined(separator: ", "),
+                + inputs.mismatches.prefix(3).map { "\($0.name) (\($0.problem))" }.joined(separator: ", "),
             penalty: mismatchPenalty
         ))
 
@@ -68,7 +67,7 @@ struct GardenHealthService {
             detail: inputs.companionConflicts.isEmpty
                 ? "No known bad neighbors."
                 : "\(inputs.companionConflicts.count) conflicting pair(s): "
-                    + inputs.companionConflicts.prefix(2).map { "\($0.a)·\($0.b)" }.joined(separator: ", "),
+                + inputs.companionConflicts.prefix(2).map { "\($0.a)·\($0.b)" }.joined(separator: ", "),
             penalty: conflictPenalty
         ))
 
@@ -80,7 +79,7 @@ struct GardenHealthService {
             detail: inputs.crowdedZones.isEmpty
                 ? "Beds are not overcrowded."
                 : "\(inputs.crowdedZones.count) zone(s) over capacity: "
-                    + inputs.crowdedZones.map(\.zone).joined(separator: ", "),
+                + inputs.crowdedZones.map(\.zone).joined(separator: ", "),
             penalty: crowdPenalty
         ))
 
@@ -112,12 +111,12 @@ struct GardenHealthService {
 
     static func grade(for score: Int) -> String {
         switch score {
-        case 95...: return "A+"
-        case 85..<95: return "A"
-        case 75..<85: return "B"
-        case 60..<75: return "C"
-        case 40..<60: return "D"
-        default: return "F"
+        case 95...: "A+"
+        case 85 ..< 95: "A"
+        case 75 ..< 85: "B"
+        case 60 ..< 75: "C"
+        case 40 ..< 60: "D"
+        default: "F"
         }
     }
 
@@ -216,14 +215,14 @@ struct GardenHealthService {
         inputs.companionConflicts = CompanionPlantService.conflicts(among: names)
 
         // 3. Density: required footprint (quantity × spacing²) vs zone area.
-        for zone in (garden.surfaceZones ?? []) where zone.isPlantable && zone.area > 0 {
+        for zone in garden.surfaceZones ?? [] where zone.isPlantable && zone.area > 0 {
             let plants = (zone.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
             guard !plants.isEmpty else { continue }
             let requiredCM2 = plants.reduce(0.0) { sum, plant in
                 let spacing = variety(for: plant)?.spacing ?? 15.0
                 return sum + Double(plant.quantity) * spacing * spacing
             }
-            let availableCM2 = zone.area * 10_000 // m² → cm²
+            let availableCM2 = zone.area * 10000 // m² → cm²
             if requiredCM2 > availableCM2 {
                 let over = Int((requiredCM2 / availableCM2 - 1) * 100)
                 inputs.crowdedZones.append((
@@ -246,7 +245,7 @@ struct GardenHealthService {
         // 5. Overdue harvests.
         for plant in active {
             guard let harvestDate = plant.harvestDate, harvestDate < now else { continue }
-            let days = max(1, Int(now.timeIntervalSince(harvestDate) / 86_400))
+            let days = max(1, Int(now.timeIntervalSince(harvestDate) / 86400))
             inputs.overdueHarvests.append((
                 variety(for: plant)?.name ?? plant.varietyName,
                 days

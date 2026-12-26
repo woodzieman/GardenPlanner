@@ -12,7 +12,6 @@ import Foundation
 /// crop's specifics (prep, blanch minutes, process time, storage temperature),
 /// so a method always reads as a complete how-to instead of a fragment.
 enum PreservationRecipe {
-
     // MARK: - Freezing
 
     /// Blanch-then-freeze. `blanchMinutes` is the NCHFP water-blanch time; pass
@@ -39,25 +38,36 @@ enum PreservationRecipe {
             steps.append(
                 """
                 Blanch: bring a pot of water to a rolling boil (about 1 gallon per pound), lower the \
-                basket in, and time it from the moment the water returns to a boil — \(blanchMinutes) \(blanchMinutes == 1 ? "minute" : "minutes"). \
+                basket in, and time it from the moment the water returns to a boil — \(blanchMinutes) \(blanchMinutes ==
+                    1 ? "minute" : "minutes"). \
                 If the water doesn't come back to a boil within a minute, the pot is too full; blanch in smaller batches.
                 """
             )
             steps.append(
                 """
-                Chill immediately in ice water for the same \(blanchMinutes) \(blanchMinutes == 1 ? "minute" : "minutes") — \
+                Chill immediately in ice water for the same \(blanchMinutes) \(blanchMinutes == 1 ? "minute" :
+                    "minutes") — \
                 stopping the cooking is what keeps the color and texture. Thin leaves (spinach, herbs) need only about half that.
                 """
             )
             steps.append("Drain well and pat dry; wet packs freeze into one solid block and frost over.")
         } else {
-            steps.append("No blanch needed for this crop — blanching would turn it to mush. Work fast so it goes into the freezer while still cold.")
+            steps
+                .append(
+                    "No blanch needed for this crop — blanching would turn it to mush. Work fast so it goes into the freezer while still cold."
+                )
         }
 
         steps.append(contentsOf: extraSteps)
         steps.append(pack)
-        steps.append("Press out as much air as you can, then label with the crop and the date. An unlabeled bag of frozen something is a lost bag.")
-        steps.append("Freeze at 0 °F or below. Quality holds best within the shelf-life window below; it stays safe longer than that.")
+        steps
+            .append(
+                "Press out as much air as you can, then label with the crop and the date. An unlabeled bag of frozen something is a lost bag."
+            )
+        steps
+            .append(
+                "Freeze at 0 °F or below. Quality holds best within the shelf-life window below; it stays safe longer than that."
+            )
 
         return PreservationMethod(
             id: PreservationMethod.makeID(plant: plant, technique: .freezing),
@@ -68,7 +78,12 @@ enum PreservationRecipe {
             steps: steps,
             shelfLife: shelfLife,
             storage: "Freezer at 0 °F or below. Stack bags flat so they thaw and stack evenly; don't crowd the freezer during a big harvest.",
-            equipment: ["Freezer-safe bags or vacuum bags", "Pot or steamer basket", "Ice-water bath", "Marker for labels"],
+            equipment: [
+                "Freezer-safe bags or vacuum bags",
+                "Pot or steamer basket",
+                "Ice-water bath",
+                "Marker for labels",
+            ],
             safety: [
                 "Freezing does not kill bacteria or enzymes — it only pauses them. That's why blanching comes first for most vegetables.",
                 "Never refreeze a vegetable that has fully thawed and warmed up; texture and safety both degrade.",
@@ -78,6 +93,7 @@ enum PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Pressure canning
 
     /// Pressure-can a low-acid food. Times are USDA-tested for pints and
@@ -128,7 +144,12 @@ enum PreservationRecipe {
             steps: steps,
             shelfLife: "12–18 months for best quality; keep it that long and label the year",
             storage: "Cool (50–70 °F), dark, and dry, with air around the jars. Bright light fades color and heat dulls quality.",
-            equipment: ["Dial- or weighted-gauge pressure canner (never a boilerless 'percolator')", "Jar funnel and lid lifter", "Headspace ruler or magnet", "Timer"],
+            equipment: [
+                "Dial- or weighted-gauge pressure canner (never a boilerless 'percolator')",
+                "Jar funnel and lid lifter",
+                "Headspace ruler or magnet",
+                "Timer",
+            ],
             safety: [
                 "Botulism risk: low-acid foods (vegetables, meats, soups) MUST be pressure-canned. A water-bath bath is not a substitute at any altitude.",
                 "Altitude matters for pressure, not time: add 1 psi per 2,000 feet above 2,000 feet with a dial gauge.",
@@ -140,6 +161,7 @@ enum PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Water-bath canning
 
     /// Water-bath can a high-acid food. `acidified` toggles the lemon juice /
@@ -188,7 +210,10 @@ enum PreservationRecipe {
             """
         )
         steps.append("Lift jars out with a lifter, stand them on a towel, and leave them undisturbed 12–24 hours.")
-        steps.append("Check seals (lid center stays down and doesn't click), then wash, label with crop and date, and store without bands.")
+        steps
+            .append(
+                "Check seals (lid center stays down and doesn't click), then wash, label with crop and date, and store without bands."
+            )
 
         return PreservationMethod(
             id: PreservationMethod.makeID(plant: plant, technique: .waterBathCanning),
@@ -199,7 +224,12 @@ enum PreservationRecipe {
             steps: steps,
             shelfLife: "12–18 months for best quality",
             storage: "Cool (50–70 °F), dark, dry, with air around the jars.",
-            equipment: ["Boiling-water canner or deep pot with a rack", "Jar funnel and lifter", "Bottled lemon juice or citric acid (for acidified foods)", "Timer"],
+            equipment: [
+                "Boiling-water canner or deep pot with a rack",
+                "Jar funnel and lifter",
+                "Bottled lemon juice or citric acid (for acidified foods)",
+                "Timer",
+            ],
             safety: [
                 "High-acid only (pH 4.6 or below): fruits, pickles with a tested vinegar brine, and acidified tomatoes. Never plain vegetables, meats, or thickened sauces.",
                 "Tomatoes and tomatillos are borderline-acid — they must be acidified even though they taste acidic.",

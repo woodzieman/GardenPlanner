@@ -1,6 +1,6 @@
-import XCTest
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 /// Siri/voice integration beyond the seed tray: the whole-app digest,
 /// fuzzy task matching for voice, harvest/journal logging, the deep-link
@@ -8,7 +8,6 @@ import SwiftData
 /// thin wrappers over these services, so the behavior Siri speaks back —
 /// and the screen a deep link lands on — is what's tested here.
 final class GardenIntentsTests: XCTestCase {
-
     private func makeContainer() throws -> ModelContainer {
         try ModelContainer(
             for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
@@ -28,13 +27,13 @@ final class GardenIntentsTests: XCTestCase {
     // MARK: - Status digests
 
     func testStatusSummaryEmptyStore() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let summary = GardenIntentService.statusSummary(context: context)
         XCTAssertTrue(summary.contains("empty"), summary)
     }
 
     func testStatusSummaryCountsGardensTasksAndTrays() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let garden = Garden(name: "Back Yard")
         context.insert(garden)
         let instance = PlantInstance(varietyName: "Tomatoes")
@@ -57,7 +56,7 @@ final class GardenIntentsTests: XCTestCase {
     }
 
     func testStatusSummaryNothingDue() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: Date())!
         context.insert(TaskItem(title: "Prune roses", dueDate: nextWeek))
         let summary = GardenIntentService.statusSummary(context: context)
@@ -65,13 +64,13 @@ final class GardenIntentsTests: XCTestCase {
     }
 
     func testTrayStatusSummaryEmpty() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let summary = GardenIntentService.trayStatusSummary(context: context)
         XCTAssertTrue(summary.contains("no seed trays"), summary)
     }
 
     func testTrayStatusSummaryPerTray() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let tray = nineByNine(in: context)
         tray.sortedCells[0].sow(varietyName: "Tomatoes")
         tray.sortedCells[0].status = .readyToTransplant
@@ -84,8 +83,8 @@ final class GardenIntentsTests: XCTestCase {
     }
 
     func testTrayStatusSummaryCapsAtFive() throws {
-        let context = ModelContext(try makeContainer())
-        for i in 1...7 {
+        let context = try ModelContext(makeContainer())
+        for i in 1 ... 7 {
             let type = SeedTrayType(name: "Type \(i)", rows: 1, columns: 1, lengthInches: 6, widthInches: 6)
             context.insert(type)
             SeedTray.make(from: type, name: "Tray \(i)", context: context)
@@ -97,7 +96,7 @@ final class GardenIntentsTests: XCTestCase {
     // MARK: - Tasks
 
     func testAddTaskTrimsAndDefaultsToToday() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let task = try GardenIntentService.addTask(title: "  Water the tomatoes  ", context: context)
         XCTAssertEqual(task.title, "Water the tomatoes")
         let today = Calendar.current.startOfDay(for: Date())
@@ -105,7 +104,7 @@ final class GardenIntentsTests: XCTestCase {
     }
 
     func testAddTaskEmptyThrows() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         XCTAssertThrowsError(try GardenIntentService.addTask(title: "   ", context: context))
     }
 
@@ -146,7 +145,7 @@ final class GardenIntentsTests: XCTestCase {
     }
 
     func testCompleteTaskMarksOpenTaskDone() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         context.insert(TaskItem(title: "Water the tomatoes"))
         let outcome = try GardenIntentService.completeTask(matching: "water tomatoes", context: context)
         XCTAssertEqual(outcome.task.title, "Water the tomatoes")
@@ -155,7 +154,7 @@ final class GardenIntentsTests: XCTestCase {
     }
 
     func testCompleteTaskAlreadyDoneReportsInsteadOfThrowing() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         context.insert(TaskItem(title: "Water the tomatoes", completed: true))
         let outcome = try GardenIntentService.completeTask(matching: "water the tomatoes", context: context)
         XCTAssertTrue(outcome.wasAlreadyComplete)
@@ -164,60 +163,69 @@ final class GardenIntentsTests: XCTestCase {
     }
 
     func testCompleteTaskNoMatchThrows() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         context.insert(TaskItem(title: "Prune the roses"))
         XCTAssertThrowsError(try GardenIntentService.completeTask(matching: "water the tomatoes", context: context))
     }
 
     func testCompleteTaskEmptyQueryThrows() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         XCTAssertThrowsError(try GardenIntentService.completeTask(matching: "   ", context: context))
     }
 
     // MARK: - Harvest + journal
 
     func testLogHarvestStoresRecord() throws {
-        let context = ModelContext(try makeContainer())
-        let record = try GardenIntentService.logHarvest(plantName: "Basil", quantity: 3, notes: "  Pesto day ", context: context)
+        let context = try ModelContext(makeContainer())
+        let record = try GardenIntentService.logHarvest(
+            plantName: "Basil",
+            quantity: 3,
+            notes: "  Pesto day ",
+            context: context
+        )
         XCTAssertEqual(record.plantName, "Basil")
         XCTAssertEqual(record.quantity, 3)
-        XCTAssertEqual(record.notes, "  Pesto day ")  // trimmed only when blank-checking; kept as given otherwise
+        XCTAssertEqual(record.notes, "  Pesto day ") // trimmed only when blank-checking; kept as given otherwise
     }
 
     func testLogHarvestClampsQuantityAndBlankNotes() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let record = try GardenIntentService.logHarvest(plantName: "Kale", quantity: 0, notes: "   ", context: context)
         XCTAssertEqual(record.quantity, 1)
         XCTAssertNil(record.notes)
     }
 
     func testLogHarvestEmptyPlantThrows() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         XCTAssertThrowsError(try GardenIntentService.logHarvest(plantName: "  ", quantity: 1, context: context))
     }
 
     func testAddJournalEntryStoresNote() throws {
-        let context = ModelContext(try makeContainer())
-        let entry = try GardenIntentService.addJournalEntry(note: "The tomatoes set fruit today.", plantName: "Tomatoes", context: context)
+        let context = try ModelContext(makeContainer())
+        let entry = try GardenIntentService.addJournalEntry(
+            note: "The tomatoes set fruit today.",
+            plantName: "Tomatoes",
+            context: context
+        )
         XCTAssertEqual(entry.note, "The tomatoes set fruit today.")
         XCTAssertEqual(entry.plantName, "Tomatoes")
     }
 
     func testAddJournalEntryBlankPlantBecomesNil() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let entry = try GardenIntentService.addJournalEntry(note: "Frosts coming.", plantName: "  ", context: context)
         XCTAssertNil(entry.plantName)
     }
 
     func testAddJournalEntryEmptyThrows() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         XCTAssertThrowsError(try GardenIntentService.addJournalEntry(note: "   ", context: context))
     }
 
     // MARK: - Entities
 
     func testGardenEntitiesMapCounts() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let garden = Garden(name: "Front Bed")
         context.insert(garden)
         let zone = SurfaceZone(name: "Bed 1", surfaceType: .gardenBed)
@@ -237,28 +245,37 @@ final class GardenIntentsTests: XCTestCase {
     // MARK: - Set-based tray actions (drag-select bulk operations)
 
     func testSowSelectionSowsOnlyEmptyCells() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let tray = nineByNine(in: context)
         let cells = Array(tray.sortedCells.prefix(10))
         cells[0].sow(varietyName: "Existing")
         try context.save()
 
-        let outcome = try SeedTrayIntentService.sow(cells: cells, varietyName: "Basil", seedsPerCell: 3, context: context)
+        let outcome = try SeedTrayIntentService.sow(
+            cells: cells,
+            varietyName: "Basil",
+            seedsPerCell: 3,
+            context: context
+        )
         XCTAssertEqual(outcome.sown, 9)
         XCTAssertEqual(outcome.skipped, 1)
-        XCTAssertEqual(cells[0].varietyName, "Existing")  // untouched
+        XCTAssertEqual(cells[0].varietyName, "Existing") // untouched
         XCTAssertEqual(cells[1].varietyName, "Basil")
         XCTAssertEqual(cells[1].seedsSown, 3)
     }
 
     func testSowSelectionEmptyVarietyThrows() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let tray = nineByNine(in: context)
-        XCTAssertThrowsError(try SeedTrayIntentService.sow(cells: Array(tray.sortedCells.prefix(2)), varietyName: " ", context: context))
+        XCTAssertThrowsError(try SeedTrayIntentService.sow(
+            cells: Array(tray.sortedCells.prefix(2)),
+            varietyName: " ",
+            context: context
+        ))
     }
 
     func testMarkSelectionSkipsEmptyCells() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let tray = nineByNine(in: context)
         let cells = Array(tray.sortedCells.prefix(5))
         cells[0].sow(varietyName: "Tomatoes")
@@ -268,14 +285,16 @@ final class GardenIntentsTests: XCTestCase {
         XCTAssertEqual(outcome.updated, 1)
         XCTAssertEqual(outcome.skipped, 4)
         XCTAssertEqual(cells[0].status, .germinated)
-        XCTAssertEqual(cells[1].status, .empty)  // skipped, stays empty
+        XCTAssertEqual(cells[1].status, .empty) // skipped, stays empty
     }
 
     func testClearSelectionResetsCells() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let tray = nineByNine(in: context)
         let cells = Array(tray.sortedCells.prefix(4))
-        for cell in cells { cell.sow(varietyName: "Lettuce") }
+        for cell in cells {
+            cell.sow(varietyName: "Lettuce")
+        }
         try context.save()
 
         let cleared = try SeedTrayIntentService.clear(cells: cells, context: context)
@@ -291,30 +310,30 @@ final class GardenIntentsTests: XCTestCase {
         let upLeft = SeedCell(row: 1, column: 2)
 
         let rectDR = TrayGridSelection.rectangle(anchor: anchor, current: downRight)
-        XCTAssertEqual(rectDR.rows, 3...6)
-        XCTAssertEqual(rectDR.columns, 5...8)
+        XCTAssertEqual(rectDR.rows, 3 ... 6)
+        XCTAssertEqual(rectDR.columns, 5 ... 8)
 
         // Dragging up-left from the same anchor covers the same rows/cols
         // span as far as the finger travelled — rect math is direction-free.
         let rectUL = TrayGridSelection.rectangle(anchor: anchor, current: upLeft)
-        XCTAssertEqual(rectUL.rows, 1...3)
-        XCTAssertEqual(rectUL.columns, 2...5)
+        XCTAssertEqual(rectUL.rows, 1 ... 3)
+        XCTAssertEqual(rectUL.columns, 2 ... 5)
     }
 
     func testGridRectSingleCell() {
         let cell = SeedCell(row: 2, column: 2)
         let rect = TrayGridSelection.rectangle(anchor: cell, current: cell)
-        XCTAssertEqual(rect.rows, 2...2)
-        XCTAssertEqual(rect.columns, 2...2)
+        XCTAssertEqual(rect.rows, 2 ... 2)
+        XCTAssertEqual(rect.columns, 2 ... 2)
     }
 
     func testGridCellsInRectFiltersRowsAndColumns() throws {
-        let context = ModelContext(try makeContainer())
+        let context = try ModelContext(makeContainer())
         let tray = nineByNine(in: context)
-        let rect = TrayGridSelection.Rect(rows: 1...2, columns: 3...4)
+        let rect = TrayGridSelection.Rect(rows: 1 ... 2, columns: 3 ... 4)
         let inRect = TrayGridSelection.cells(in: rect, from: tray.sortedCells)
         XCTAssertEqual(inRect.count, 4)
-        XCTAssertTrue(inRect.allSatisfy { (1...2).contains($0.row) && (3...4).contains($0.column) })
+        XCTAssertTrue(inRect.allSatisfy { (1 ... 2).contains($0.row) && (3 ... 4).contains($0.column) })
     }
 
     // MARK: - Deep links
@@ -352,16 +371,16 @@ final class GardenIntentsTests: XCTestCase {
         router.openSeedTray(trayID)
         XCTAssertEqual(router.pendingTab, "seeds")
         XCTAssertEqual(router.pendingTrayID, trayID)
-        XCTAssertNil(router.pendingGardenID)  // tray link never carries a garden
+        XCTAssertNil(router.pendingGardenID) // tray link never carries a garden
 
         XCTAssertEqual(router.consumeTray(), trayID)
-        XCTAssertNil(router.pendingTrayID)  // consumed exactly once
+        XCTAssertNil(router.pendingTrayID) // consumed exactly once
 
         let gardenID = UUID()
         router.openGarden(gardenID)
         XCTAssertEqual(router.pendingTab, "garden")
         XCTAssertEqual(router.pendingGardenID, gardenID)
-        XCTAssertNil(router.pendingTrayID)  // garden link replaces any stale tray id
+        XCTAssertNil(router.pendingTrayID) // garden link replaces any stale tray id
     }
 
     func testSpotlightIdentifiersUseRouterPrefixes() {

@@ -12,16 +12,20 @@ enum PreservationBrassicasData {
     static let entries: [String: [PreservationMethod]] = [
         "Broccoli": [
             PreservationRecipe.freeze(
-                "Broccoli", prep: "Cut into 1 1/2-inch florets and peel the tough lower stems. Wash well — grit hides in the crowns.",
+                "Broccoli",
+                prep: "Cut into 1 1/2-inch florets and peel the tough lower stems. Wash well — grit hides in the crowns.",
                 blanchMinutes: 3,
                 pack: "Blanch 3 minutes (or steam 5), chill in ice water, drain, and pack into freezer bags.",
                 shelfLife: "10–12 months at 0 °F",
                 yieldNote: "About 4 cups florets per large head.",
                 season: "Spring and fall",
-                notes: ["Under-blanching is worse than skipping blanching — enzymes keep working and the color and flavor go."]
+                notes: [
+                    "Under-blanching is worse than skipping blanching — enzymes keep working and the color and flavor go.",
+                ]
             ),
             PreservationRecipe.ferment(
-                "Broccoli", prep: "Cut into small florets and pack loosely into a jar with sliced carrot or a seasoned leaf.",
+                "Broccoli",
+                prep: "Cut into small florets and pack loosely into a jar with sliced carrot or a seasoned leaf.",
                 saltPercent: 2.0,
                 saltNote: " Use a 2–3% brine (20–30 g salt per liter of water) poured over the florets.",
                 brine: true, days: "5–7 days at 65–72 °F",
@@ -33,7 +37,8 @@ enum PreservationBrassicasData {
 
         "Cabbage": [
             PreservationRecipe.ferment(
-                "Cabbage", prep: "Core and shred the cabbage thin — a mandoline or sharp knife. Whole leaves can be set aside for wraps.",
+                "Cabbage",
+                prep: "Core and shred the cabbage thin — a mandoline or sharp knife. Whole leaves can be set aside for wraps.",
                 saltPercent: 2.0,
                 saltNote: " Weigh the shredded cabbage, then mix in 2% salt by weight (20 g per kilogram, about 1 level tablespoon per 5 lb). Massage or stamp it for 5–10 minutes until liquid runs.",
                 brine: false, days: "3–5 weeks at 70–75 °F",
@@ -41,7 +46,10 @@ enum PreservationBrassicasData {
                 yieldNote: "A 5 lb head yields about 2 quarts of sauerkraut.",
                 season: "Fall and winter cabbage stores best for kraut",
                 effort: .moderate,
-                extraSteps: ["Press the cabbage down repeatedly so it stays under its own liquid — that liquid is the brine.", "Skim any foam off the top during the first week."],
+                extraSteps: [
+                    "Press the cabbage down repeatedly so it stays under its own liquid — that liquid is the brine.",
+                    "Skim any foam off the top during the first week.",
+                ],
                 notes: [
                     "Use canning or pickling salt. Iodized table salt and anti-caking additives make the kraut soft and cloudy.",
                     "Keep everything submerged. Exposed cabbage is where mold starts.",
@@ -57,18 +65,24 @@ enum PreservationBrassicasData {
                 notes: ["Frozen cabbage is for cooked dishes — coleslaw loses its crunch."]
             ),
             PreservationRecipe.cure(
-                "Cabbage", prep: "Cut heads tight and free of damage; trim outer leaves but leave some wrapper protection.",
-                cureSteps: ["There's no real curing step for cabbage — the goal is cold, fast storage. Get it to storage temperature within a day of harvest."],
+                "Cabbage",
+                prep: "Cut heads tight and free of damage; trim outer leaves but leave some wrapper protection.",
+                cureSteps: [
+                    "There's no real curing step for cabbage — the goal is cold, fast storage. Get it to storage temperature within a day of harvest.",
+                ],
                 storageTemp: "32–40 °F", humidity: "90–95%",
                 shelfLife: "2–4 months in cold storage",
                 season: "Fall harvest",
-                notes: ["Storage cabbage wants high humidity and near-freezing. A root cellar, cold frame, or fridge crisper all work."]
+                notes: [
+                    "Storage cabbage wants high humidity and near-freezing. A root cellar, cold frame, or fridge crisper all work.",
+                ]
             ),
         ],
 
         "Savoy Cabbage": [
             PreservationRecipe.ferment(
-                "Savoy Cabbage", prep: "Core and shred. The crinkled leaves hold brine well and ferment unusually crisp.",
+                "Savoy Cabbage",
+                prep: "Core and shred. The crinkled leaves hold brine well and ferment unusually crisp.",
                 saltPercent: 2.0,
                 saltNote: " Mix 2% salt by weight into the shredded cabbage (20 g per kilogram) and massage until it releases liquid.",
                 brine: false, days: "3–4 weeks at 70–75 °F",
@@ -88,7 +102,8 @@ enum PreservationBrassicasData {
 
         "Cauliflower": [
             PreservationRecipe.freeze(
-                "Cauliflower", prep: "Separate into 1-inch florets and peel the stem. Soak in salted water briefly to drive out anything hiding in the curd.",
+                "Cauliflower",
+                prep: "Separate into 1-inch florets and peel the stem. Soak in salted water briefly to drive out anything hiding in the curd.",
                 blanchMinutes: 3,
                 pack: "Blanch 3 minutes in salted water (about 4 teaspoons salt per gallon), chill in ice water, drain, and bag.",
                 shelfLife: "8–10 months at 0 °F",
@@ -99,7 +114,8 @@ enum PreservationBrassicasData {
 
         "Brussels Sprouts": [
             PreservationRecipe.freeze(
-                "Brussels Sprouts", prep: "Trim the stems and remove the loose outer leaves. Halve large ones so they heat through.",
+                "Brussels Sprouts",
+                prep: "Trim the stems and remove the loose outer leaves. Halve large ones so they heat through.",
                 blanchMinutes: 5,
                 pack: "Blanch small heads 3 minutes, medium 4, large 5 — then chill, drain, and bag.",
                 shelfLife: "10–12 months at 0 °F",
@@ -203,7 +219,8 @@ enum PreservationBrassicasData {
 
         "Gai Lan (Chinese Broccoli)": [
             PreservationRecipe.freeze(
-                "Gai Lan (Chinese Broccoli)", prep: "Trim the stems and peel any tough strings, then separate into florets and leaves.",
+                "Gai Lan (Chinese Broccoli)",
+                prep: "Trim the stems and peel any tough strings, then separate into florets and leaves.",
                 blanchMinutes: 2,
                 pack: "Blanch 2 minutes, chill, drain, and bag.",
                 shelfLife: "8–10 months at 0 °F",
@@ -214,7 +231,8 @@ enum PreservationBrassicasData {
 
         "Chinese Cabbage (Napa)": [
             PreservationRecipe.ferment(
-                "Chinese Cabbage (Napa)", prep: "Cut heads in half or into wedges, or shred for kimchi. Salt draws a lot of water out of napa cabbage.",
+                "Chinese Cabbage (Napa)",
+                prep: "Cut heads in half or into wedges, or shred for kimchi. Salt draws a lot of water out of napa cabbage.",
                 saltPercent: 2.5,
                 saltNote: " Kimchi-style: dissolve 2–3% salt by weight of the cabbage in water, submerge the cabbage, and weigh it down for 4–6 hours before rinsing.",
                 brine: true, days: "1–2 days rinse, then 5–7 days with seasoning at 65–72 °F",
@@ -222,7 +240,10 @@ enum PreservationBrassicasData {
                 yieldNote: "A large head yields about 2 quarts of kimchi.",
                 season: "Fall",
                 effort: .moderate,
-                notes: ["Napa cabbage wilts fast in salt — keep a weight on it so it stays submerged.", "Kimchi keeps fermenting in the fridge for months; the flavor deepens."]
+                notes: [
+                    "Napa cabbage wilts fast in salt — keep a weight on it so it stays submerged.",
+                    "Kimchi keeps fermenting in the fridge for months; the flavor deepens.",
+                ]
             ),
             PreservationRecipe.cure(
                 "Chinese Cabbage (Napa)", prep: "Harvest firm heads and store whole.",
@@ -234,5 +255,4 @@ enum PreservationBrassicasData {
             ),
         ],
     ]
-
 }

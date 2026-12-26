@@ -1,7 +1,7 @@
-import XCTest
-import SwiftUI
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import SwiftUI
+import XCTest
 
 /// Coverage for the two rendering paths that had none (audit B2 / N4 /
 /// improvement 2): `GardenMapExporter` — the only service with zero tests —
@@ -12,7 +12,6 @@ import SwiftData
 /// they assert the outputs exist, are well-formed, and behave at the edges,
 /// rather than pixel-comparing a raster.
 final class GardenMapExporterTests: XCTestCase {
-
     // MARK: Format
 
     func testFileExtensionsMatchTheFormat() {
@@ -108,9 +107,8 @@ final class GardenMapExporterTests: XCTestCase {
 /// bitmap. It is pure (grid in, UIImage out) and therefore testable without a
 /// device — which is why its absence was worth closing.
 final class ElevationImageTests: XCTestCase {
-
     private func grid(_ cols: Int, _ rows: Int, _ fill: (Int, Int) -> Float) -> [Float] {
-        (0..<rows).flatMap { y in (0..<cols).map { x in fill(x, y) } }
+        (0 ..< rows).flatMap { y in (0 ..< cols).map { x in fill(x, y) } }
     }
 
     func testNilForDegenerateGrids() {
@@ -155,8 +153,8 @@ final class ElevationImageTests: XCTestCase {
         // Gradient along x, identical on every row. Values stay strictly > 0 so
         // every cell goes through the ramp — h == 0 is painted as "no data"
         // (24,28,24) and would never be a ramp sample.
-        let heights: [Float] = (0..<rows).flatMap { _ in
-            (0..<cols).map { Float($0 + 1) / Float(cols) }
+        let heights: [Float] = (0 ..< rows).flatMap { _ in
+            (0 ..< cols).map { Float($0 + 1) / Float(cols) }
         }
         XCTAssertEqual(heights.count, cols * rows)
 
@@ -178,7 +176,7 @@ final class ElevationImageTests: XCTestCase {
 
         func warmth(_ x: Int, _ y: Int) -> Int {
             let i = (y * w + x) * 4
-            return Int(px[i]) - Int(px[i + 2])  // red minus blue
+            return Int(px[i]) - Int(px[i + 2]) // red minus blue
         }
 
         let y = h / 2
@@ -209,7 +207,7 @@ final class ElevationImageTests: XCTestCase {
         // exactly t = 0.5 (the amber peak, red = 249) and column 32 is already
         // past it (red ≈ 247). Including 32 asserted a rise through the peak and
         // failed on the ramp's own turning point.
-        let firstHalf = (0..<(cols / 2)).map { rgb($0).0 }
+        let firstHalf = (0 ..< (cols / 2)).map { rgb($0).0 }
         XCTAssertTrue(zip(firstHalf, firstHalf.dropFirst()).allSatisfy { $0 <= $1 },
                       "red should rise monotonically up to the midpoint")
 
@@ -221,7 +219,6 @@ final class ElevationImageTests: XCTestCase {
                           "ramp produced no variation across the height range")
         _ = warmth // retained for the pixel-index helper above
     }
-
 
     func testUniformGridStillProducesAnImage() {
         // maxH > 0 with every cell equal is a valid (if flat) scan.

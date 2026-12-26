@@ -1,10 +1,9 @@
-import XCTest
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 /// Plan-block codec, curated-library stability, seeding idempotency, and apply.
 final class PlanBlockTests: XCTestCase {
-
     private func makeContainer() throws -> ModelContainer {
         try ModelContainer(
             for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
@@ -30,7 +29,7 @@ final class PlanBlockTests: XCTestCase {
         XCTAssertEqual(decoded[0].varietyName, "Lettuce")
         XCTAssertEqual(decoded[0].quantity, 6)
         XCTAssertEqual(decoded[0].replantCount, 3)
-        XCTAssertEqual(decoded[1].replantCount, 0)  // default
+        XCTAssertEqual(decoded[1].replantCount, 0) // default
     }
 
     func testDecodeGarbageReturnsNil() {
@@ -64,8 +63,8 @@ final class PlanBlockTests: XCTestCase {
 
     func testTotalPlantsCountsSuccessionReplants() {
         let block = PlanBlock(name: "t", blurb: "", icon: "x", difficulty: "Easy", items: [
-            PlanBlockItem(varietyName: "Corn", quantity: 6, replantCount: 1),   // 6 × 2 = 12
-            PlanBlockItem(varietyName: "Beans", quantity: 6, replantCount: 0),  // 6
+            PlanBlockItem(varietyName: "Corn", quantity: 6, replantCount: 1), // 6 × 2 = 12
+            PlanBlockItem(varietyName: "Beans", quantity: 6, replantCount: 0), // 6
             PlanBlockItem(varietyName: "Squash", quantity: 3, replantCount: 0), // 3
         ])
         XCTAssertEqual(block.totalPlants, 21)

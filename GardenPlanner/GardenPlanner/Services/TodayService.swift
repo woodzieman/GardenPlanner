@@ -6,7 +6,6 @@ import Foundation
 /// network: the view feeds it `@Query` rows and `ForecastStore.shared.days`
 /// (already polled on launch/foreground), and never fetches here.
 enum TodayService {
-
     // MARK: - Types
 
     struct FrostAlert: Identifiable, Equatable {
@@ -20,7 +19,8 @@ enum TodayService {
 
         var summary: String {
             let temp = String(format: "%.0f°", minTemperatureCelsius)
-            let when = Calendar.current.isDateInToday(date) ? "Tonight" : date.formatted(.dateTime.weekday(.abbreviated))
+            let when = Calendar.current.isDateInToday(date) ? "Tonight" : date
+                .formatted(.dateTime.weekday(.abbreviated))
             return isWarning
                 ? "Frost tonight — lows \(temp). Cover tender plants."
                 : "Cold snap \(when) — lows \(temp). Check tender plants."
@@ -64,7 +64,12 @@ enum TodayService {
 
     /// Incomplete tasks due within `days` days (including today), for the
     /// “coming up” section. Overdue tasks are excluded — they have their own.
-    static func upcomingTasks(_ tasks: [TaskItem], now: Date = Date(), withinDays days: Int = 7, calendar: Calendar = .current) -> [TaskItem] {
+    static func upcomingTasks(
+        _ tasks: [TaskItem],
+        now: Date = Date(),
+        withinDays days: Int = 7,
+        calendar: Calendar = .current
+    ) -> [TaskItem] {
         let today = calendar.startOfDay(for: now)
         guard let horizon = calendar.date(byAdding: .day, value: days, to: today) else { return [] }
         // Compare start-of-day so a task due at 09:00 on the horizon day

@@ -11,10 +11,10 @@ enum DeviceDiagnostics {
     /// constant for a given device.
     static let sceneDepthAvailable: Bool = {
         #if os(iOS)
-        ARWorldTrackingConfiguration.isSupported
-            && ARWorldTrackingConfiguration.supportsFrameSemantics([.sceneDepth])
+            ARWorldTrackingConfiguration.isSupported
+                && ARWorldTrackingConfiguration.supportsFrameSemantics([.sceneDepth])
         #else
-        false
+            false
         #endif
     }()
 
@@ -23,28 +23,28 @@ enum DeviceDiagnostics {
     /// core planning route.
     static func checkLiDARCapability() {
         #if os(iOS)
-        let arSupported = ARWorldTrackingConfiguration.isSupported
-        let depthAvailable = sceneDepthAvailable
-#if DEBUG
-        if depthAvailable {
-            print("✅ Scene-depth scanning available (LiDAR on Pro models, stereo elsewhere)")
-        } else if arSupported {
-            print("⚠ AR supported, but no scene depth")
-        } else {
-            print("❌ No AR support on this device")
-        }
+            let arSupported = ARWorldTrackingConfiguration.isSupported
+            let depthAvailable = sceneDepthAvailable
+            #if DEBUG
+                if depthAvailable {
+                    print("✅ Scene-depth scanning available (LiDAR on Pro models, stereo elsewhere)")
+                } else if arSupported {
+                    print("⚠ AR supported, but no scene depth")
+                } else {
+                    print("❌ No AR support on this device")
+                }
 
-        // iPhone Air check
-        var sysinfo = utsname()
-        uname(&sysinfo)
-        let machine = String(bytes: Data(bytes: &sysinfo.machine, count: Int(_SYS_NAMELEN)), encoding: .utf8)?
-            .trimmingCharacters(in: .controlCharacters) ?? ""
+                // iPhone Air check
+                var sysinfo = utsname()
+                uname(&sysinfo)
+                let machine = String(bytes: Data(bytes: &sysinfo.machine, count: Int(_SYS_NAMELEN)), encoding: .utf8)?
+                    .trimmingCharacters(in: .controlCharacters) ?? ""
 
-        if machine == "iPhone18,1" || machine == "iPhone18,2" {
-            print("⚠ iPhone Air detected — single camera, no LiDAR")
-            print("   Fallback: manual map editor is the core path")
-        }
-#endif
+                if machine == "iPhone18,1" || machine == "iPhone18,2" {
+                    print("⚠ iPhone Air detected — single camera, no LiDAR")
+                    print("   Fallback: manual map editor is the core path")
+                }
+            #endif
         #endif
     }
 }

@@ -3,40 +3,40 @@ import Foundation
 // MARK: - Reminder kinds
 
 enum ReminderKind: String, Codable, CaseIterable, Identifiable {
-    case startSeeds        // sow indoors under lights
-    case directSow         // sow straight into the ground
-    case hardenOff         // tempering seedlings to outdoor conditions
+    case startSeeds // sow indoors under lights
+    case directSow // sow straight into the ground
+    case hardenOff // tempering seedlings to outdoor conditions
     case transplantOutside // move seedlings into the garden
-    case frostProtection   // cover / bring in ahead of a cold night
+    case frostProtection // cover / bring in ahead of a cold night
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .startSeeds: return "Start seeds"
-        case .directSow: return "Sow outside"
-        case .hardenOff: return "Harden off"
-        case .transplantOutside: return "Transplant out"
-        case .frostProtection: return "Frost protection"
+        case .startSeeds: "Start seeds"
+        case .directSow: "Sow outside"
+        case .hardenOff: "Harden off"
+        case .transplantOutside: "Transplant out"
+        case .frostProtection: "Frost protection"
         }
     }
 
     var icon: String {
         switch self {
-        case .startSeeds: return "leaf.fill"
-        case .directSow: return "arrow.down.circle.fill"
-        case .hardenOff: return "wind"
-        case .transplantOutside: return "seedling"
-        case .frostProtection: return "snowflake"
+        case .startSeeds: "leaf.fill"
+        case .directSow: "arrow.down.circle.fill"
+        case .hardenOff: "wind"
+        case .transplantOutside: "seedling"
+        case .frostProtection: "snowflake"
         }
     }
 
     /// Section header in the Reminders list.
     var sectionTitle: String {
         switch self {
-        case .startSeeds, .directSow: return "Sowing"
-        case .hardenOff, .transplantOutside: return "Getting outside"
-        case .frostProtection: return "Protecting"
+        case .startSeeds, .directSow: "Sowing"
+        case .hardenOff, .transplantOutside: "Getting outside"
+        case .frostProtection: "Protecting"
         }
     }
 
@@ -73,8 +73,8 @@ struct GardenReminder: Identifiable, Equatable {
 
 /// Where a plant currently lives, which decides which reminders apply.
 enum PlantStage: String {
-    case indoors   // seedling under lights, waiting for weather
-    case outdoors  // already in the ground / pot outside
+    case indoors // seedling under lights, waiting for weather
+    case outdoors // already in the ground / pot outside
 }
 
 /// Weather-relevant slice of a planted crop. Built from `PlantInstance` by the
@@ -144,7 +144,6 @@ struct ReminderSet {
 
     /// Reminders due today or earlier (badge count).
     var dueTodayCount: Int {
-        reminders.filter { ReminderEngine.dayGap(from: $0.date, to: Date()) <= 0 }.count
+        reminders.count(where: { ReminderEngine.dayGap(from: $0.date, to: Date()) <= 0 })
     }
 }
-

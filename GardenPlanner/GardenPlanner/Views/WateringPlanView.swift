@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Watering Plan (idea #4 from the 2026-12-16 brainstorm) — per-bed watering
 /// verdicts built on `WateringPlanService`: zone wetness + plant water needs +
@@ -72,7 +72,7 @@ struct WateringPlanView: View {
                             Label(errorMessage, systemImage: "exclamationmark.triangle")
                                 .font(.caption)
                                 .foregroundStyle(.orange)
-                        } else if plans.isEmpty && !forecast.isEmpty {
+                        } else if plans.isEmpty, !forecast.isEmpty {
                             Text("No planted beds to water yet.")
                                 .foregroundStyle(.secondary)
                         } else {
@@ -106,9 +106,11 @@ struct WateringPlanView: View {
                             }
 
                             Section {
-                                Text("Verdicts combine each bed's wetness setting, its plants' water needs, and the forecast. Drip-line estimates come from your bed geometry.")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
+                                Text(
+                                    "Verdicts combine each bed's wetness setting, its plants' water needs, and the forecast. Drip-line estimates come from your bed geometry."
+                                )
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -180,26 +182,26 @@ struct WateringPlanView: View {
 
     private func levelIcon(_ level: WeatherService.WateringAdvice.Level) -> String {
         switch level {
-        case .skip: return "checkmark.circle.fill"
-        case .normal: return "drop.fill"
-        case .urgent: return "exclamationmark.triangle.fill"
+        case .skip: "checkmark.circle.fill"
+        case .normal: "drop.fill"
+        case .urgent: "exclamationmark.triangle.fill"
         }
     }
 
     private func levelColor(_ level: WeatherService.WateringAdvice.Level) -> Color {
         switch level {
-        case .skip: return .gardenSuccess
-        case .normal: return .blue
-        case .urgent: return .gardenWarning
+        case .skip: .gardenSuccess
+        case .normal: .blue
+        case .urgent: .gardenWarning
         }
     }
 
     /// GUI #11: verbal verdicts for assistive tech.
     private func verdictLabel(_ level: WeatherService.WateringAdvice.Level) -> String {
         switch level {
-        case .skip: return "No watering needed"
-        case .normal: return "Normal watering"
-        case .urgent: return "Urgent — water today"
+        case .skip: "No watering needed"
+        case .normal: "Normal watering"
+        case .urgent: "Urgent — water today"
         }
     }
 
@@ -235,7 +237,8 @@ struct WateringPlanView: View {
 
         guard let location = garden.profile?.location,
               !location.isEmpty,
-              location.lowercased() != "auto" else {
+              location.lowercased() != "auto"
+        else {
             errorMessage = "Add your city or ZIP in Settings → Edit Profile to get local weather."
             return
         }

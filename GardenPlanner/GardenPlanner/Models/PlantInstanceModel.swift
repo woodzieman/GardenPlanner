@@ -8,15 +8,15 @@ class PlantInstance: Identifiable {
     var varietyName: String = ""
     var quantity: Int = 1
     var plantedDate: Date?
-    var status: PlantStatus = PlantStatus.planted  // fully qualified: @Model macro rejects shorthand enum defaults
+    var status: PlantStatus = PlantStatus.planted // fully qualified: @Model macro rejects shorthand enum defaults
     var notes: String = ""
     var rowNumber: Int?
-    var squareRow: Int?     // SFG square coordinates (tuples aren't persistable)
+    var squareRow: Int? // SFG square coordinates (tuples aren't persistable)
     var squareColumn: Int?
-    var x: Double?   // 2D position on map
+    var x: Double? // 2D position on map
     var y: Double?
 
-    var restoredFromGardenID: UUID?  // Set when this plant was copied by "restore last season".
+    var restoredFromGardenID: UUID? // Set when this plant was copied by "restore last season".
 
     // MARK: - Relationships
 
@@ -27,15 +27,15 @@ class PlantInstance: Identifiable {
     // MARK: - Computed
 
     var harvestDate: Date? {
-        guard let variety = variety, let plantedDate = plantedDate else { return nil }
+        guard let variety, let plantedDate else { return nil }
         let calendar = Calendar.current
         return calendar.date(byAdding: .day, value: variety.daysToMature, to: plantedDate)
     }
 
     var transplantDate: Date? {
-        guard let variety = variety else { return nil }
+        guard let variety else { return nil }
         // Direct-sow crops go straight into the garden — no transplant step.
-        guard variety.sowMethod == .indoorStart, let plantedDate = plantedDate else { return nil }
+        guard variety.sowMethod == .indoorStart, let plantedDate else { return nil }
         let calendar = Calendar.current
         // `transplantOffset` is signed relative to the frost dates (v2.1.0+):
         // positive lands after the anchor frost, so the back-cast from the
@@ -45,7 +45,7 @@ class PlantInstance: Identifiable {
     }
 
     var sowDate: Date? {
-        guard let variety = variety, let plantedDate = plantedDate else { return nil }
+        guard let variety, let plantedDate else { return nil }
         let calendar = Calendar.current
         if variety.sowMethod == .indoorStart {
             return calendar.date(byAdding: .day, value: -variety.sowOffset, to: plantedDate)
@@ -65,13 +65,13 @@ class PlantInstance: Identifiable {
     }
 
     var daysUntilHarvest: Int? {
-        guard let harvestDate = harvestDate else { return nil }
+        guard let harvestDate else { return nil }
         // Positive interval = harvest is in the future.
         return max(0, Int(harvestDate.timeIntervalSinceNow.days))
     }
 
     var isWarning: Bool {
-        guard let zone = zone, let variety = variety else { return false }
+        guard let zone, let variety else { return false }
         let sunMatch = variety.sunReq.approximates(lightLevel: zone.lightLevel)
         let moistureMatch = variety.moistureReq.approximates(wetness: zone.wetness.rawValue)
         return !(sunMatch && moistureMatch)

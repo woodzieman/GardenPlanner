@@ -13,17 +13,21 @@ enum PreservationNightshadesData {
     static let entries: [String: [PreservationMethod]] = [
         "Tomatoes": [
             PreservationRecipe.freeze(
-                "Tomatoes", prep: "Wash, core, and leave whole for sauces or halve for slicing. No blanch needed — dip each tomato in boiling water for 30 seconds and into ice water only if you want the skins off.",
+                "Tomatoes",
+                prep: "Wash, core, and leave whole for sauces or halve for slicing. No blanch needed — dip each tomato in boiling water for 30 seconds and into ice water only if you want the skins off.",
                 blanchMinutes: nil,
                 pack: "Spread whole or halved tomatoes on a baking sheet to freeze individually first, then bag them. Frozen in a clump they weld into one block.",
                 shelfLife: "10–12 months at 0 °F",
                 yieldNote: "About 8–10 pints of whole fruit per 10 lb harvest; roughly 1 quart of sauce per 4 lb.",
                 season: "Peak August–September",
                 extraSteps: ["Freeze on a sheet pan first (flash freeze) so the pieces stay separate."],
-                notes: ["Freezer tomatoes come out soft — that's fine for sauces, soups, and stews, not for slicing raw."]
+                notes: [
+                    "Freezer tomatoes come out soft — that's fine for sauces, soups, and stews, not for slicing raw.",
+                ]
             ),
             PreservationRecipe.waterBath(
-                "Tomatoes", prep: "Sort firm, ripe fruit. Wash and core. Choose a pack style: raw-pack whole, hot-pack in juice, or simmer down to a sauce or crush.",
+                "Tomatoes",
+                prep: "Sort firm, ripe fruit. Wash and core. Choose a pack style: raw-pack whole, hot-pack in juice, or simmer down to a sauce or crush.",
                 pack: "Fill hot jars with the tomatoes, add the acidifier to each jar *before* filling, then pour in the hot liquid leaving the headspace called for.",
                 minutes: 45, headspace: "1/2 inch", acidified: true,
                 yieldNote: "Roughly 22–24 pints from 35 lb of tomatoes; about 1 quart of sauce per 5 lb.",
@@ -39,7 +43,8 @@ enum PreservationNightshadesData {
                 ]
             ),
             PreservationRecipe.dehydrate(
-                "Tomatoes", prep: "Slice into 1/4-inch rings or halves, or whole the very small cherry types. Blot surface moisture.",
+                "Tomatoes",
+                prep: "Slice into 1/4-inch rings or halves, or whole the very small cherry types. Blot surface moisture.",
                 tempF: 135, hours: "8–16 hours",
                 done: "the slices are leathery and pliable, snapping only at the edges, with no cool, moist center",
                 blanchFirst: nil,
@@ -47,7 +52,9 @@ enum PreservationNightshadesData {
                 yieldNote: "About 1 pound fresh yields roughly 1 cup dried.",
                 season: "Peak season gluts",
                 extraSteps: ["Line the trays with parchment so the slices don't stick."],
-                notes: ["Rehydrate dried tomatoes in warm water 20–30 minutes, or pulverize to a powder for finishings."]
+                notes: [
+                    "Rehydrate dried tomatoes in warm water 20–30 minutes, or pulverize to a powder for finishings.",
+                ]
             ),
         ],
 
@@ -67,11 +74,14 @@ enum PreservationNightshadesData {
                 minutes: 40, headspace: "1/2 inch", acidified: true,
                 yieldNote: "About 6 pints from 5 lb.",
                 season: "Midsummer through fall",
-                extraSteps: ["Whole cherry tomatoes pop in the jar during processing — leave the full headspace so liquid doesn't siphon."],
+                extraSteps: [
+                    "Whole cherry tomatoes pop in the jar during processing — leave the full headspace so liquid doesn't siphon.",
+                ],
                 notes: ["Acidify even though they taste sweet. Tomatoes sit right at the pH boundary."]
             ),
             PreservationRecipe.infusedVinegar(
-                "Cherry Tomatoes", prep: "Sterilize a jar, pack in whole cherry tomatoes with garlic and herbs if you like (all dried or thoroughly dry).",
+                "Cherry Tomatoes",
+                prep: "Sterilize a jar, pack in whole cherry tomatoes with garlic and herbs if you like (all dried or thoroughly dry).",
                 steepWeeks: "2–3 weeks",
                 season: "Late season",
                 notes: ["Use dried or completely dry tomatoes only. Fresh, watery fruit dilutes the acid."]
@@ -80,7 +90,8 @@ enum PreservationNightshadesData {
 
         "Peppers (Bell/Chili)": [
             PreservationRecipe.freeze(
-                "Peppers (Bell/Chili)", prep: "Wash, core, and seed. Leave whole, cut into strips, or dice. Raw pack needs no blanch — blanching turns them soft.",
+                "Peppers (Bell/Chili)",
+                prep: "Wash, core, and seed. Leave whole, cut into strips, or dice. Raw pack needs no blanch — blanching turns them soft.",
                 blanchMinutes: nil,
                 pack: "Flash-freeze on a tray, then bag. Label with the cut so you know what's in the bag for cooking.",
                 shelfLife: "10–12 months at 0 °F",
@@ -89,13 +100,17 @@ enum PreservationNightshadesData {
                 extraSteps: ["Wear gloves when handling hot chilies — capsaicin lasts through washing."]
             ),
             PreservationRecipe.dehydrate(
-                "Peppers (Bell/Chili)", prep: "Slice into 1/4-inch rings or strips and remove all seeds and white pith — they slow drying and turn bitter.",
+                "Peppers (Bell/Chili)",
+                prep: "Slice into 1/4-inch rings or strips and remove all seeds and white pith — they slow drying and turn bitter.",
                 tempF: 125, hours: "6–12 hours",
                 done: "the pieces are brittle and snap cleanly, with no leathery center",
                 shelfLife: "1–2 years in airtight jars with an absorber",
                 yieldNote: "About 10 lb fresh dries to 1 cup flakes; a bell pepper yields roughly 1/4 cup.",
                 season: "Peak season",
-                extraSteps: ["Grind dried peppers to flakes or powder after they're fully cool.", "Keep chilies separate from sweet peppers if you want to control heat."],
+                extraSteps: [
+                    "Grind dried peppers to flakes or powder after they're fully cool.",
+                    "Keep chilies separate from sweet peppers if you want to control heat.",
+                ],
                 notes: ["Dried chilies keep for years and rehydrate into powders, flakes, or a reconstituted pepper."]
             ),
             PreservationRecipe.waterBath(
@@ -111,7 +126,8 @@ enum PreservationNightshadesData {
                 ]
             ),
             PreservationRecipe.ferment(
-                "Peppers (Bell/Chili)", prep: "Slice into strips or leave small peppers whole. Pack into a clean jar with whatever aromatics you like.",
+                "Peppers (Bell/Chili)",
+                prep: "Slice into strips or leave small peppers whole. Pack into a clean jar with whatever aromatics you like.",
                 saltPercent: 2.0,
                 saltNote: " Dissolve the salt in 2–3% brine (20–30 g per liter of water) and pour over, or dry-salt the strips and let them release their own liquid for 30 minutes before adding brine.",
                 brine: true, days: "5–7 days at 65–72 °F",
@@ -124,7 +140,8 @@ enum PreservationNightshadesData {
 
         "Potatoes": [
             PreservationRecipe.cure(
-                "Potatoes", prep: "Lift on a dry day after the vines die back, brush off loose soil, and don't wash — moisture is what starts rot.",
+                "Potatoes",
+                prep: "Lift on a dry day after the vines die back, brush off loose soil, and don't wash — moisture is what starts rot.",
                 cureSteps: [
                     "Cure in a humid, dark, warm spot (about 75–85 °F, high humidity) for 7–10 days. This heals nicks and makes the skin papery so storage rot can't get in.",
                     "After curing, move to storage and brush off the remaining soil. Discard any that bruised, cut, or softened during curing.",
@@ -140,7 +157,8 @@ enum PreservationNightshadesData {
                 ]
             ),
             PreservationRecipe.freeze(
-                "Potatoes", prep: "Peel and cut to the shape you'll cook with. Potatoes must be cooked before freezing or they turn black and gritty.",
+                "Potatoes",
+                prep: "Peel and cut to the shape you'll cook with. Potatoes must be cooked before freezing or they turn black and gritty.",
                 blanchMinutes: 5,
                 pack: "Pack into containers with the cooking liquid or a little water to cover, leaving 1/2 inch headspace. The liquid keeps them from discoloring.",
                 shelfLife: "10–12 months at 0 °F",
@@ -156,16 +174,20 @@ enum PreservationNightshadesData {
 
         "Eggplant": [
             PreservationRecipe.freeze(
-                "Eggplant", prep: "Slice into 1/3-inch pieces, salt lightly, and let sit 30 minutes to draw off bitterness, then rinse and pat dry.",
+                "Eggplant",
+                prep: "Slice into 1/3-inch pieces, salt lightly, and let sit 30 minutes to draw off bitterness, then rinse and pat dry.",
                 blanchMinutes: 4,
                 pack: "Blanch, chill, drain, and pack into bags with a little lemon juice to guard against discoloring.",
                 shelfLife: "8–10 months at 0 °F",
                 yieldNote: "About 4 cups sliced per medium eggplant.",
                 season: "Midsummer through fall",
-                notes: ["Frozen eggplant goes soft when thawed — use it cooked in stews, bakes, and curries rather than grilling."]
+                notes: [
+                    "Frozen eggplant goes soft when thawed — use it cooked in stews, bakes, and curries rather than grilling.",
+                ]
             ),
             PreservationRecipe.dehydrate(
-                "Eggplant", prep: "Slice into 1/4-inch pieces. Steaming or blanching first keeps them from oxidizing dark.",
+                "Eggplant",
+                prep: "Slice into 1/4-inch pieces. Steaming or blanching first keeps them from oxidizing dark.",
                 tempF: 125, hours: "8–14 hours",
                 done: "the pieces are brittle and snap, with no soft or leathery center",
                 blanchFirst: "Blanch the slices 4 minutes (or steam until just tender) before drying — raw eggplant dries unevenly and darkens.",
@@ -177,13 +199,17 @@ enum PreservationNightshadesData {
 
         "Tomatillo": [
             PreservationRecipe.waterBath(
-                "Tomatillo", prep: "Husk the tomatillos, wash off the sticky residue well (it foams), and leave whole or cut in half.",
+                "Tomatillo",
+                prep: "Husk the tomatillos, wash off the sticky residue well (it foams), and leave whole or cut in half.",
                 pack: "Pack into jars, cover with boiling water, and add the acidifier to each jar before filling.",
                 minutes: 50, headspace: "1/2 inch", acidified: true,
                 yieldNote: "About 6 pints from 5 lb; tomatillos shrink a lot as they cook.",
                 season: "Late summer through frost",
                 extraSteps: ["Pressure-canning alternative: 10 minutes at 11 psi (dial gauge) for pints and quarts."],
-                notes: ["Acidify them — tomatillos are borderline-acid and need the help.", "They foam while cooking; skim or leave extra headspace."]
+                notes: [
+                    "Acidify them — tomatillos are borderline-acid and need the help.",
+                    "They foam while cooking; skim or leave extra headspace.",
+                ]
             ),
             PreservationRecipe.freeze(
                 "Tomatillo", prep: "Husk, wash well, and leave whole. Trim any root ends.",
@@ -195,5 +221,4 @@ enum PreservationNightshadesData {
             ),
         ],
     ]
-
 }

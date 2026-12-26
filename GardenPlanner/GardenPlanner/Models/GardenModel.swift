@@ -6,7 +6,7 @@ class Garden: Identifiable {
     // CloudKit does not support unique constraints; UUIDs are already globally unique.
     var id: UUID = UUID()
     var name: String = ""
-    var details: String = ""   // 'description' is reserved by the SwiftData macro
+    var details: String = "" // 'description' is reserved by the SwiftData macro
     var createdDate: Date = Date()
     var lastScanDate: Date?
 
@@ -34,7 +34,7 @@ class Garden: Identifiable {
     }
 
     var plantableZoneCount: Int {
-        (surfaceZones ?? []).filter { $0.isPlantable }.count
+        (surfaceZones ?? []).count(where: { $0.isPlantable })
     }
 
     var plantCount: Int {
@@ -84,7 +84,7 @@ extension Garden {
     /// (Zone-based: a plant is flagged when its variety's sun or moisture
     /// requirement doesn't match the zone's environment.)
     var flaggedPlants: [PlantInstance] {
-        return (plantInstances ?? []).filter { plant in
+        (plantInstances ?? []).filter { plant in
             guard let zone = plant.zone, let variety = plant.variety else { return false }
             return !isValid(variety: variety, in: zone)
         }

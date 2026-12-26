@@ -17,8 +17,12 @@ struct PlantDetailView: View {
     init(variety: Variety) {
         self.variety = variety
         let allVarieties = PlantDatabaseService.shared.loadVarietiesSync()
-        self._companionCount = State(initialValue: Set(allVarieties.filter { variety.companions.contains($0.name) }).count)
-        self._antagonistCount = State(initialValue: Set(allVarieties.filter { variety.antagonists.contains($0.name) }).count)
+        self
+            ._companionCount = State(initialValue: Set(allVarieties.filter { variety.companions.contains($0.name) })
+                .count)
+        self
+            ._antagonistCount = State(initialValue: Set(allVarieties.filter { variety.antagonists.contains($0.name) })
+                .count)
     }
 
     var body: some View {
@@ -132,7 +136,8 @@ struct PlantDetailView: View {
             // Resolved through `PreservationLibrary`, which falls back to a
             // representative plant from the same category and says so.
             if let suggestion = PreservationLibrary.suggestion(for: variety.name,
-                                                                category: variety.category) {
+                                                               category: variety.category)
+            {
                 Section("Preserving") {
                     Button {
                         showPreservation = true
@@ -176,7 +181,8 @@ struct PlantDetailView: View {
         }
         .sheet(isPresented: $showPreservation) {
             if let suggestion = PreservationLibrary.suggestion(for: variety.name,
-                                                                category: variety.category) {
+                                                               category: variety.category)
+            {
                 PreservationMethodListView(suggestion: suggestion,
                                            queriedPlant: variety.name)
             }
@@ -194,22 +200,32 @@ struct PlantDetailView: View {
         return "General guide for \(suggestion.writtenFor) — no \(variety.name)-specific entry yet"
     }
 
-
-
     /// Signed days relative to the anchor frost, phrased for a human.
     private func frostPhrase(_ days: Int, frost: String = "last frost") -> String {
         switch days {
-        case ..<0: return "\(abs(days)) days before \(frost)"
-        case 0:    return "at \(frost)"
-        default:   return "\(days) days after \(frost)"
+        case ..<0: "\(abs(days)) days before \(frost)"
+        case 0: "at \(frost)"
+        default: "\(days) days after \(frost)"
         }
     }
 
     /// Sets, crowns, slips, divisions and bare-root stock are planted, not sown.
     private func isVegetative(_ v: Variety) -> Bool {
         let t = (v.plantingType ?? "").lowercased()
-        return ["set", "crown", "division", "slip", "tuber", "cutting", "bare-root", "bare root", "pip", "offset", "corm"]
-            .contains { t.contains($0) }
+        return [
+            "set",
+            "crown",
+            "division",
+            "slip",
+            "tuber",
+            "cutting",
+            "bare-root",
+            "bare root",
+            "pip",
+            "offset",
+            "corm",
+        ]
+        .contains { t.contains($0) }
     }
 
     private func plantingPhrase(for v: Variety) -> String {
@@ -223,9 +239,9 @@ struct PlantDetailView: View {
 
     private var spacingString: String {
         if variety.spacing < 15 {
-            return "\(variety.spacing) cm"
+            "\(variety.spacing) cm"
         } else {
-            return "\(String(format: "%.0f", variety.spacing / 2.54)) in"
+            "\(String(format: "%.0f", variety.spacing / 2.54)) in"
         }
     }
 
@@ -260,12 +276,12 @@ struct PlantDetailView: View {
                         // G-4: tokens; the sun-requirement scale keeps its
                         // yellow→orange→gray semantics via the semantic pair.
                         variety.sunReq == .fullSun ? Color.gardenCaution.opacity(0.2) :
-                        variety.sunReq == .partialSun ? Color.gardenWarning.opacity(0.2) :
-                        Color.gray.opacity(0.2)
+                            variety.sunReq == .partialSun ? Color.gardenWarning.opacity(0.2) :
+                            Color.gray.opacity(0.2)
                     )
             )
             .foregroundStyle(variety.sunReq == .fullSun ? Color.gardenCaution :
-                              variety.sunReq == .partialSun ? Color.gardenWarning : Color.secondary)
+                variety.sunReq == .partialSun ? Color.gardenWarning : Color.secondary)
     }
 
     private func detailRow(_ label: String, _ value: String) -> some View {

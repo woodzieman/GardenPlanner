@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Manual map editor — for non-LiDAR devices (or when user prefers).
 /// Tools: rectangle, polygon, freehand drawing.
@@ -97,9 +97,11 @@ struct ManualMapEditorView: View {
                         Text("Area so far: \((garden.profile?.units ?? .metric).areaString(drawnAreaMeters))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .accessibilityLabel("Area so far \((garden.profile?.units ?? .metric).areaString(drawnAreaMeters))")
+                            .accessibilityLabel(
+                                "Area so far \((garden.profile?.units ?? .metric).areaString(drawnAreaMeters))"
+                            )
                     }
-                    Slider(value: $mapWidthMeters, in: 3...30, step: 1)
+                    Slider(value: $mapWidthMeters, in: 3 ... 30, step: 1)
                 }
                 .padding(.horizontal)
 
@@ -127,7 +129,7 @@ struct ManualMapEditorView: View {
         let pts = points.map { [$0[0] * scale, $0[1] * scale] }
         guard pts.count >= 3 else { return 0 }
         var sum = 0.0
-        for i in 0..<pts.count {
+        for i in 0 ..< pts.count {
             let j = (i + 1) % pts.count
             sum += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]
         }
@@ -161,7 +163,7 @@ struct ManualMapEditorView: View {
             ForEach(DrawingMode.allCases, id: \.self) { mode in
                 Button {
                     drawingMode = mode
-                    points = []  // Clear for new drawing
+                    points = [] // Clear for new drawing
                 } label: {
                     Image(systemName: toolIcon(mode))
                         .font(.title3)
@@ -183,19 +185,19 @@ struct ManualMapEditorView: View {
     private func toolAccessibilityLabel(_ mode: DrawingMode) -> String {
         switch mode {
         case .rectangle:
-            return "Rectangle drawing tool"
+            "Rectangle drawing tool"
         case .polygon:
-            return "Polygon drawing tool"
+            "Polygon drawing tool"
         case .freehand:
-            return "Freehand drawing tool"
+            "Freehand drawing tool"
         }
     }
 
     private func toolIcon(_ mode: DrawingMode) -> String {
         switch mode {
-        case .rectangle: return "rectangle.dashed"
-        case .polygon: return "star.fill"
-        case .freehand: return "pencil"
+        case .rectangle: "rectangle.dashed"
+        case .polygon: "star.fill"
+        case .freehand: "pencil"
         }
     }
 
@@ -215,7 +217,7 @@ struct ManualMapEditorView: View {
                 [corner[0], corner[1]],
                 [mapWidthMeters, corner[1]],
                 [mapWidthMeters, h],
-                [corner[0], h]
+                [corner[0], h],
             ]
         } else {
             polygon = scaled
@@ -321,16 +323,17 @@ struct DrawingCanvas: View {
 
     /// VoiceOver summary of the current drawing state (audit §8.3).
     private var canvasAccessibilitySummary: Text {
-        let modeName: String
-        switch mode {
-        case .rectangle: modeName = String(localized: "Rectangle")
-        case .polygon: modeName = String(localized: "Polygon")
-        case .freehand: modeName = String(localized: "Freehand")
+        let modeName: String = switch mode {
+        case .rectangle: String(localized: "Rectangle")
+        case .polygon: String(localized: "Polygon")
+        case .freehand: String(localized: "Freehand")
         }
         let placed = points.count
         let zoomPercent = Int((zoom * 100).rounded())
         if panMode {
-            return Text("\(modeName) tool. \(placed) points placed. Zoom \(zoomPercent) percent. Panning: one finger moves the map.")
+            return Text(
+                "\(modeName) tool. \(placed) points placed. Zoom \(zoomPercent) percent. Panning: one finger moves the map."
+            )
         }
         return Text("\(modeName) tool. \(placed) points placed. Zoom \(zoomPercent) percent.")
     }
@@ -346,7 +349,7 @@ struct DrawingCanvas: View {
     }
 
     /// G-7: one-finger pan, only attached in pan mode.
-    private func panGesture(_ geometry: GeometryProxy) -> some Gesture {
+    private func panGesture(_: GeometryProxy) -> some Gesture {
         DragGesture(minimumDistance: 0).onChanged { value in
             if !panDragging {
                 panDragging = true
@@ -386,7 +389,7 @@ struct DrawingCanvas: View {
 
             switch mode {
             case .rectangle:
-                points = [point]  // Store one corner; completed on save
+                points = [point] // Store one corner; completed on save
                 isDrawing = true
             case .polygon:
                 points.append(point)
@@ -403,7 +406,7 @@ struct DrawingCanvas: View {
             if let last = points.last {
                 let dx = point[0] - last[0]
                 let dy = point[1] - last[1]
-                if sqrt(dx*dx + dy*dy) > 5 {
+                if sqrt(dx * dx + dy * dy) > 5 {
                     points.append(point)
                 }
             } else {
@@ -426,7 +429,7 @@ struct DrawingCanvas: View {
         context.stroke(path, with: .color(Color.gardenPrimary), style: StrokeStyle(lineWidth: 2, dash: [5]))
     }
 
-    private func drawPolygon(_ context: GraphicsContext, _ rect: CGRect) {
+    private func drawPolygon(_ context: GraphicsContext, _: CGRect) {
         guard points.count >= 2 else { return }
 
         var path = Path()
@@ -450,7 +453,7 @@ struct DrawingCanvas: View {
         }
     }
 
-    private func drawFreehand(_ context: GraphicsContext, _ rect: CGRect) {
+    private func drawFreehand(_ context: GraphicsContext, _: CGRect) {
         guard points.count >= 2 else { return }
 
         var path = Path()

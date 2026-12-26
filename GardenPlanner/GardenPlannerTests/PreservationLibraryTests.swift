@@ -1,5 +1,5 @@
-import XCTest
 @testable import GardenPlanner
+import XCTest
 
 /// Coverage for `PreservationLibrary` — the merge of the two curated tables,
 /// the category fallback, and the honesty rules around it.
@@ -9,7 +9,6 @@ import XCTest
 /// drop one table's entries and nobody would notice until a crop lost its
 /// cold-storage method.
 final class PreservationLibraryTests: XCTestCase {
-
     // MARK: Catalog integrity
 
     func testCatalogIsNotEmpty() {

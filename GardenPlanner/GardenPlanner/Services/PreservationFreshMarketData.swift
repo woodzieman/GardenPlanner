@@ -9,13 +9,16 @@ enum PreservationFreshMarketData {
     static let entries: [String: [PreservationMethod]] = [
         "Sweet Corn": [
             PreservationRecipe.freeze(
-                "Sweet Corn", prep: "Husk and silk. Corn sugar turns to starch within hours of picking — get it cold fast.",
+                "Sweet Corn",
+                prep: "Husk and silk. Corn sugar turns to starch within hours of picking — get it cold fast.",
                 blanchMinutes: 9,
                 pack: "Blanch whole ears 9 minutes (medium), chill, then cut kernels off for whole-kernel freezes or leave whole ears.",
                 shelfLife: "10–12 months at 0 °F",
                 yieldNote: "About 4 cups kernels per dozen ears",
                 season: "Mid to late summer",
-                notes: ["Blanch whole ears before cutting — NCHFP's 9-minute time is for the ear, and kernels cut first lose flavor into the water."]
+                notes: [
+                    "Blanch whole ears before cutting — NCHFP's 9-minute time is for the ear, and kernels cut first lose flavor into the water.",
+                ]
             ),
             PreservationRecipe.pressureCan(
                 "Sweet Corn", prep: "Blanch whole ears 7–11 minutes by size, chill, then cut kernels off the cob.",
@@ -55,7 +58,9 @@ enum PreservationFreshMarketData {
                 drying: "Shell and store in airtight containers with a desiccant.",
                 shelfLife: "3–5 years if kept cool and dry",
                 season: "Fall",
-                notes: ["Isolate popcorn from other corn by 100+ ft or bag the ears — corn cross-pollinates freely and your popcorn will not come true."]
+                notes: [
+                    "Isolate popcorn from other corn by 100+ ft or bag the ears — corn cross-pollinates freely and your popcorn will not come true.",
+                ]
             ),
         ],
         "Asparagus": [
@@ -65,7 +70,9 @@ enum PreservationFreshMarketData {
                 pack: "Chill, drain, and bag.",
                 yieldNote: "About 4 bags from 4 lb",
                 season: "Spring",
-                notes: ["Asparagus is at its best within days of cutting — blanch and freeze the same morning for the best result."]
+                notes: [
+                    "Asparagus is at its best within days of cutting — blanch and freeze the same morning for the best result.",
+                ]
             ),
             PreservationRecipe.pressureCan(
                 "Asparagus", prep: "Trim spears and stand them upright in jars, or pack lengthwise.",
@@ -77,7 +84,8 @@ enum PreservationFreshMarketData {
         ],
         "Artichokes (Globe)": [
             PreservationRecipe.freeze(
-                "Artichokes (Globe)", prep: "Trim stems, remove choke from halved heads, and rub cut surfaces with lemon to prevent browning.",
+                "Artichokes (Globe)",
+                prep: "Trim stems, remove choke from halved heads, and rub cut surfaces with lemon to prevent browning.",
                 blanchMinutes: 7,
                 pack: "Chill, drain, and bag halves or whole baby artichokes.",
                 season: "Late spring and fall",
@@ -89,7 +97,9 @@ enum PreservationFreshMarketData {
                 pack: "Cover with boiling water leaving 1 inch of headspace; add 1 tablespoon lemon juice per pint.",
                 pintMinutes: 30, quartMinutes: 40,
                 season: "Late spring", effort: .project,
-                notes: ["Artichokes are low-acid and must be acidified with lemon juice even when pressure-canned — they're borderline and the tested process requires it."]
+                notes: [
+                    "Artichokes are low-acid and must be acidified with lemon juice even when pressure-canned — they're borderline and the tested process requires it.",
+                ]
             ),
         ],
         "Celery": [
@@ -98,7 +108,9 @@ enum PreservationFreshMarketData {
                 blanchMinutes: 3,
                 pack: "Chill, drain, and bag.",
                 season: "Fall",
-                notes: ["Frozen celery is for cooked dishes only — it loses all crunch. Dice and freeze for soups and stews."]
+                notes: [
+                    "Frozen celery is for cooked dishes only — it loses all crunch. Dice and freeze for soups and stews.",
+                ]
             ),
             PreservationRecipe.coldStore(
                 "Celery", prep: "Leave the head intact; wrap loosely in foil or a perforated bag.",
@@ -114,14 +126,18 @@ enum PreservationFreshMarketData {
                 blanchMinutes: 4,
                 pack: "Drill-freeze on a tray first, then bag — frozen okra clumps otherwise.",
                 season: "Mid to late summer",
-                notes: ["Freezing tames the slime only if you blanch and freeze individually; cooked frozen okra is still softer than fresh."]
+                notes: [
+                    "Freezing tames the slime only if you blanch and freeze individually; cooked frozen okra is still softer than fresh.",
+                ]
             ),
             PreservationRecipe.pressureCan(
                 "Okra", prep: "Trim and leave whole or cut.",
                 pack: "Pack into jars and cover with boiling water leaving 1 inch of headspace.",
                 pintMinutes: 25, quartMinutes: 40,
                 season: "Late summer", effort: .project,
-                notes: ["Add 1 teaspoon vinegar or 1/2 teaspoon citric acid per quart jar to help with slime; okra is low-acid so it must be pressure-canned regardless."]
+                notes: [
+                    "Add 1 teaspoon vinegar or 1/2 teaspoon citric acid per quart jar to help with slime; okra is low-acid so it must be pressure-canned regardless.",
+                ]
             ),
             PreservationRecipe.dehydrate(
                 "Okra", prep: "Slice into 1/4-inch rounds.",

@@ -43,11 +43,10 @@ enum ScanZoneFactory {
         formatter.dateFormat = "yyyy-MM-dd HH:mm"
         // Light level from the sun-exposure model when the scan was
         // compass-aligned; otherwise the neutral 50 the manual editor uses.
-        let light: Double
-        if let orientation = scan.groundOrientation, orientation.hasNorthReference {
-            light = ShadeProfile.profile(orientation: orientation).sunIndex
+        let light: Double = if let orientation = scan.groundOrientation, orientation.hasNorthReference {
+            ShadeProfile.profile(orientation: orientation).sunIndex
         } else {
-            light = 50
+            50
         }
         return SurfaceZone(
             name: "Scan \(formatter.string(from: scan.capturedDate))",
@@ -73,7 +72,8 @@ enum ScanZoneFactory {
     /// rollback rules as the stored-boundary path.
     @discardableResult
     static func createZone(from scan: Scan, boundary: [[Double]], in garden: Garden, context: ModelContext) -> Bool {
-        guard !zoneExists(for: scan, in: garden), let zone = makeZone(from: scan, boundary: boundary) else { return false }
+        guard !zoneExists(for: scan, in: garden),
+              let zone = makeZone(from: scan, boundary: boundary) else { return false }
         garden.surfaceZones = (garden.surfaceZones ?? []) + [zone]
         context.insert(zone)
         do {
@@ -103,7 +103,7 @@ enum ScanZoneFactory {
         let valid = points.filter { $0.count >= 2 && $0[0].isFinite && $0[1].isFinite }
         guard valid.count >= 3 else { return 0 }
         var sum = 0.0
-        for i in 0..<valid.count {
+        for i in 0 ..< valid.count {
             let j = (i + 1) % valid.count
             sum += valid[i][0] * valid[j][1] - valid[j][0] * valid[i][1]
         }
@@ -128,7 +128,7 @@ enum ScanZoneFactory {
         guard points.count >= 3, point.count >= 2, point[0].isFinite, point[1].isFinite,
               points.allSatisfy({ $0.count >= 2 && $0[0].isFinite && $0[1].isFinite }) else { return nil }
         var best: (edge: Int, position: [Double], distance: Double)?
-        for i in 0..<points.count {
+        for i in 0 ..< points.count {
             let a = points[i], b = points[(i + 1) % points.count]
             let (projected, distance) = closestOnSegment(point: point, a: a, b: b)
             if best == nil || distance < best!.distance {
@@ -163,7 +163,9 @@ enum ScanZoneFactory {
         return best.index
     }
 
-    private static func closestOnSegment(point: [Double], a: [Double], b: [Double]) -> (position: [Double], distance: Double) {
+    private static func closestOnSegment(point: [Double], a: [Double],
+                                         b: [Double]) -> (position: [Double], distance: Double)
+    {
         let dx = b[0] - a[0], dy = b[1] - a[1]
         let lengthSquared = dx * dx + dy * dy
         guard lengthSquared > 0 else { return (a, hypot(point[0] - a[0], point[1] - a[1])) }

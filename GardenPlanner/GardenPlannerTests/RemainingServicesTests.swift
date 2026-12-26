@@ -1,6 +1,6 @@
-import XCTest
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 /// Coverage for the last untested services (TODO §6, audit §9.5):
 /// `PlantDatabaseService`, `BarcodeMatcherService`, `CompanionPlantService`,
@@ -15,7 +15,6 @@ import SwiftData
 
 @MainActor
 final class PlantDatabaseServiceTests: XCTestCase {
-
     private var db: PlantDatabaseService { .shared }
 
     func testLoadVarietiesSyncReturnsNonEmpty() {
@@ -83,7 +82,7 @@ final class PlantDatabaseServiceTests: XCTestCase {
         let results = db.varieties(by: category)
         XCTAssertFalse(results.isEmpty)
         XCTAssertTrue(results.allSatisfy { $0.category == category })
-        XCTAssertEqual(results.count, all.filter { $0.category == category }.count)
+        XCTAssertEqual(results.count, all.count(where: { $0.category == category }))
     }
 
     func testCompanionVarietiesExcludesSelfAndAntagonists() throws {
@@ -124,7 +123,6 @@ final class PlantDatabaseServiceTests: XCTestCase {
 
 @MainActor
 final class BarcodeMatcherServiceTests: XCTestCase {
-
     private func makeMatcher() throws -> (BarcodeMatcherService, ModelContext) {
         let container = try XCTUnwrap(PreviewData.container(seed: false),
                                       "In-memory store must build for matcher tests")
@@ -182,7 +180,6 @@ final class BarcodeMatcherServiceTests: XCTestCase {
 
 @MainActor
 final class CompanionPlantServiceTests: XCTestCase {
-
     private func firstVariety(needing companions: Bool = true) throws -> Variety {
         let all = PlantDatabaseService.shared.loadVarietiesSync()
         let match = all.first(where: companions
@@ -278,7 +275,6 @@ final class CompanionPlantServiceTests: XCTestCase {
 
 @MainActor
 final class SeasonServiceTests: XCTestCase {
-
     private func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
         var components = DateComponents()
         components.year = year
@@ -329,7 +325,7 @@ final class SeasonServiceTests: XCTestCase {
         func garden(withPlants count: Int) -> Garden {
             let garden = Garden(name: "G\(count)")
             garden.createdDate = date(2026, 1, 1)
-            garden.plantInstances = (0..<count).map {
+            garden.plantInstances = (0 ..< count).map {
                 PlantInstance(varietyName: "Plant \($0)", quantity: 1, plantedDate: Date(), x: 0, y: 0)
             }
             return garden
@@ -419,7 +415,6 @@ final class SeasonServiceTests: XCTestCase {
 /// `stopSession()` before any setup.
 @MainActor
 final class BarcodeScannerServiceTests: XCTestCase {
-
     func testInitialState() {
         let scanner = BarcodeScannerService()
         XCTAssertNil(scanner.scannedBarcode)
@@ -440,14 +435,14 @@ final class BarcodeScannerServiceTests: XCTestCase {
 /// About screen said 2.0.0 while the file said something newer). Both are
 /// "2.2.0" today by coincidence, not by enforcement — this closes that for good.
 final class DatasetVersionAgreementTests: XCTestCase {
-
     /// The version string shown in Settings → About must equal the version
     /// stamped in the dataset it loads.
     @MainActor
     func testServiceVersionMatchesBundledDatasetVersion() throws {
         let url = try XCTUnwrap(
             Bundle.main.url(forResource: "plants", withExtension: "json"),
-            "plants.json is not in the bundle — the service would fall back to demo data")
+            "plants.json is not in the bundle — the service would fall back to demo data"
+        )
         let data = try Data(contentsOf: url)
         let json = try JSONSerialization.jsonObject(with: data)
         let root = try XCTUnwrap(json as? [String: Any])

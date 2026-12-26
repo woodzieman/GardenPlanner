@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 
 // MARK: - Seed starting: tray types, trays, and per-cell tracking
+
 //
 // Three levels, deliberately mirroring the rest of the app's SwiftData rules
 // (see GardenModel.swift): every relationship is optional, to-many arrays are
@@ -34,13 +35,13 @@ enum SeedCellStatus: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .empty: return "Empty"
-        case .sown: return "Sown"
-        case .germinated: return "Germinated"
-        case .seedling: return "Seedling"
-        case .readyToTransplant: return "Ready to transplant"
-        case .transplanted: return "Transplanted"
-        case .failed: return "Failed"
+        case .empty: "Empty"
+        case .sown: "Sown"
+        case .germinated: "Germinated"
+        case .seedling: "Seedling"
+        case .readyToTransplant: "Ready to transplant"
+        case .transplanted: "Transplanted"
+        case .failed: "Failed"
         }
     }
 
@@ -50,8 +51,8 @@ enum SeedCellStatus: String, Codable, CaseIterable {
     /// The seed came up — germination is a success from here on.
     var hasGerminated: Bool {
         switch self {
-        case .germinated, .seedling, .readyToTransplant, .transplanted: return true
-        case .empty, .sown, .failed: return false
+        case .germinated, .seedling, .readyToTransplant, .transplanted: true
+        case .empty, .sown, .failed: false
         }
     }
 }
@@ -67,11 +68,11 @@ enum SeedTrayStatus: String, Codable {
 
     var label: String {
         switch self {
-        case .empty: return "Empty"
-        case .sown: return "Sown — awaiting germination"
-        case .growing: return "Growing"
-        case .ready: return "Ready to transplant"
-        case .done: return "Done"
+        case .empty: "Empty"
+        case .sown: "Sown — awaiting germination"
+        case .growing: "Growing"
+        case .ready: "Ready to transplant"
+        case .done: "Done"
         }
     }
 }
@@ -180,7 +181,9 @@ class SeedTrayType: Identifiable {
     static func seedIfNeeded(_ context: ModelContext) {
         guard let existing = try? context.fetch(FetchDescriptor<SeedTrayType>()),
               !existing.contains(where: \.isBuiltIn) else { return }
-        for preset in builtInPresets() { context.insert(preset) }
+        for preset in builtInPresets() {
+            context.insert(preset)
+        }
         try? context.save()
     }
 }
@@ -193,10 +196,10 @@ class SeedTray: Identifiable {
     var name: String = ""
     /// Optional garden this tray feeds; plain UUID (like SeedRecord.gardenID)
     /// because trays are a cross-garden bench workflow, not owned by a garden.
-    var gardenID: UUID? = nil
+    var gardenID: UUID?
     /// Free-text bench / window / shelf label ("South windowsill", "Bench 2").
     var location: String = ""
-    var sowingDate: Date? = nil
+    var sowingDate: Date?
     var notes: String = ""
     var createdDate: Date = Date()
 
@@ -233,12 +236,12 @@ class SeedTray: Identifiable {
     var columnCount: Int { type?.columns ?? (sortedCells.map(\.column).max().map { $0 + 1 } ?? 0) }
     var totalCells: Int { max(sortedCells.count, rowCount * columnCount) }
 
-    var sownCount: Int { sortedCells.filter { $0.status.wasSown }.count }
-    var germinatedCount: Int { sortedCells.filter { $0.status.hasGerminated }.count }
-    var readyCount: Int { sortedCells.filter { $0.status == .readyToTransplant }.count }
-    var transplantedCount: Int { sortedCells.filter { $0.status == .transplanted }.count }
-    var failedCount: Int { sortedCells.filter { $0.status == .failed }.count }
-    var emptyCount: Int { sortedCells.filter { $0.status == .empty }.count }
+    var sownCount: Int { sortedCells.count(where: { $0.status.wasSown }) }
+    var germinatedCount: Int { sortedCells.count(where: { $0.status.hasGerminated }) }
+    var readyCount: Int { sortedCells.count(where: { $0.status == .readyToTransplant }) }
+    var transplantedCount: Int { sortedCells.count(where: { $0.status == .transplanted }) }
+    var failedCount: Int { sortedCells.count(where: { $0.status == .failed }) }
+    var emptyCount: Int { sortedCells.count(where: { $0.status == .empty }) }
 
     /// Fraction of the grid that has ever been sown (0…1).
     var progress: Double {
@@ -257,7 +260,7 @@ class SeedTray: Identifiable {
     /// non-empty cell is transplanted or failed it is Done; Ready outranks
     /// Growing outranks Sown because that's the order of "what do I do next".
     var status: SeedTrayStatus {
-        let active = sortedCells.filter { $0.status.wasSown }
+        let active = sortedCells.filter(\.status.wasSown)
         guard !active.isEmpty else { return .empty }
         guard !active.allSatisfy({ $0.status == .transplanted || $0.status == .failed }) else { return .done }
         if active.contains(where: { $0.status == .readyToTransplant }) { return .ready }
@@ -282,8 +285,8 @@ class SeedTray: Identifiable {
         context.insert(tray)
 
         var newCells: [SeedCell] = []
-        for row in 0..<max(1, type.rows) {
-            for column in 0..<max(1, type.columns) {
+        for row in 0 ..< max(1, type.rows) {
+            for column in 0 ..< max(1, type.columns) {
                 let cell = SeedCell(row: row, column: column)
                 cell.tray = tray
                 context.insert(cell)
@@ -305,8 +308,8 @@ class SeedCell: Identifiable {
     var column: Int = 0
     var varietyName: String = ""
     var status: SeedCellStatus = SeedCellStatus.empty
-    var sowDate: Date? = nil
-    var germinatedDate: Date? = nil
+    var sowDate: Date?
+    var germinatedDate: Date?
     var seedsSown: Int = 0
     var notes: String = ""
 

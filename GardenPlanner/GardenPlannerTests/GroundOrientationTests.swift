@@ -1,11 +1,10 @@
-import XCTest
-import simd
 @testable import GardenPlanner
+import simd
+import XCTest
 
 /// Ground orientation from scans: plane fitting, compass aspect, sun geometry,
 /// shade profiles, and Scan persistence of orientation data.
 final class GroundOrientationTests: XCTestCase {
-
     // MARK: - Helpers
 
     /// Grid of points on the plane through the origin with the given normal.
@@ -123,8 +122,16 @@ final class GroundOrientationTests: XCTestCase {
     }
 
     func testSolsticeNoonAltitudes() {
-        let (summer, _) = SunGeometry.altitudeAzimuth(latitude: 39, dayOfYear: SunGeometry.summerSolsticeDay, solarHour: 12)
-        let (winter, _) = SunGeometry.altitudeAzimuth(latitude: 39, dayOfYear: SunGeometry.winterSolsticeDay, solarHour: 12)
+        let (summer, _) = SunGeometry.altitudeAzimuth(
+            latitude: 39,
+            dayOfYear: SunGeometry.summerSolsticeDay,
+            solarHour: 12
+        )
+        let (winter, _) = SunGeometry.altitudeAzimuth(
+            latitude: 39,
+            dayOfYear: SunGeometry.winterSolsticeDay,
+            solarHour: 12
+        )
         XCTAssertEqual(summer, 74.4, accuracy: 1.5)
         XCTAssertEqual(winter, 27.6, accuracy: 1.5)
     }
@@ -142,13 +149,17 @@ final class GroundOrientationTests: XCTestCase {
     }
 
     func testFlatGroundIsFullExposure() {
-        let idx = SunGeometry.sunIndex(latitude: 39, dayOfYear: SunGeometry.summerSolsticeDay, normal: simd_double3(0, 1, 0))
+        let idx = SunGeometry.sunIndex(
+            latitude: 39,
+            dayOfYear: SunGeometry.summerSolsticeDay,
+            normal: simd_double3(0, 1, 0)
+        )
         XCTAssertEqual(idx, 100, accuracy: 0.5) // normalized against flat open ground
     }
 
     func testSouthSlopeBeatsNorthInWinter() {
         let t = 25 * Double.pi / 180
-        let south = simd_double3(0, cos(t), sin(t))   // faces the low winter sun
+        let south = simd_double3(0, cos(t), sin(t)) // faces the low winter sun
         let flat = simd_double3(0, 1, 0)
         let north = simd_double3(0, cos(t), -sin(t))
         // Uncapped physics: at winter noon the sun vector hits the

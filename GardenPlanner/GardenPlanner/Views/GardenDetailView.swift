@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 // MARK: - Garden Detail View
 
@@ -174,7 +174,10 @@ struct GardenDetailView: View {
                 HStack(spacing: 18) {
                     statBlock(value: "\(garden.surfaceZones?.count ?? 0)", label: "zones")
                     statBlock(value: "\(garden.plantInstances?.count ?? 0)", label: "plants")
-                    statBlock(value: (garden.profile?.units ?? .metric).areaString(garden.totalArea), label: "total area")
+                    statBlock(
+                        value: (garden.profile?.units ?? .metric).areaString(garden.totalArea),
+                        label: "total area"
+                    )
                 }
 
                 HStack(spacing: 8) {
@@ -227,9 +230,9 @@ struct GardenDetailView: View {
 
     private func scoreColor(_ score: Int) -> Color {
         switch score {
-        case 85...: return .gardenSuccess
-        case 60..<85: return .yellow
-        default: return .gardenWarning
+        case 85...: .gardenSuccess
+        case 60 ..< 85: .yellow
+        default: .gardenWarning
         }
     }
 
@@ -251,14 +254,13 @@ struct GardenDetailView: View {
 
     private func zoneTypeIcon(_ type: SurfaceZoneType) -> Image {
         switch type {
-        case .gardenBed: return Image(systemName: "leaf.fill")
-        case .raisedBed: return Image(systemName: "rectangle.on.rectangle")
-        case .concrete: return Image(systemName: "square.fill")
-        case .path: return Image(systemName: "square.split.2x2")
-        case .lawn: return Image(systemName: "mountain.fill")
-        case .water: return Image(systemName: "water.waves")
-        case .other: return Image(systemName: "questionmark.circle.fill")
+        case .gardenBed: Image(systemName: "leaf.fill")
+        case .raisedBed: Image(systemName: "rectangle.on.rectangle")
+        case .concrete: Image(systemName: "square.fill")
+        case .path: Image(systemName: "square.split.2x2")
+        case .lawn: Image(systemName: "mountain.fill")
+        case .water: Image(systemName: "water.waves")
+        case .other: Image(systemName: "questionmark.circle.fill")
         }
     }
 }
-

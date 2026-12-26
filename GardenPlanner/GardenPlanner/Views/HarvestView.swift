@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Harvest view — yield logs, season-over-season analytics.
@@ -61,7 +61,9 @@ struct HarvestView: View {
                 isPresented: $showHarvestDeleteConfirm
             ) {
                 Button("Delete", role: .destructive) {
-                    for record in pendingHarvestDeletes { modelContext.delete(record) }
+                    for record in pendingHarvestDeletes {
+                        modelContext.delete(record)
+                    }
                     pendingHarvestDeletes = []
                     UINotificationFeedbackGenerator().notificationOccurred(.warning)
                 }
@@ -75,7 +77,7 @@ struct HarvestView: View {
     private var summarySection: some View {
         let totalYield = harvests.reduce(0) { $0 + $1.quantity }
         let totalEntries = harvests.count
-        let uniquePlants = Set(harvests.map { $0.plantName }).count
+        let uniquePlants = Set(harvests.map(\.plantName)).count
 
         return Section("Season Summary") {
             HStack {
@@ -105,17 +107,17 @@ struct HarvestView: View {
     private var seasonAnalyticsSection: some View {
         let topHarvested = topHarvestedPlants()
         if !topHarvested.isEmpty {
-        Section("Top Harvested") {
-            ForEach(Array(topHarvested.enumerated()), id: \.offset) { index, plant in
-                HStack {
-                    Text("\(index + 1). \(plant.name)")
-                    Spacer()
-                    Text("\(plant.total) units")
-                        .foregroundStyle(Color.gardenPrimary)
+            Section("Top Harvested") {
+                ForEach(Array(topHarvested.enumerated()), id: \.offset) { index, plant in
+                    HStack {
+                        Text("\(index + 1). \(plant.name)")
+                        Spacer()
+                        Text("\(plant.total) units")
+                            .foregroundStyle(Color.gardenPrimary)
+                    }
+                    .font(.caption)
                 }
-                .font(.caption)
             }
-        }
         }
     }
 
@@ -178,7 +180,7 @@ struct NewHarvestSheet: View {
                 Section("Harvest Details") {
                     TextField("Plant name (e.g., 'Tomato Celebrity')", text: $plantName)
 
-                    Stepper("Quantity: \(quantity) units", value: $quantity, in: 1...1000)
+                    Stepper("Quantity: \(quantity) units", value: $quantity, in: 1 ... 1000)
 
                     DatePicker("Harvest date", selection: $harvestDate, displayedComponents: [.date])
 
@@ -216,7 +218,6 @@ struct NewHarvestSheet: View {
         dismiss()
     }
 }
-
 
 // G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
 #Preview {

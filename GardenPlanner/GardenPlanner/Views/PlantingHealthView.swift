@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Planting Health — actionable feedback for a garden's plantings:
 ///
@@ -141,16 +141,17 @@ struct PlantingHealthView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(component.isClean ? "\(component.name): OK" : "\(component.name): needs attention — \(component.detail)")
+                .accessibilityLabel(component
+                    .isClean ? "\(component.name): OK" : "\(component.name): needs attention — \(component.detail)")
             }
         }
     }
 
     private func scoreColor(_ score: Int) -> Color {
         switch score {
-        case 85...: return .gardenSuccess
-        case 60..<85: return .gardenCaution
-        default: return .gardenWarning
+        case 85...: .gardenSuccess
+        case 60 ..< 85: .gardenCaution
+        default: .gardenWarning
         }
     }
 
@@ -219,7 +220,7 @@ struct PlantingHealthView: View {
                 Label("No known conflicts.", systemImage: "leaf.fill")
                     .foregroundStyle(.green)
             } else {
-                ForEach(0..<conflicts.count, id: \.self) { index in
+                ForEach(0 ..< conflicts.count, id: \.self) { index in
                     Text("\(conflicts[index].0) · \(conflicts[index].1)")
                 }
             }

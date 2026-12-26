@@ -20,35 +20,35 @@ enum ClimatePhase: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .normal: return "Normal"
-        case .elNino: return "El Niño"
-        case .laNina: return "La Niña"
+        case .normal: "Normal"
+        case .elNino: "El Niño"
+        case .laNina: "La Niña"
         }
     }
 
     var icon: String {
         switch self {
-        case .normal: return "cloud.sun"
-        case .elNino: return "thermometer.sun"
-        case .laNina: return "snowflake"
+        case .normal: "cloud.sun"
+        case .elNino: "thermometer.sun"
+        case .laNina: "snowflake"
         }
     }
 
     /// Days added to the last-spring-frost date (negative = frost earlier).
     var lastFrostShiftDays: Int {
         switch self {
-        case .normal: return 0
-        case .elNino: return -7
-        case .laNina: return 7
+        case .normal: 0
+        case .elNino: -7
+        case .laNina: 7
         }
     }
 
     /// Days added to the first-fall-frost date (negative = frost earlier).
     var firstFrostShiftDays: Int {
         switch self {
-        case .normal: return 0
-        case .elNino: return 7
-        case .laNina: return -7
+        case .normal: 0
+        case .elNino: 7
+        case .laNina: -7
         }
     }
 
@@ -56,9 +56,9 @@ enum ClimatePhase: String, CaseIterable, Identifiable, Codable {
     /// La Niña springs run colder/stormier than average, El Niño springs milder.
     var protectionCushionC: Double {
         switch self {
-        case .normal: return 0
-        case .elNino: return -0.5
-        case .laNina: return 1
+        case .normal: 0
+        case .elNino: -0.5
+        case .laNina: 1
         }
     }
 
@@ -66,11 +66,11 @@ enum ClimatePhase: String, CaseIterable, Identifiable, Codable {
     var summary: String {
         switch self {
         case .normal:
-            return "Planning against your frost dates as they are."
+            "Planning against your frost dates as they are."
         case .elNino:
-            return "Warm, wet winter: spring frost usually arrives ~1 week earlier and fall frost ~1 week later — a longer season, so sow and transplant earlier."
+            "Warm, wet winter: spring frost usually arrives ~1 week earlier and fall frost ~1 week later — a longer season, so sow and transplant earlier."
         case .laNina:
-            return "Cool, stormy spring: frost lingers ~1 week later and arrives ~1 week earlier in fall — a shorter season, so hold tender plants back."
+            "Cool, stormy spring: frost lingers ~1 week later and arrives ~1 week earlier in fall — a shorter season, so hold tender plants back."
         }
     }
 }
@@ -84,30 +84,30 @@ extension FrostTolerance {
     /// Coldest overnight air (°C) this plant tolerates outside unaided.
     var outdoorNightMinC: Double {
         switch self {
-        case .tender: return 10
-        case .lightFrost: return 5
-        case .moderateFrost: return 2
-        case .hardy: return -2
+        case .tender: 10
+        case .lightFrost: 5
+        case .moderateFrost: 2
+        case .hardy: -2
         }
     }
 
     /// Night temperature below which cover / bring-in is needed.
     var protectionNightMinC: Double {
         switch self {
-        case .tender: return 5
-        case .lightFrost: return 1
-        case .moderateFrost: return -1
-        case .hardy: return -4
+        case .tender: 5
+        case .lightFrost: 1
+        case .moderateFrost: -1
+        case .hardy: -4
         }
     }
 
     /// Warmest daytime temperature that makes a hardening-off step worthwhile.
     var hardenOffMinDayC: Double {
         switch self {
-        case .tender: return 12
-        case .lightFrost: return 9
-        case .moderateFrost: return 6
-        case .hardy: return 3
+        case .tender: 12
+        case .lightFrost: 9
+        case .moderateFrost: 6
+        case .hardy: 3
         }
     }
 
@@ -115,50 +115,50 @@ extension FrostTolerance {
     /// seedlings even on a warm day.
     var hardenOffMaxGustKph: Double {
         switch self {
-        case .tender: return 25
-        case .lightFrost: return 35
-        case .moderateFrost: return 45
-        case .hardy: return 60
+        case .tender: 25
+        case .lightFrost: 35
+        case .moderateFrost: 45
+        case .hardy: 60
         }
     }
 
     /// Length of the gradual acclimation window, in days.
     var hardenOffDays: Int {
         switch self {
-        case .tender: return 7
-        case .lightFrost: return 5
-        case .moderateFrost: return 4
-        case .hardy: return 3
+        case .tender: 7
+        case .lightFrost: 5
+        case .moderateFrost: 4
+        case .hardy: 3
         }
     }
 
     /// Consecutive warm days required before transplanting out.
     var transplantWarmDays: Int {
         switch self {
-        case .tender: return 3
-        case .lightFrost: return 2
-        case .moderateFrost: return 2
-        case .hardy: return 1
+        case .tender: 3
+        case .lightFrost: 2
+        case .moderateFrost: 2
+        case .hardy: 1
         }
     }
 
     /// Seedling age (days from sowing) before it can take a full day outside.
     var minSeedlingAgeDays: Int {
         switch self {
-        case .tender: return 28
-        case .lightFrost: return 21
-        case .moderateFrost: return 18
-        case .hardy: return 14
+        case .tender: 28
+        case .lightFrost: 21
+        case .moderateFrost: 18
+        case .hardy: 14
         }
     }
 
     /// Plain-English cold limit, used in reminder copy ("damaged below 5 °C").
     var coldLimitCopy: String {
         switch self {
-        case .tender: return "damaged below \(Int(protectionNightMinC)) °C"
-        case .lightFrost: return "bruised below \(Int(protectionNightMinC)) °C"
-        case .moderateFrost: return "only lightly nipped below \(Int(protectionNightMinC)) °C"
-        case .hardy: return "fine down to \(Int(protectionNightMinC)) °C"
+        case .tender: "damaged below \(Int(protectionNightMinC)) °C"
+        case .lightFrost: "bruised below \(Int(protectionNightMinC)) °C"
+        case .moderateFrost: "only lightly nipped below \(Int(protectionNightMinC)) °C"
+        case .hardy: "fine down to \(Int(protectionNightMinC)) °C"
         }
     }
 }

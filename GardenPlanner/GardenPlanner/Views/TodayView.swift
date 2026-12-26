@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Today — the morning glance: overdue and due-today tasks, frost risk from
@@ -24,6 +24,7 @@ struct TodayView: View {
         guard let garden = selectedGarden else { return [] }
         return TodayService.harvestItems(from: garden.plantInstances ?? [])
     }
+
     private var readyHarvests: [TodayService.HarvestItem] { TodayService.readyNow(harvestItems) }
     private var weekHarvests: [TodayService.HarvestItem] { TodayService.thisWeek(harvestItems) }
     private var recommendations: [GardenHealthService.Recommendation] {
@@ -36,7 +37,9 @@ struct TodayView: View {
                 ContentUnavailableView {
                     Label("Today", systemImage: "sun.max.fill")
                 } description: {
-                    Text("Create a garden and Today will show what needs you — overdue tasks, frost risk, and harvests ready to pick.")
+                    Text(
+                        "Create a garden and Today will show what needs you — overdue tasks, frost risk, and harvests ready to pick."
+                    )
                 } actions: {
                     Button("Create Garden") { showingAddGarden = true }
                         .buttonStyle(.borderedProminent)
@@ -244,17 +247,32 @@ struct TodayView: View {
             NavigationLink {
                 RemindersView()
             } label: {
-                HubRow(systemImage: "bell.badge", title: "Reminders", subtitle: "Sow, harden off, and transplant dates", tint: .indigo)
+                HubRow(
+                    systemImage: "bell.badge",
+                    title: "Reminders",
+                    subtitle: "Sow, harden off, and transplant dates",
+                    tint: .indigo
+                )
             }
             NavigationLink {
                 WateringPlanView()
             } label: {
-                HubRow(systemImage: "drop.fill", title: "Watering Plan", subtitle: "Per-bed verdicts — add urgent beds as tasks", tint: .cyan)
+                HubRow(
+                    systemImage: "drop.fill",
+                    title: "Watering Plan",
+                    subtitle: "Per-bed verdicts — add urgent beds as tasks",
+                    tint: .cyan
+                )
             }
             NavigationLink {
                 TasksView()
             } label: {
-                HubRow(systemImage: "checkmark.circle", title: "All Tasks", subtitle: "Weekly list and common-task library", tint: .green)
+                HubRow(
+                    systemImage: "checkmark.circle",
+                    title: "All Tasks",
+                    subtitle: "Weekly list and common-task library",
+                    tint: .green
+                )
             }
         }
     }

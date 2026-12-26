@@ -66,7 +66,7 @@ struct GardenExport: Codable {
             units: profile.units,
             zones: (garden.surfaceZones ?? []).map(ZoneExport.init(from:)),
             plants: (garden.plantInstances ?? []).map { plant in
-                PlantExport.init(from: plant, zoneIndex: plant.zone.flatMap { z in zoneIDs.firstIndex(of: z.id) })
+                PlantExport(from: plant, zoneIndex: plant.zone.flatMap { z in zoneIDs.firstIndex(of: z.id) })
             }
         )
     }

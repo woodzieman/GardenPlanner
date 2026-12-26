@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Planting calendar computed from profile + variety.
 /// Shows sowing, transplanting, and harvest dates as a timeline.
@@ -40,9 +40,11 @@ struct PlantingCalendarView: View {
         return List {
             // Frost-date basis (custom values win; zone is the fallback)
             Section {
-                Text("Last frost: \(profile?.lastFrostDate ?? "—") · First frost: \(profile?.firstFrostDate ?? "—") · USDA Zone \(profile?.usdaZone ?? "5")")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "Last frost: \(profile?.lastFrostDate ?? "—") · First frost: \(profile?.firstFrostDate ?? "—") · USDA Zone \(profile?.usdaZone ?? "5")"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
             footer: {
                 Text("Dates are computed from your frost dates. Change them in Settings → Edit Profile.")
@@ -175,15 +177,13 @@ struct PlantingCalendarView: View {
         // A small status dot plus the plant's own planting schedule (computed
         // from its variety + the date it was actually planted), so the calendar
         // surfaces the user's real crops instead of the full catalog.
-        let status: Color = {
-            switch plant.status {
-            case .planted, .germinating, .seedling: return .blue
-            case .transplanted, .maturing: return .teal
-            case .harvesting: return .orange
-            case .harvested: return .brown
-            case .dead: return .gray
-            }
-        }()
+        let status: Color = switch plant.status {
+        case .planted, .germinating, .seedling: .blue
+        case .transplanted, .maturing: .teal
+        case .harvesting: .orange
+        case .harvested: .brown
+        case .dead: .gray
+        }
         let name = plant.variety?.name ?? plant.varietyName
 
         return VStack(alignment: .leading, spacing: 3) {

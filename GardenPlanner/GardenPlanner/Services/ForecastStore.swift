@@ -1,6 +1,6 @@
+import CoreLocation
 import Foundation
 import Observation
-import CoreLocation
 
 /// Daily forecast poll + on-device cache.
 ///
@@ -70,7 +70,8 @@ final class ForecastStore {
         guard !trimmed.isEmpty, trimmed.lowercased() != "auto" else { return }
 
         if !force, !isStale, let cachedLocation,
-           cachedLocation.caseInsensitiveCompare(trimmed) == .orderedSame {
+           cachedLocation.caseInsensitiveCompare(trimmed) == .orderedSame
+        {
             return // cache is fresh and belongs to this location
         }
         await refresh(location: location)
@@ -135,7 +136,8 @@ final class ForecastStore {
         }
         // Migrate the pre-§6.3 UserDefaults copy, then remove it from prefs.
         if let data = UserDefaults.standard.data(forKey: Self.legacyDefaultsKey),
-           let blob = try? JSONDecoder().decode(CacheBlob.self, from: data) {
+           let blob = try? JSONDecoder().decode(CacheBlob.self, from: data)
+        {
             UserDefaults.standard.removeObject(forKey: Self.legacyDefaultsKey)
             apply(blob)
             let url = cacheFileURL

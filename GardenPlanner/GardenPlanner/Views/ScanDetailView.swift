@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Re-view a saved scan: its 3D mesh / 2D elevation map, measured area,
 /// grid resolution, and ground orientation — plus the "Make Zone" action
@@ -43,9 +43,11 @@ struct ScanDetailView: View {
     private var gridCols: Int {
         scan.gridCols ?? CloudKitGeometry.legacySquareEdge(heightmap?.count ?? 0)
     }
+
     private var gridRows: Int {
         scan.gridRows ?? CloudKitGeometry.legacySquareEdge(heightmap?.count ?? 0)
     }
+
     private var hasGeometry: Bool {
         (heightmap?.isEmpty == false) && (boundary?.count ?? 0) >= 2
             && gridCols >= 2 && gridRows >= 2
@@ -68,14 +70,20 @@ struct ScanDetailView: View {
                     LabeledContent("Boundary area", value: (garden.profile?.units ?? .metric).areaString(area))
                 }
                 if gridCols >= 2, gridRows >= 2, let cell = scan.gridCellSize {
-                    LabeledContent("Grid", value: "\(gridCols)×\(gridRows) · ~\(String(format: "%.1f", cell * 100)) cm cells")
+                    LabeledContent(
+                        "Grid",
+                        value: "\(gridCols)×\(gridRows) · ~\(String(format: "%.1f", cell * 100)) cm cells"
+                    )
                 } else if gridCols >= 2 {
                     LabeledContent("Grid", value: "\(gridCols)×\(gridRows) (legacy square grid)")
                 }
                 if let orientation = scan.groundOrientation {
                     LabeledContent("Ground tilt", value: String(format: "%.1f°", orientation.tiltDegrees))
                     if let cardinal = orientation.aspectCardinal, let aspect = orientation.aspectDegrees {
-                        LabeledContent("Slope faces", value: "\(cardinal) (\(String(format: "%.0f°", aspect)) from north)")
+                        LabeledContent(
+                            "Slope faces",
+                            value: "\(cardinal) (\(String(format: "%.0f°", aspect)) from north)"
+                        )
                     } else if !orientation.hasNorthReference {
                         Text("No compass alignment — this scan was not north-aligned.")
                             .font(.caption)
@@ -141,9 +149,11 @@ struct ScanDetailView: View {
                         Label("Edit Boundary & Make Zone", systemImage: "pencil.ruler")
                     }
                     .disabled(!canMakeZone)
-                    Text("Creates an editable zone from the scan boundary, sized in real meters. Edit first to trim stray corners before converting.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "Creates an editable zone from the scan boundary, sized in real meters. Edit first to trim stray corners before converting."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
                 if let zoneMessage {
                     Text(zoneMessage).font(.caption).foregroundStyle(.secondary)

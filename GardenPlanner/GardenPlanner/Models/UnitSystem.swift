@@ -14,21 +14,21 @@ extension UnitSystem {
     /// SeasonHistory honored it; garden measurements now follow the profile.)
     func areaString(_ squareMeters: Double) -> String {
         switch self {
-        case .imperial: return String(format: "%.0f ft²", squareMeters * 10.7639)
-        case .metric:   return String(format: "%.1f m²", squareMeters)
+        case .imperial: String(format: "%.0f ft²", squareMeters * 10.7639)
+        case .metric: String(format: "%.1f m²", squareMeters)
         }
     }
 
     /// Format a length for display in the user's unit system.
     func lengthString(_ meters: Double) -> String {
         switch self {
-        case .imperial: return String(format: "%.0f ft", meters * 3.28084)
-        case .metric:   return String(format: "%.0f m", meters)
+        case .imperial: String(format: "%.0f ft", meters * 3.28084)
+        case .metric: String(format: "%.0f m", meters)
         }
     }
 }
 
-struct AppState {
+enum AppState {
     /// True when the CloudKit-enabled ModelContainer failed validation and the
     /// app fell back to local-only storage (GUI #18). Read by the Gardens
     /// banner and Settings → Sync. A pure computed view of the one-time

@@ -1,11 +1,10 @@
-import XCTest
 @testable import GardenPlanner
+import XCTest
 
 /// Weather-driven reminder engine: ENSO shifts, per-plant weather gates,
 /// transplant windows, and the stable keys that keep notifications from
 /// piling up across daily polls.
 final class ReminderEngineTests: XCTestCase {
-
     // MARK: - Helpers
 
     private var calendar: Calendar { .current }
@@ -104,7 +103,7 @@ final class ReminderEngineTests: XCTestCase {
         XCTAssertEqual(normal.totalShiftDays, 0)
 
         let elNino = ReminderContext(today: today, lastFrost: base, firstFrost: firstFrost, phase: .elNino)
-        XCTAssertEqual(elNino.adjustedLastFrost, date(2027, 4, 8))    // spring frost a week early
+        XCTAssertEqual(elNino.adjustedLastFrost, date(2027, 4, 8)) // spring frost a week early
         XCTAssertEqual(elNino.adjustedFirstFrost, date(2027, 10, 22)) // fall frost a week late
         XCTAssertEqual(elNino.totalShiftDays, -7)
 
@@ -129,7 +128,7 @@ final class ReminderEngineTests: XCTestCase {
         XCTAssertEqual(ReminderEngine.sowTarget(for: tomatoes, context: context()), date(2027, 2, 14))
         XCTAssertEqual(
             ReminderEngine.sowTarget(for: tomatoes, context: context(phase: .elNino)),
-            date(2027, 2, 7)   // a week earlier in an El Niño year
+            date(2027, 2, 7) // a week earlier in an El Niño year
         )
         XCTAssertEqual(
             ReminderEngine.sowTarget(for: tomatoes, context: context(phase: .laNina)),
@@ -160,7 +159,7 @@ final class ReminderEngineTests: XCTestCase {
         // Context: last frost Apr 15 2027, first frost Oct 15 2027.
         XCTAssertEqual(
             ReminderEngine.sowTarget(for: garlic, context: context()),
-            date(2027, 9, 15)   // Oct 15 − 30 days, NOT Apr 15 − 30
+            date(2027, 9, 15) // Oct 15 − 30 days, NOT Apr 15 − 30
         )
     }
 
@@ -187,7 +186,7 @@ final class ReminderEngineTests: XCTestCase {
         let ctx = ReminderContext(today: today, lastFrost: date(2027, 4, 15), firstFrost: nil)
         XCTAssertEqual(
             ReminderEngine.sowTarget(for: garlic, context: ctx),
-            date(2027, 3, 16)   // Apr 15 − 30
+            date(2027, 3, 16) // Apr 15 − 30
         )
     }
 
@@ -199,7 +198,7 @@ final class ReminderEngineTests: XCTestCase {
                             plantingType: "Transplant (division)")
         XCTAssertEqual(
             ReminderEngine.sowTarget(for: hosta, context: context()),
-            date(2027, 4, 8)    // Apr 15 − 7
+            date(2027, 4, 8) // Apr 15 − 7
         )
     }
 
@@ -255,9 +254,15 @@ final class ReminderEngineTests: XCTestCase {
     func testHardenOffDayNeedsWarmCalmNightAboveFreezing() {
         let tender = FrostTolerance.tender
         XCTAssertTrue(ReminderEngine.isHardenOffDay(day(0, minC: 6, maxC: 16), tolerance: tender))
-        XCTAssertFalse(ReminderEngine.isHardenOffDay(day(0, minC: 6, maxC: 10), tolerance: tender))      // too cold
-        XCTAssertFalse(ReminderEngine.isHardenOffDay(day(0, minC: 2, maxC: 16), tolerance: tender))      // near-freezing night
-        XCTAssertFalse(ReminderEngine.isHardenOffDay(day(0, minC: 6, maxC: 16, gustKph: 40), tolerance: tender)) // too gusty
+        XCTAssertFalse(ReminderEngine.isHardenOffDay(day(0, minC: 6, maxC: 10), tolerance: tender)) // too cold
+        XCTAssertFalse(ReminderEngine.isHardenOffDay(
+            day(0, minC: 2, maxC: 16),
+            tolerance: tender
+        )) // near-freezing night
+        XCTAssertFalse(ReminderEngine.isHardenOffDay(
+            day(0, minC: 6, maxC: 16, gustKph: 40),
+            tolerance: tender
+        )) // too gusty
         // A hardy crop is fine on that same cold, gusty day.
         XCTAssertTrue(ReminderEngine.isHardenOffDay(day(0, minC: 2, maxC: 16, gustKph: 40), tolerance: .hardy))
     }
@@ -281,7 +286,7 @@ final class ReminderEngineTests: XCTestCase {
 
     func testTransplantWindowNeedsConsecutiveWarmDays() {
         let days = [
-            day(0, minC: 8, maxC: 15),   // too cold
+            day(0, minC: 8, maxC: 15), // too cold
             day(1, minC: 11, maxC: 17),
             day(2, minC: 12, maxC: 18),
             day(3, minC: 11, maxC: 17),
@@ -297,7 +302,7 @@ final class ReminderEngineTests: XCTestCase {
             day(1, minC: 12, maxC: 18),
             day(2, minC: 11, maxC: 17),
             day(3, minC: 9, maxC: 16),
-            day(4, minC: -1, maxC: 8),   // freeze inside the following week
+            day(4, minC: -1, maxC: 8), // freeze inside the following week
             day(5, minC: 10, maxC: 16),
         ]
         XCTAssertNil(ReminderEngine.firstTransplantWindow(in: days, tolerance: .tender))
@@ -306,9 +311,9 @@ final class ReminderEngineTests: XCTestCase {
     }
 
     func testTransplantWindowRespectsEarliestDate() {
-        let days = (0..<6).map { day($0, minC: 12, maxC: 18) }
+        let days = (0 ..< 6).map { day($0, minC: 12, maxC: 18) }
         let window = ReminderEngine.firstTransplantWindow(
-            in: days, tolerance: .tender, earliest: date(2027, 3, 4)  // today + 3
+            in: days, tolerance: .tender, earliest: date(2027, 3, 4) // today + 3
         )
         XCTAssertEqual(window?.id, day(3).id)
     }
@@ -318,8 +323,8 @@ final class ReminderEngineTests: XCTestCase {
     func testFrostRiskDaysUseToleranceAndPhaseCushion() {
         let days = [day(0, minC: 3, maxC: 12), day(1, minC: 7, maxC: 15)]
 
-        XCTAssertEqual(ReminderEngine.frostRiskDays(in: days, tolerance: .tender).count, 1)  // 3 < 5
-        XCTAssertTrue(ReminderEngine.frostRiskDays(in: days, tolerance: .hardy).isEmpty)     // 3 > −4
+        XCTAssertEqual(ReminderEngine.frostRiskDays(in: days, tolerance: .tender).count, 1) // 3 < 5
+        XCTAssertTrue(ReminderEngine.frostRiskDays(in: days, tolerance: .hardy).isEmpty) // 3 > −4
 
         // La Niña adds a degree of caution; El Niño takes a little off.
         let borderline = [day(0, minC: 5, maxC: 12)]
@@ -345,7 +350,7 @@ final class ReminderEngineTests: XCTestCase {
 
     func testSeedlingsGetHardeningOffStepsOnlyOnFeasibleDays() {
         let tomatoes = variety("Tomatoes") // tender → 7-day harden-off window
-        let days = (0..<10).map { day($0, minC: 7, maxC: 17) }  // Mar 1–10, warm and calm
+        let days = (0 ..< 10).map { day($0, minC: 7, maxC: 17) } // Mar 1–10, warm and calm
         let seedling = plant("Tomatoes", variety: tomatoes, status: .seedling, sown: date(2027, 1, 20))
 
         let set = ReminderEngine.reminders(
@@ -361,7 +366,7 @@ final class ReminderEngineTests: XCTestCase {
 
     func testGustyForecastSkipsHardeningOffDays() {
         let tomatoes = variety("Tomatoes")
-        var days = (0..<10).map { day($0, minC: 7, maxC: 17) }
+        var days = (0 ..< 10).map { day($0, minC: 7, maxC: 17) }
         // The window opens Mar 4 (last frost Mar 10 − 6 days), so gales on its
         // first three days must skip those steps entirely.
         days[3] = day(3, minC: 7, maxC: 17, gustKph: 55)
@@ -375,7 +380,7 @@ final class ReminderEngineTests: XCTestCase {
         )
         let hardening = set.reminders.filter { $0.kind == .hardenOff }
         // Mar 4–6 were gales: the first feasible step is Mar 7, "day 4 of 7".
-        XCTAssertEqual(hardening.count, 4)  // Mar 7–10 only
+        XCTAssertEqual(hardening.count, 4) // Mar 7–10 only
         XCTAssertEqual(hardening.first?.date, day(6).date)
         XCTAssertTrue(hardening.first?.title.contains("day 4 of 7") == true)
         XCTAssertTrue(hardening.last?.title.contains("day 7 of 7") == true)
@@ -384,7 +389,7 @@ final class ReminderEngineTests: XCTestCase {
     func testTransplantReminderWaitsForSeedlingAge() {
         let tomatoes = variety("Tomatoes") // tender → 28 days from sowing
         // Warm stretch from Mar 20, but sown Feb 25 → not big enough until Mar 25.
-        let days = (19..<27).map { day($0, minC: 12, maxC: 19) }
+        let days = (19 ..< 27).map { day($0, minC: 12, maxC: 19) }
         let seedling = plant("Tomatoes", variety: tomatoes, status: .seedling, sown: date(2027, 2, 25))
 
         let set = ReminderEngine.reminders(
@@ -393,7 +398,7 @@ final class ReminderEngineTests: XCTestCase {
         )
         let transplant = set.reminders.first { $0.kind == .transplantOutside }
         XCTAssertNotNil(transplant)
-        XCTAssertEqual(transplant?.date, date(2027, 3, 25))   // age gate wins over weather
+        XCTAssertEqual(transplant?.date, date(2027, 3, 25)) // age gate wins over weather
         XCTAssertTrue(transplant?.detail.contains("hold until then") == true)
     }
 
@@ -439,7 +444,7 @@ final class ReminderEngineTests: XCTestCase {
         let set = ReminderEngine.reminders(
             plants: plants, seeds: [], context: context(forecast: [day(1, minC: -6, maxC: 4)])
         )
-        XCTAssertEqual(set.reminders.filter { $0.kind == .frostProtection }.count, 2)
+        XCTAssertEqual(set.reminders.count(where: { $0.kind == .frostProtection }), 2)
     }
 
     func testUnmatchedPlantProducesANoteInsteadOfSilence() {
@@ -488,7 +493,7 @@ final class ReminderEngineTests: XCTestCase {
         ReminderSettings.climatePhase = .laNina
         XCTAssertEqual(ReminderSettings.climatePhase, .laNina)
 
-        ReminderSettings.extraShiftDays = 99   // clamped
+        ReminderSettings.extraShiftDays = 99 // clamped
         XCTAssertEqual(ReminderSettings.extraShiftDays, 30)
         ReminderSettings.extraShiftDays = -99
         XCTAssertEqual(ReminderSettings.extraShiftDays, -30)

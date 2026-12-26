@@ -27,11 +27,23 @@ extension PreservationRecipe {
         ]
         if let blanchFirst { steps.append(blanchFirst) }
         steps.append(contentsOf: extraSteps)
-        steps.append("Arrange in a single layer on trays with air circling every piece — overlapping pieces dry at different rates and the slow ones mold.")
-        steps.append("Set the dehydrator to \(tempF) °F and dry for roughly \(hours), rotating trays halfway through if your unit has uneven airflow.")
+        steps
+            .append(
+                "Arrange in a single layer on trays with air circling every piece — overlapping pieces dry at different rates and the slow ones mold."
+            )
+        steps
+            .append(
+                "Set the dehydrator to \(tempF) °F and dry for roughly \(hours), rotating trays halfway through if your unit has uneven airflow."
+            )
         steps.append("Done when: \(done)")
-        steps.append("Cool the dried food to room temperature before packing — warm food sweats in the jar and that condensation is mold.")
-        steps.append("Pack in airtight jars or vacuum bags with a food-safe desiccant or oxygen absorber, store dark and cool, and shake the jar weekly for the first week to check for moisture.")
+        steps
+            .append(
+                "Cool the dried food to room temperature before packing — warm food sweats in the jar and that condensation is mold."
+            )
+        steps
+            .append(
+                "Pack in airtight jars or vacuum bags with a food-safe desiccant or oxygen absorber, store dark and cool, and shake the jar weekly for the first week to check for moisture."
+            )
 
         return PreservationMethod(
             id: PreservationMethod.makeID(plant: plant, technique: .dehydrating),
@@ -42,7 +54,12 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: shelfLife,
             storage: "Cool, dark, dry. Airtight with an absorber; label with the date and rehydrate or freeze anything that shows condensation.",
-            equipment: ["Dehydrator with an adjustable thermostat", "Trimming knife", "Airtight jars or vacuum bags", "Food-safe desiccant / oxygen absorbers"],
+            equipment: [
+                "Dehydrator with an adjustable thermostat",
+                "Trimming knife",
+                "Airtight jars or vacuum bags",
+                "Food-safe desiccant / oxygen absorbers",
+            ],
             safety: [
                 "Drying is not canning. Dried vegetables are not shelf-stable for years — rehydrate and cook them, or keep them cold.",
                 "Never dry-can raw vegetables in a canner; there is no tested process and it is an unsafe practice.",
@@ -53,6 +70,7 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Curing & dry storage
 
     /// Cure a crop (hardens skin, seals field wounds) then store it dry.
@@ -85,7 +103,12 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: shelfLife,
             storage: "\(storageTemp), \(humidity) humidity, dark and ventilated — mesh, slatted shelves, or a cellar. Never plastic bags.",
-            equipment: ["Shaded, airy curing space", "Mesh or slatted shelving", "A thermometer and hygrometer", "Labels"],
+            equipment: [
+                "Shaded, airy curing space",
+                "Mesh or slatted shelving",
+                "A thermometer and hygrometer",
+                "Labels",
+            ],
             safety: [
                 "Discard anything with rot, soft spots, or an off smell; do not cut around mold on soft vegetables and keep the rest.",
                 "Green or sprouted potatoes contain solanine — trim sprouts and green shreds deeply, and toss any that are soft or heavily greened.",
@@ -96,6 +119,7 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Air-drying (flowers & herbs)
 
     static func airDry(
@@ -116,7 +140,10 @@ extension PreservationRecipe {
         ]
         steps.append(contentsOf: extraSteps)
         steps.append("Keep the drying space dark, warm, dry, and airy. Light fades color; humidity molds it.")
-        steps.append("When fully dry, store in a sealed box or jar with a desiccant, out of direct sun, and handle as little as possible.")
+        steps
+            .append(
+                "When fully dry, store in a sealed box or jar with a desiccant, out of direct sun, and handle as little as possible."
+            )
 
         return PreservationMethod(
             id: PreservationMethod.makeID(plant: plant, technique: .airDrying),
@@ -127,7 +154,12 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: shelfLife,
             storage: "Sealed, dark, dry. Dusting and crushing are what end dried flowers — store them whole.",
-            equipment: ["Twine or hangers for bundles", "A dark, airy, dry space", "Screens or mesh for flat drying", "Sealed storage box"],
+            equipment: [
+                "Twine or hangers for bundles",
+                "A dark, airy, dry space",
+                "Screens or mesh for flat drying",
+                "Sealed storage box",
+            ],
             safety: [
                 "Only dry plant material you're certain is edible or safe to handle — some flowers are toxic and some people are sensitized by contact.",
                 "Anything that smells musty or shows mold was dried too slowly; compost it rather than storing it.",
@@ -137,5 +169,4 @@ extension PreservationRecipe {
             effort: effort
         )
     }
-
 }

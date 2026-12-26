@@ -1,5 +1,5 @@
-import Foundation
 import CoreLocation
+import Foundation
 import MapKit
 
 // MARK: - Geocoding
@@ -45,7 +45,7 @@ extension WeatherService {
             "austin": (30.3, -97.7), "dallas": (32.8, -96.8), "houston": (29.8, -95.4),
             "atlanta": (33.7, -84.4), "miami": (25.8, -80.2), "boston": (42.4, -71.1),
             "minneapolis": (45.0, -93.3), "milwaukee": (43.0, -87.9), "omaha": (41.3, -95.9),
-            "lincoln": (40.8, -96.7)
+            "lincoln": (40.8, -96.7),
         ]
         let lower = key
         for (cityKey, coords) in cityMap where lower.contains(cityKey) {

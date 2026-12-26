@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Pollinators & Blooms (idea #7 from the 2026-12-16 brainstorm).
 ///
@@ -53,7 +53,7 @@ struct BloomSequenceView: View {
     }
 
     private var gapMonths: [Int] {
-        (1...12).filter { !bloomMonths.contains($0) }
+        (1 ... 12).filter { !bloomMonths.contains($0) }
     }
 
     private var friendlyCount: Int {
@@ -67,7 +67,7 @@ struct BloomSequenceView: View {
     var body: some View {
         NavigationStack {
             List {
-                if mode == .garden && gardens.isEmpty {
+                if mode == .garden, gardens.isEmpty {
                     // Old-list #17 (unified actionable empty states): the last
                     // whole-view plain-Text leftover; matches PlanLibrary /
                     // RotationPlanner treatments.
@@ -147,7 +147,7 @@ struct BloomSequenceView: View {
             let currentMonth = Calendar.current.component(.month, from: Date())
 
             HStack(alignment: .bottom, spacing: 6) {
-                ForEach(1...12, id: \.self) { month in
+                ForEach(1 ... 12, id: \.self) { month in
                     let count = chart[month]?.count ?? 0
                     let height = max(4, CGFloat(count) / CGFloat(maxCount) * (chartHeight - 50))
                     VStack(spacing: 4) {
@@ -173,8 +173,8 @@ struct BloomSequenceView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(monthFullNames[month - 1])")
                     .accessibilityValue(count > 0
-                                        ? "\(count) variet\(count == 1 ? "y" : "ies") in bloom"
-                                        : "no bloom data")
+                        ? "\(count) variet\(count == 1 ? "y" : "ies") in bloom"
+                        : "no bloom data")
                     .accessibilityHint(month == currentMonth ? "Current month" : "")
                 }
             }
@@ -185,7 +185,7 @@ struct BloomSequenceView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
 
-            ForEach(1...12, id: \.self) { month in
+            ForEach(1 ... 12, id: \.self) { month in
                 if let blooming = chart[month], !blooming.isEmpty {
                     DisclosureGroup {
                         ForEach(blooming) { variety in
@@ -210,7 +210,7 @@ struct BloomSequenceView: View {
         }
     }
 
-    private func barColor(count: Int, month: Int) -> Color {
+    private func barColor(count: Int, month _: Int) -> Color {
         if count == 0 { return Color.gray.opacity(0.15) }
         if count >= maxCount { return .green }
         return .green.opacity(0.55)

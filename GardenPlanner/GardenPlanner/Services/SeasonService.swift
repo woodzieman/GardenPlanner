@@ -8,7 +8,6 @@ import SwiftData
 /// helpers use only value types + UUIDs, so this stays CloudKit-sync-safe.
 
 enum SeasonService {
-
     // MARK: - Season snapshot (read-only aggregation)
 
     /// Aggregated, read-only view of one season.
@@ -72,7 +71,7 @@ enum SeasonService {
 
         var restoredCount = 0
         for source in season.gardens where source.id != target.id {
-            for zone in (source.surfaceZones ?? []) where !existingZoneOrigins.contains(zone.id) {
+            for zone in source.surfaceZones ?? [] where !existingZoneOrigins.contains(zone.id) {
                 let copy = SurfaceZone(
                     name: zone.name,
                     surfaceType: zone.surfaceType,
@@ -90,7 +89,7 @@ enum SeasonService {
                 zoneCopyByID[zone.id] = copy
                 restoredCount += 1
             }
-            for plant in (source.plantInstances ?? []) where !existingPlantOrigins.contains(plant.id) {
+            for plant in source.plantInstances ?? [] where !existingPlantOrigins.contains(plant.id) {
                 let copy = PlantInstance(
                     varietyName: plant.varietyName,
                     quantity: plant.quantity,
@@ -127,10 +126,10 @@ enum SeasonService {
         let existingPlantOrigins = Set((target.plantInstances ?? []).compactMap(\.restoredFromGardenID))
         var count = 0
         for source in season.gardens where source.id != target.id {
-            for zone in (source.surfaceZones ?? []) where !existingZoneOrigins.contains(zone.id) {
+            for zone in source.surfaceZones ?? [] where !existingZoneOrigins.contains(zone.id) {
                 count += 1
             }
-            for plant in (source.plantInstances ?? []) where !existingPlantOrigins.contains(plant.id) {
+            for plant in source.plantInstances ?? [] where !existingPlantOrigins.contains(plant.id) {
                 count += 1
             }
         }

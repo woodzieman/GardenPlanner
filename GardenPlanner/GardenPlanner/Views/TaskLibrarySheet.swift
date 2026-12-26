@@ -1,8 +1,9 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 // MARK: - Common task picker
+
 //
 // The sheet behind the Tasks toolbar's "Browse Tasks" button. It presents
 // `TaskLibrary`'s 50 curated jobs, grouped into category chips and filterable
@@ -105,7 +106,8 @@ struct TaskLibrarySheet: View {
                     }
                     ForEach(visibleCategories) { category in
                         chip(label: category.label, icon: category.icon,
-                             isSelected: selectedCategory == category) {
+                             isSelected: selectedCategory == category)
+                        {
                             selectedCategory = selectedCategory == category ? nil : category
                         }
                     }
@@ -118,7 +120,8 @@ struct TaskLibrarySheet: View {
     }
 
     private func chip(label: String, icon: String, isSelected: Bool,
-                      action: @escaping () -> Void) -> some View {
+                      action: @escaping () -> Void) -> some View
+    {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: icon)
@@ -190,9 +193,11 @@ struct TaskLibrarySheet: View {
 
     private var footer: some View {
         Section {
-            Text("\(TaskLibrary.all.count) common jobs across \(TaskCategory.allCases.count) categories. Adding one creates a normal task you can complete, reschedule, or delete.")
-                .font(Font.gardenCaption)
-                .foregroundStyle(.secondary)
+            Text(
+                "\(TaskLibrary.all.count) common jobs across \(TaskCategory.allCases.count) categories. Adding one creates a normal task you can complete, reschedule, or delete."
+            )
+            .font(Font.gardenCaption)
+            .foregroundStyle(.secondary)
         }
     }
 

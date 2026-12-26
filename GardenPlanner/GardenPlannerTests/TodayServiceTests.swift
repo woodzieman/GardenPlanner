@@ -1,12 +1,11 @@
-import XCTest
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 /// Today dashboard core: task buckets, frost from the cached outlook, and
 /// harvest readiness — all with an injected `now` so the tests are
 /// deterministic regardless of when they run.
 final class TodayServiceTests: XCTestCase {
-
     private let calendar: Calendar = {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "America/Chicago") ?? .current
@@ -63,7 +62,12 @@ final class TodayServiceTests: XCTestCase {
     }
 
     func testFrostAlertsNextThreeDaysOnly() {
-        let days = [forecastDay(0, minC: -2), forecastDay(1, minC: 3), forecastDay(2, minC: 10), forecastDay(3, minC: -5)]
+        let days = [
+            forecastDay(0, minC: -2),
+            forecastDay(1, minC: 3),
+            forecastDay(2, minC: 10),
+            forecastDay(3, minC: -5),
+        ]
         let alerts = TodayService.frostAlerts(from: days, now: now, calendar: calendar)
         XCTAssertEqual(alerts.count, 2)
         XCTAssertEqual(alerts[0].severity, .warning)
@@ -71,14 +75,17 @@ final class TodayServiceTests: XCTestCase {
     }
 
     func testFrostAlertsMildWeekIsEmpty() {
-        let days = (0..<7).map { forecastDay($0, minC: 8) }
+        let days = (0 ..< 7).map { forecastDay($0, minC: 8) }
         XCTAssertTrue(TodayService.frostAlerts(from: days, now: now, calendar: calendar).isEmpty)
     }
 
     func testFrostAlertsThresholdIsStrict() {
         // 4 °C exactly is not a risk (matches WateringThresholds); 3.9 °C is.
         XCTAssertTrue(TodayService.frostAlerts(from: [forecastDay(0, minC: 4.0)], now: now, calendar: calendar).isEmpty)
-        XCTAssertEqual(TodayService.frostAlerts(from: [forecastDay(0, minC: 3.9)], now: now, calendar: calendar).count, 1)
+        XCTAssertEqual(
+            TodayService.frostAlerts(from: [forecastDay(0, minC: 3.9)], now: now, calendar: calendar).count,
+            1
+        )
     }
 
     // MARK: - Harvest readiness
@@ -140,7 +147,11 @@ final class TodayServiceTests: XCTestCase {
         let candidate = TaskItem(title: "Water Bed A", dueDate: day(0), isManual: true)
         let other = TaskItem(title: "Water Bed B", dueDate: day(0), isManual: true)
         XCTAssertEqual(
-            WateringPlanService.newWateringTasks(existing: [existing], candidates: [candidate, other], calendar: calendar).map(\.title),
+            WateringPlanService.newWateringTasks(
+                existing: [existing],
+                candidates: [candidate, other],
+                calendar: calendar
+            ).map(\.title),
             ["Water Bed B"]
         )
     }

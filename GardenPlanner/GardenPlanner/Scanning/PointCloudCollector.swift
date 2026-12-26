@@ -1,8 +1,8 @@
+import ARKit
+import CoreVideo
 import Foundation
 import os
-import ARKit
 import simd
-import CoreVideo
 
 // MARK: - Capture gate
 
@@ -117,7 +117,7 @@ final class CaptureFrameThrottle: @unchecked Sendable {
 final class CoalescingFrameSlot: @unchecked Sendable {
     private let lock = NSLock()
     private var pending: [SIMD3<Float>]?
-    private var pendingCameraDistance: Float? = nil
+    private var pendingCameraDistance: Float?
 
     func replace(with points: [SIMD3<Float>], cameraDistance: Float? = nil) {
         lock.lock()
@@ -202,11 +202,11 @@ actor PointCloudCollector {
     static let defaultLivePreviewInterval: TimeInterval = 1.0
     /// The provisional mesh uses a bounded, evenly strided sample. The final
     /// drain and persisted scan still use the complete accumulator.
-    static let maxLivePreviewPoints = 20_000
+    static let maxLivePreviewPoints = 20000
 
     private(set) var points: [SIMD3<Float>] = []
     private(set) var isFull = false
-    private(set) var currentCameraDistance: Float? = nil
+    private(set) var currentCameraDistance: Float?
 
     private let maxPoints: Int
     private let publishInterval: TimeInterval
@@ -227,7 +227,8 @@ actor PointCloudCollector {
          publishInterval: TimeInterval = PointCloudCollector.defaultPublishInterval,
          voxelCellSize: Float = 0,
          gate: CaptureGate? = nil,
-         livePreviewInterval: TimeInterval = PointCloudCollector.defaultLivePreviewInterval) {
+         livePreviewInterval: TimeInterval = PointCloudCollector.defaultLivePreviewInterval)
+    {
         self.maxPoints = maxPoints
         self.publishInterval = publishInterval
         self.livePreviewInterval = livePreviewInterval
@@ -432,7 +433,7 @@ enum DepthUnprojection {
             ? max(1, Int((Double(points.count) / Double(medianSampleLimit)).rounded(.up))) : 1
         let distances = Swift.stride(from: 0, to: points.count, by: step)
             .map { simd_distance(points[$0], camera) }
-            .filter { $0.isFinite }
+            .filter(\.isFinite)
             .sorted()
         guard !distances.isEmpty else { return nil }
         return distances[distances.count / 2]
@@ -454,7 +455,8 @@ enum DepthUnprojection {
     static func worldPoints(depthMap: CVPixelBuffer,
                             projectionMatrix: simd_float4x4,
                             cameraTransform: simd_float4x4,
-                            confidenceMap: CVPixelBuffer? = nil) -> [SIMD3<Float>] {
+                            confidenceMap: CVPixelBuffer? = nil) -> [SIMD3<Float>]
+    {
         // Depth is 32-bit float meters; fail loudly (empty batch) on a format
         // change rather than reading garbage. 'fdep' is what ARKit scene
         // depth delivers; 'L00f' is the bare 32-bit-float layout the unit
@@ -493,7 +495,8 @@ enum DepthUnprojection {
         var confidencePtr: UnsafeMutablePointer<UInt8>?
         var confidenceRowBytes = 0
         if let confidenceMap, CVPixelBufferGetPixelFormatType(confidenceMap) == kCVPixelFormatType_OneComponent8,
-           CVPixelBufferLockBaseAddress(confidenceMap, .readOnly) == kCVReturnSuccess {
+           CVPixelBufferLockBaseAddress(confidenceMap, .readOnly) == kCVReturnSuccess
+        {
             defer { CVPixelBufferUnlockBaseAddress(confidenceMap, .readOnly) }
             confidencePtr = CVPixelBufferGetBaseAddress(confidenceMap)?.assumingMemoryBound(to: UInt8.self)
             confidenceRowBytes = CVPixelBufferGetBytesPerRow(confidenceMap)
@@ -606,7 +609,8 @@ final class LiDARSessionForwarder: NSObject, ARSessionDelegate {
     weak var chainedDelegate: ARSessionDelegate?
 
     init(onFrame: @escaping @Sendable (ARFrame) -> Void,
-         onFailure: (@Sendable (Error) -> Void)? = nil) {
+         onFailure: (@Sendable (Error) -> Void)? = nil)
+    {
         self.onFrame = onFrame
         self.onFailure = onFailure
         super.init()

@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Design system tokens for the app.
 /// Consistent colors, typography, and spacing across all views.
@@ -43,6 +43,7 @@ extension Font {
     static let gardenCaption = Font.system(.caption, design: .rounded)
     static let gardenCaption2 = Font.system(.caption2, design: .rounded)
 }
+
 // MARK: - Safety helper
 
 extension Array {
@@ -60,7 +61,7 @@ extension Color {
         let cleaned = hexString.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         let scanned = Scanner(string: cleaned)
         scanned.scanHexInt64(&value)
-        if scanned.currentIndex == cleaned.endIndex && cleaned.count == 6 {
+        if scanned.currentIndex == cleaned.endIndex, cleaned.count == 6 {
             let r = Double((value >> 16) & 0xFF) / 255
             let g = Double((value >> 8) & 0xFF) / 255
             let b = Double(value & 0xFF) / 255
@@ -193,8 +194,10 @@ struct StorageDegradedBanner: View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .accessibilityHidden(true)
-            Text("Storage is unavailable — changes made now won't be saved. Restart the app, and free up device storage or reinstall if this persists.")
-                .font(.caption)
+            Text(
+                "Storage is unavailable — changes made now won't be saved. Restart the app, and free up device storage or reinstall if this persists."
+            )
+            .font(.caption)
             Spacer()
         }
         .padding(.horizontal)
@@ -249,18 +252,18 @@ enum PreviewData {
         garden.surfaceZones = [bed, path]
 
         let tomatoes = PlantInstance(varietyName: "Tomatoes", quantity: 4,
-                                     plantedDate: Date().addingTimeInterval(-40 * 86_400),
+                                     plantedDate: Date().addingTimeInterval(-40 * 86400),
                                      x: 1, y: 1)
         tomatoes.zone = bed
         tomatoes.garden = garden
         let beans = PlantInstance(varietyName: "Bush Bean", quantity: 6,
-                                  plantedDate: Date().addingTimeInterval(-20 * 86_400),
+                                  plantedDate: Date().addingTimeInterval(-20 * 86400),
                                   x: 3, y: 0.5)
         beans.zone = bed
         beans.garden = garden
         // Deliberately misplaced: low light on a walkway → warning badge.
         let lettuce = PlantInstance(varietyName: "Lettuce", quantity: 8,
-                                    plantedDate: Date().addingTimeInterval(-10 * 86_400),
+                                    plantedDate: Date().addingTimeInterval(-10 * 86400),
                                     x: 5.5, y: 3)
         lettuce.zone = path
         lettuce.garden = garden
@@ -271,7 +274,7 @@ enum PreviewData {
 
         let task = TaskItem(title: "Start tomatoes indoors", isManual: true)
         context.insert(task)
-        context.insert(JournalEntry(date: Date().addingTimeInterval(-5 * 86_400),
+        context.insert(JournalEntry(date: Date().addingTimeInterval(-5 * 86400),
                                     note: "Transplanted the beans — they look happy.",
                                     plantName: "Bush Bean"))
         context.insert(HarvestRecord(plantName: "Tomatoes", quantity: 12))
@@ -322,8 +325,10 @@ struct PlantDatabaseDegradedBanner: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Plant database unavailable — showing demo varieties. Reinstall or update the app to restore the full list.")
-                    .font(.caption)
+                Text(
+                    "Plant database unavailable — showing demo varieties. Reinstall or update the app to restore the full list."
+                )
+                .font(.caption)
                 if let reloadResult {
                     Text(reloadResult)
                         .font(.caption2)

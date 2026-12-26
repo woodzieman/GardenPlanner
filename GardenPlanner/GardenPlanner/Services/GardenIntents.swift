@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 
 // MARK: - Siri / Shortcuts across the whole app
+
 //
 // The seed-tray voice actions live in `SeedTrayIntents.swift`; this file
 // deepens voice control everywhere else:
@@ -58,8 +59,8 @@ enum GardenIntentService {
         }
 
         let open = tasks.filter { !$0.completed }
-        let overdue = open.filter { $0.dueDate < today }.count
-        let dueToday = open.filter { $0.dueDate >= today && $0.dueDate < tomorrow }.count
+        let overdue = open.count(where: { $0.dueDate < today })
+        let dueToday = open.count(where: { $0.dueDate >= today && $0.dueDate < tomorrow })
         if overdue > 0 || dueToday > 0 {
             lines.append("Tasks — \(overdue) overdue, \(dueToday) due today.")
         } else {
@@ -69,7 +70,10 @@ enum GardenIntentService {
         if !trays.isEmpty {
             let sown = trays.reduce(0) { $0 + $1.sownCount }
             let ready = trays.reduce(0) { $0 + $1.readyCount }
-            lines.append("Seed trays — \(trays.count), \(sown) cell\(sown == 1 ? "" : "s") sown, \(ready) ready to transplant.")
+            lines
+                .append(
+                    "Seed trays — \(trays.count), \(sown) cell\(sown == 1 ? "" : "s") sown, \(ready) ready to transplant."
+                )
         }
 
         return lines.joined(separator: " ")
@@ -173,7 +177,9 @@ enum GardenIntentService {
     // MARK: Harvest + journal
 
     @discardableResult
-    static func logHarvest(plantName: String, quantity: Int, notes: String? = nil, context: ModelContext) throws -> HarvestRecord {
+    static func logHarvest(plantName: String, quantity: Int, notes: String? = nil,
+                           context: ModelContext) throws -> HarvestRecord
+    {
         let plant = plantName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !plant.isEmpty else {
             throw SeedTrayIntentError(message: "What did you harvest?")
@@ -238,18 +244,18 @@ struct GardenEntity: AppEntity {
 
 struct GardenEntityQuery: EntityQuery {
     func entities(for identifiers: [UUID]) async throws -> [GardenEntity] {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         return GardenIntentService.gardenEntities(context: context)
             .filter { identifiers.contains($0.id) }
     }
 
     func suggestedEntities() async throws -> [GardenEntity] {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         return GardenIntentService.gardenEntities(context: context)
     }
 
     func entities(matching string: String) async throws -> [GardenEntity] {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         return GardenIntentService.gardenEntities(context: context)
             .filter { $0.name.localizedCaseInsensitiveContains(string) }
     }
@@ -259,10 +265,11 @@ struct GardenEntityQuery: EntityQuery {
 
 struct GardenStatusIntent: AppIntent {
     static let title: LocalizedStringResource = "Garden Status"
-    static let description = IntentDescription("Summarize your gardens, tasks, and seed trays — for example, “How's my garden?”")
+    static let description =
+        IntentDescription("Summarize your gardens, tasks, and seed trays — for example, “How's my garden?”")
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         let summary = GardenIntentService.statusSummary(context: context)
         // Interpolated literal, not a bare String variable: `dialog:` takes
         // an IntentDialog, and this matches the pattern every other intent
@@ -273,10 +280,13 @@ struct GardenStatusIntent: AppIntent {
 
 struct SeedTrayStatusIntent: AppIntent {
     static let title: LocalizedStringResource = "Seed Tray Status"
-    static let description = IntentDescription("Summarize every seed tray — sown, germinated, and ready to transplant — for example, “How are my seed trays?”")
+    static let description =
+        IntentDescription(
+            "Summarize every seed tray — sown, germinated, and ready to transplant — for example, “How are my seed trays?”"
+        )
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         let summary = GardenIntentService.trayStatusSummary(context: context)
         return .result(dialog: "\(summary)")
     }
@@ -286,12 +296,16 @@ struct SeedTrayStatusIntent: AppIntent {
 
 struct AddGardenTaskIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Garden Task"
-    static let description = IntentDescription("Add a to-do task — for example, “Remind me to water the tomatoes tomorrow.”")
+    static let description =
+        IntentDescription("Add a to-do task — for example, “Remind me to water the tomatoes tomorrow.”")
 
     @Parameter(title: "Task", description: "What needs doing, for example “Water the tomatoes”.")
     var taskTitle: String
 
-    @Parameter(title: "Due date", description: "When it's due — “tomorrow”, “next Friday”, or a specific date. Defaults to today.")
+    @Parameter(
+        title: "Due date",
+        description: "When it's due — “tomorrow”, “next Friday”, or a specific date. Defaults to today."
+    )
     var dueDate: Date?
 
     static var parameterSummary: some ParameterSummary {
@@ -299,7 +313,7 @@ struct AddGardenTaskIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         let task = try GardenIntentService.addTask(title: taskTitle, dueDate: dueDate, context: context)
         let when = task.dueDate.formatted(date: .abbreviated, time: .omitted)
         return .result(dialog: "Added “\(task.title)”, due \(when).")
@@ -308,7 +322,10 @@ struct AddGardenTaskIntent: AppIntent {
 
 struct CompleteGardenTaskIntent: AppIntent {
     static let title: LocalizedStringResource = "Complete Garden Task"
-    static let description = IntentDescription("Mark a task done — for example, “Mark water the tomatoes done.” Matches loosely, so “water tomatoes” finds “Water the tomatoes”.")
+    static let description =
+        IntentDescription(
+            "Mark a task done — for example, “Mark water the tomatoes done.” Matches loosely, so “water tomatoes” finds “Water the tomatoes”."
+        )
 
     @Parameter(title: "Task", description: "The task to complete, for example “Water the tomatoes”.")
     var taskTitle: String
@@ -318,7 +335,7 @@ struct CompleteGardenTaskIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         let outcome = try GardenIntentService.completeTask(matching: taskTitle, context: context)
         if outcome.wasAlreadyComplete {
             return .result(dialog: "“\(outcome.task.title)” is already marked done.")
@@ -329,7 +346,8 @@ struct CompleteGardenTaskIntent: AppIntent {
 
 struct LogHarvestIntent: AppIntent {
     static let title: LocalizedStringResource = "Log Harvest"
-    static let description = IntentDescription("Record something you harvested — for example, “I harvested 3 pounds of basil.”")
+    static let description =
+        IntentDescription("Record something you harvested — for example, “I harvested 3 pounds of basil.”")
 
     @Parameter(title: "Plant", description: "What you harvested, for example Basil.")
     var plantName: String
@@ -345,15 +363,21 @@ struct LogHarvestIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
-        let record = try GardenIntentService.logHarvest(plantName: plantName, quantity: quantity, notes: notes, context: context)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
+        let record = try GardenIntentService.logHarvest(
+            plantName: plantName,
+            quantity: quantity,
+            notes: notes,
+            context: context
+        )
         return .result(dialog: "Logged \(record.quantity) × \(record.plantName).")
     }
 }
 
 struct AddJournalEntryIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Journal Entry"
-    static let description = IntentDescription("Write a journal note — for example, “Add a journal note: the tomatoes set fruit today.”")
+    static let description =
+        IntentDescription("Write a journal note — for example, “Add a journal note: the tomatoes set fruit today.”")
 
     @Parameter(title: "Note", description: "What happened in the garden.")
     var note: String
@@ -366,7 +390,7 @@ struct AddJournalEntryIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         let entry = try GardenIntentService.addJournalEntry(note: note, plantName: plantName, context: context)
         return .result(dialog: "Journal entry added: “\(entry.note)”.")
     }
@@ -376,7 +400,8 @@ struct AddJournalEntryIntent: AppIntent {
 
 struct OpenSeedTrayIntent: AppIntent {
     static let title: LocalizedStringResource = "Open Seed Tray"
-    static let description = IntentDescription("Open a seed tray in Garden Planner — for example, “Open my Bench 1 tray.”")
+    static let description =
+        IntentDescription("Open a seed tray in Garden Planner — for example, “Open my Bench 1 tray.”")
     static let openAppWhenRun: Bool = true
 
     @Parameter(title: "Tray", description: "The tray to open.")
@@ -403,6 +428,7 @@ struct OpenGardenIntent: AppIntent {
 }
 
 // MARK: - Suggested phrases (Shortcuts / Siri discovery)
+
 //
 // The app's single AppShortcutsProvider: the metadata processor allows at
 // most one per target, so the seed-tray phrases (sow / mark / create tray)

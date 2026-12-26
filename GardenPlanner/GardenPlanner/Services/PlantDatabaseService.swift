@@ -73,7 +73,8 @@ final class PlantDatabaseService {
         // decoding, and reading it as raw JSON is what lets a single row fail
         // on its own.
         guard let root = try? JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any],
-              let rows = root["varieties"] as? [[String: Any]] else {
+              let rows = root["varieties"] as? [[String: Any]]
+        else {
             NSLog("GardenPlanner: plants.json has no \"varieties\" array — using demo data")
             Self.isDegraded = true
             _cachedVarieties = demoVarieties
@@ -90,7 +91,7 @@ final class PlantDatabaseService {
                 continue
             }
             do {
-                varieties.append(try decoder.decode(Variety.self, from: data))
+                try varieties.append(decoder.decode(Variety.self, from: data))
             } catch {
                 // Name the crop and the reason, so the next bad row is a
                 // one-line fix instead of a hunt.
@@ -105,7 +106,9 @@ final class PlantDatabaseService {
         Self.isDegraded = varieties.isEmpty
         _skippedVarietyNames = skipped
         if !skipped.isEmpty {
-            NSLog("GardenPlanner: loaded \(varieties.count)/\(rows.count) varieties; skipped \(skipped.count): \(skipped.prefix(8).joined(separator: ", "))")
+            NSLog(
+                "GardenPlanner: loaded \(varieties.count)/\(rows.count) varieties; skipped \(skipped.count): \(skipped.prefix(8).joined(separator: ", "))"
+            )
         }
 
         guard !varieties.isEmpty else {
@@ -153,7 +156,8 @@ final class PlantDatabaseService {
     /// Get companion-compatible varieties for a given variety name
     /// (case-insensitive; callers pass user-typed names).
     func companionVarieties(named name: String) -> [Variety] {
-        guard let target = loadVarietiesSync().first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else {
+        guard let target = loadVarietiesSync().first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })
+        else {
             return []
         }
         let antagonists = Set(target.antagonists.map { $0.lowercased() })
@@ -374,7 +378,7 @@ final class PlantDatabaseService {
                 sfgPerSquare: 16,
                 matureHeight: 30,
                 matureWidth: 10
-            )
+            ),
         ]
     }
 }
@@ -386,8 +390,8 @@ struct VarietyListWrapper: Codable {
     let source: String
 
     enum CodingKeys: String, CodingKey {
-        case varieties = "varieties"
-        case version = "version"
-        case source = "source"
+        case varieties
+        case version
+        case source
     }
 }

@@ -1,9 +1,8 @@
-import XCTest
 @testable import GardenPlanner
+import XCTest
 
 /// Export/import round trips: zone membership (audit §4.1) and legacy v1 compatibility.
 final class GardenExportTests: XCTestCase {
-
     /// A garden exercising the tricky cases: three zones (only two plantable),
     /// a plant in the *last* zone (the case v1 flattened), and a zone-less plant.
     private func sampleGarden() -> Garden {
@@ -16,10 +15,10 @@ final class GardenExportTests: XCTestCase {
         garden.surfaceZones = [bed, path, raised]
 
         let tomato = PlantInstance(varietyName: "Tomatoes", quantity: 3)
-        tomato.zone = raised   // index 2 — the case v1 flattened to the first zone
+        tomato.zone = raised // index 2 — the case v1 flattened to the first zone
         let basil = PlantInstance(varietyName: "Basil", quantity: 2)
-        basil.zone = bed       // index 0
-        let loose = PlantInstance(varietyName: "Dandelion", quantity: 1)  // no zone
+        basil.zone = bed // index 0
+        let loose = PlantInstance(varietyName: "Dandelion", quantity: 1) // no zone
         garden.plantInstances = [tomato, basil, loose]
         return garden
     }
@@ -49,8 +48,8 @@ final class GardenExportTests: XCTestCase {
         let tomato = try XCTUnwrap(export.plants.first { $0.varietyName == "Tomatoes" })
         let basil = try XCTUnwrap(export.plants.first { $0.varietyName == "Basil" })
         let loose = try XCTUnwrap(export.plants.first { $0.varietyName == "Dandelion" })
-        XCTAssertEqual(tomato.zoneIndex, 2)  // Raised Bed
-        XCTAssertEqual(basil.zoneIndex, 0)   // Garden Bed
+        XCTAssertEqual(tomato.zoneIndex, 2) // Raised Bed
+        XCTAssertEqual(basil.zoneIndex, 0) // Garden Bed
         XCTAssertNil(loose.zoneIndex)
 
         // Re-import preserves zone membership instead of flattening (audit §4.1).

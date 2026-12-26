@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 
 // MARK: - Siri / Shortcuts for seed starting
+
 //
 // Voice dictation in the app needs no code — every TextField (variety names,
 // locations, notes) already takes dictation from the keyboard mic. What
@@ -31,15 +32,14 @@ struct SeedTrayIntentError: LocalizedError {
 // MARK: - Service (pure-ish: takes a context, no AppIntents runtime)
 
 enum SeedTrayIntentService {
-
     struct SowOutcome: Equatable {
         let sown: Int
-        let skipped: Int  // cells in range that were already sown
+        let skipped: Int // cells in range that were already sown
     }
 
     struct MarkOutcome: Equatable {
         let updated: Int
-        let skipped: Int  // empty cells in range (nothing to mark)
+        let skipped: Int // empty cells in range (nothing to mark)
     }
 
     /// Fetch a tray by ID, or throw a spoken-friendly error.
@@ -60,8 +60,8 @@ enum SeedTrayIntentService {
         guard upperBound >= 1 else { return nil }
         let lo = min(max(1, first), upperBound)
         let hi = min(max(1, last), upperBound)
-        let range = min(lo, hi)...max(lo, hi)
-        return (range.lowerBound - 1)...(range.upperBound - 1)
+        let range = min(lo, hi) ... max(lo, hi)
+        return (range.lowerBound - 1) ... (range.upperBound - 1)
     }
 
     /// Sow every *empty* cell in the column (and optional row) range.
@@ -84,11 +84,13 @@ enum SeedTrayIntentService {
         guard let columns = normalizedRange(first: firstColumn, last: lastColumn, upperBound: tray.columnCount) else {
             throw SeedTrayIntentError(message: "Those columns are outside this tray.")
         }
-        let rows: ClosedRange<Int>
-        if let firstRow, let lastRow {
-            rows = normalizedRange(first: firstRow, last: lastRow, upperBound: tray.rowCount) ?? 0...max(0, tray.rowCount - 1)
+        let rows: ClosedRange<Int> = if let firstRow, let lastRow {
+            normalizedRange(first: firstRow, last: lastRow, upperBound: tray.rowCount) ?? 0 ... max(
+                0,
+                tray.rowCount - 1
+            )
         } else {
-            rows = 0...max(0, tray.rowCount - 1)
+            0 ... max(0, tray.rowCount - 1)
         }
 
         let inRange = tray.sortedCells.filter { columns.contains($0.column) && rows.contains($0.row) }
@@ -135,11 +137,13 @@ enum SeedTrayIntentService {
         guard let columns = normalizedRange(first: firstColumn, last: lastColumn, upperBound: tray.columnCount) else {
             throw SeedTrayIntentError(message: "Those columns are outside this tray.")
         }
-        let rows: ClosedRange<Int>
-        if let firstRow, let lastRow {
-            rows = normalizedRange(first: firstRow, last: lastRow, upperBound: tray.rowCount) ?? 0...max(0, tray.rowCount - 1)
+        let rows: ClosedRange<Int> = if let firstRow, let lastRow {
+            normalizedRange(first: firstRow, last: lastRow, upperBound: tray.rowCount) ?? 0 ... max(
+                0,
+                tray.rowCount - 1
+            )
         } else {
-            rows = 0...max(0, tray.rowCount - 1)
+            0 ... max(0, tray.rowCount - 1)
         }
 
         let inRange = tray.sortedCells.filter { columns.contains($0.column) && rows.contains($0.row) }
@@ -196,11 +200,13 @@ enum SeedTrayIntentService {
             ?? types.first { $0.name.lowercased().contains(query) }
         guard let resolved else {
             let options = types.map(\.name).joined(separator: ", ")
-            throw SeedTrayIntentError(message: "I don't have a tray type called \(typeName). Available types: \(options).")
+            throw SeedTrayIntentError(
+                message: "I don't have a tray type called \(typeName). Available types: \(options)."
+            )
         }
         let displayName = name?.trimmingCharacters(in: .whitespaces) ?? ""
         let existingCount = (try? context.fetch(FetchDescriptor<SeedTray>()))?
-            .filter { $0.type?.id == resolved.id }.count ?? 0
+            .count(where: { $0.type?.id == resolved.id }) ?? 0
         let tray = SeedTray.make(
             from: resolved,
             name: displayName.isEmpty ? "\(resolved.name) #\(existingCount + 1)" : displayName,
@@ -242,20 +248,23 @@ struct SeedTrayEntity: AppEntity {
 
 struct SeedTrayEntityQuery: EntityQuery {
     func entities(for identifiers: [UUID]) async throws -> [SeedTrayEntity] {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         return SeedTrayIntentService.trayEntities(context: context)
             .filter { identifiers.contains($0.id) }
     }
 
     func suggestedEntities() async throws -> [SeedTrayEntity] {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         return SeedTrayIntentService.trayEntities(context: context)
     }
 
     func entities(matching string: String) async throws -> [SeedTrayEntity] {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         return SeedTrayIntentService.trayEntities(context: context)
-            .filter { $0.name.localizedCaseInsensitiveContains(string) || $0.typeName.localizedCaseInsensitiveContains(string) }
+            .filter {
+                $0.name.localizedCaseInsensitiveContains(string) || $0.typeName
+                    .localizedCaseInsensitiveContains(string)
+            }
     }
 }
 
@@ -281,12 +290,12 @@ enum SeedCellStatusIntent: String, AppEnum {
 
     var cellStatus: SeedCellStatus {
         switch self {
-        case .sown: return .sown
-        case .germinated: return .germinated
-        case .seedling: return .seedling
-        case .readyToTransplant: return .readyToTransplant
-        case .transplanted: return .transplanted
-        case .failed: return .failed
+        case .sown: .sown
+        case .germinated: .germinated
+        case .seedling: .seedling
+        case .readyToTransplant: .readyToTransplant
+        case .transplanted: .transplanted
+        case .failed: .failed
         }
     }
 }
@@ -295,7 +304,10 @@ enum SeedCellStatusIntent: String, AppEnum {
 
 struct SowSeedCellsIntent: AppIntent {
     static let title: LocalizedStringResource = "Start Seeds in Tray"
-    static let description = IntentDescription("Sow a range of columns (and optional rows) in a seed tray — for example, the first two columns of a 9 × 9 tray with tomatoes. Only empty cells are sown; existing sowings are left alone.")
+    static let description =
+        IntentDescription(
+            "Sow a range of columns (and optional rows) in a seed tray — for example, the first two columns of a 9 × 9 tray with tomatoes. Only empty cells are sown; existing sowings are left alone."
+        )
 
     @Parameter(title: "Tray", description: "The seed tray to sow in.")
     var tray: SeedTrayEntity
@@ -309,7 +321,10 @@ struct SowSeedCellsIntent: AppIntent {
     @Parameter(title: "Last column", description: "Last column to sow, counting from 1 at the left.")
     var lastColumn: Int
 
-    @Parameter(title: "First row", description: "Optional first row (counting from 1 at the top). Leave unset to sow every row.")
+    @Parameter(
+        title: "First row",
+        description: "Optional first row (counting from 1 at the top). Leave unset to sow every row."
+    )
     var firstRow: Int?
 
     @Parameter(title: "Last row", description: "Optional last row. Leave unset to sow every row.")
@@ -323,7 +338,7 @@ struct SowSeedCellsIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         let outcome = try SeedTrayIntentService.sowCells(
             trayID: tray.id, varietyName: varietyName,
             firstColumn: firstColumn, lastColumn: lastColumn,
@@ -331,15 +346,22 @@ struct SowSeedCellsIntent: AppIntent {
             seedsPerCell: seedsPerCell, context: context
         )
         if outcome.sown == 0 {
-            return .result(dialog: "No empty cells in columns \(firstColumn) to \(lastColumn) of \(tray.name) — nothing was changed.")
+            return .result(
+                dialog: "No empty cells in columns \(firstColumn) to \(lastColumn) of \(tray.name) — nothing was changed."
+            )
         }
-        return .result(dialog: "Started \(varietyName) in columns \(firstColumn) to \(lastColumn) of \(tray.name) — \(outcome.sown) cell\(outcome.sown == 1 ? "" : "s") sown\(outcome.skipped > 0 ? ", \(outcome.skipped) already-sown cell\(outcome.skipped == 1 ? "" : "s") left alone" : "").")
+        return .result(
+            dialog: "Started \(varietyName) in columns \(firstColumn) to \(lastColumn) of \(tray.name) — \(outcome.sown) cell\(outcome.sown == 1 ? "" : "s") sown\(outcome.skipped > 0 ? ", \(outcome.skipped) already-sown cell\(outcome.skipped == 1 ? "" : "s") left alone" : "")."
+        )
     }
 }
 
 struct MarkSeedCellsIntent: AppIntent {
     static let title: LocalizedStringResource = "Update Seed Tray Cells"
-    static let description = IntentDescription("Move a range of cells in a seed tray to a new status — for example, mark columns 1 to 2 as germinated, or the whole tray as ready to transplant.")
+    static let description =
+        IntentDescription(
+            "Move a range of cells in a seed tray to a new status — for example, mark columns 1 to 2 as germinated, or the whole tray as ready to transplant."
+        )
 
     @Parameter(title: "Tray", description: "The seed tray to update.")
     var tray: SeedTrayEntity
@@ -364,21 +386,29 @@ struct MarkSeedCellsIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
         let outcome = try SeedTrayIntentService.markCells(
             trayID: tray.id, status: status.cellStatus,
             firstColumn: firstColumn, lastColumn: lastColumn,
             firstRow: firstRow, lastRow: lastRow, context: context
         )
-        return .result(dialog: "Updated \(outcome.updated) cell\(outcome.updated == 1 ? "" : "s") in \(tray.name) to \(status.cellStatus.label).\(outcome.skipped > 0 ? " \(outcome.skipped) empty cell\(outcome.skipped == 1 ? "" : "s") skipped." : "")")
+        return .result(
+            dialog: "Updated \(outcome.updated) cell\(outcome.updated == 1 ? "" : "s") in \(tray.name) to \(status.cellStatus.label).\(outcome.skipped > 0 ? " \(outcome.skipped) empty cell\(outcome.skipped == 1 ? "" : "s") skipped." : "")"
+        )
     }
 }
 
 struct CreateSeedTrayIntent: AppIntent {
     static let title: LocalizedStringResource = "New Seed Tray"
-    static let description = IntentDescription("Create a new seed tray from one of your tray types — for example, a new 9 × 9 tray on the south windowsill.")
+    static let description =
+        IntentDescription(
+            "Create a new seed tray from one of your tray types — for example, a new 9 × 9 tray on the south windowsill."
+        )
 
-    @Parameter(title: "Tray type", description: "The tray type to use, for example “2′ × 2′ · 4 × 4” or “1′ × 1′ · 9 × 9”.")
+    @Parameter(
+        title: "Tray type",
+        description: "The tray type to use, for example “2′ × 2′ · 4 × 4” or “1′ × 1′ · 9 × 9”."
+    )
     var typeName: String
 
     @Parameter(title: "Name", description: "Optional name for this tray.")
@@ -392,13 +422,19 @@ struct CreateSeedTrayIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let context = ModelContext(await GardenPlannerApp.modelContainer)
-        let tray = try SeedTrayIntentService.createTray(typeName: typeName, name: name, location: location, context: context)
+        let context = await ModelContext(GardenPlannerApp.modelContainer)
+        let tray = try SeedTrayIntentService.createTray(
+            typeName: typeName,
+            name: name,
+            location: location,
+            context: context
+        )
         return .result(dialog: "New tray created: \(tray.name), \(tray.totalCells) empty cells.")
     }
 }
 
 // MARK: - Suggested phrases (Shortcuts / Siri discovery)
+
 //
 // The App Intents metadata processor allows at most ONE
 // `AppShortcutsProvider` per target (a second one is a halting error),

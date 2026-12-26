@@ -2,6 +2,7 @@ import Foundation
 import Observation
 
 // MARK: - Deep links (Siri intents + Spotlight)
+
 //
 // App Intents that want to *show* something (open a tray, open a garden)
 // run with `openAppWhenRun = true`. They park the destination here; the
@@ -18,11 +19,13 @@ enum DeepLinkTarget: Equatable {
     /// into a target. Returns nil for anything this app didn't index.
     static func parse(_ identifier: String) -> DeepLinkTarget? {
         if identifier.hasPrefix("seedtray-"),
-           let id = UUID(uuidString: String(identifier.dropFirst("seedtray-".count))) {
+           let id = UUID(uuidString: String(identifier.dropFirst("seedtray-".count)))
+        {
             return .seedTray(id)
         }
         if identifier.hasPrefix("garden-"),
-           let id = UUID(uuidString: String(identifier.dropFirst("garden-".count))) {
+           let id = UUID(uuidString: String(identifier.dropFirst("garden-".count)))
+        {
             return .garden(id)
         }
         return nil
@@ -46,11 +49,11 @@ final class DeepLinkRouter {
 
     func route(_ target: DeepLinkTarget) {
         switch target {
-        case .seedTray(let id):
+        case let .seedTray(id):
             pendingTab = "seeds"
             pendingTrayID = id
             pendingGardenID = nil
-        case .garden(let id):
+        case let .garden(id):
             pendingTab = "garden"
             pendingGardenID = id
             pendingTrayID = nil

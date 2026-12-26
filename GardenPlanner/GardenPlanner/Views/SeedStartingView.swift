@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Seed Starting tab — the bench, not the bed.
@@ -33,10 +33,10 @@ struct SeedStartingView: View {
 
     private var filteredTrays: [SeedTray] {
         switch filter {
-        case .all: return trays
-        case .active: return trays.filter { $0.sownCount > 0 && $0.status != .done }
-        case .ready: return trays.filter { $0.status == .ready }
-        case .empty: return trays.filter { $0.status == .empty }
+        case .all: trays
+        case .active: trays.filter { $0.sownCount > 0 && $0.status != .done }
+        case .ready: trays.filter { $0.status == .ready }
+        case .empty: trays.filter { $0.status == .empty }
         }
     }
 
@@ -51,7 +51,9 @@ struct SeedStartingView: View {
                 ContentUnavailableView {
                     Label("No seed trays yet", systemImage: "square.grid.3x3")
                 } description: {
-                    Text("Add a tray to track every cell — your 2′ × 2′ 4 × 4 and 1′ × 1′ 9 × 9 trays are already set up as types.")
+                    Text(
+                        "Add a tray to track every cell — your 2′ × 2′ 4 × 4 and 1′ × 1′ 9 × 9 trays are already set up as types."
+                    )
                 } actions: {
                     Button("Add a Tray") { showingNewTray = true }
                         .buttonStyle(.borderedProminent)
@@ -94,7 +96,9 @@ struct SeedStartingView: View {
             isPresented: $showDeleteConfirm
         ) {
             Button("Delete", role: .destructive) {
-                for tray in pendingTrayDeletes { modelContext.delete(tray) }
+                for tray in pendingTrayDeletes {
+                    modelContext.delete(tray)
+                }
                 pendingTrayDeletes = []
                 UINotificationFeedbackGenerator().notificationOccurred(.warning)
             }
@@ -141,7 +145,7 @@ struct SeedStartingView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text("\(trays.filter { $0.type?.id == type.id }.count) in use")
+                        Text("\(trays.count(where: { $0.type?.id == type.id })) in use")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         if type.isBuiltIn {
@@ -258,7 +262,8 @@ struct SeedStartingView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             ProgressView(value: tray.progress)
-            Text("\(tray.sownCount) of \(tray.totalCells) cells sown" + (tray.readyCount > 0 ? " · \(tray.readyCount) ready" : ""))
+            Text("\(tray.sownCount) of \(tray.totalCells) cells sown" +
+                (tray.readyCount > 0 ? " · \(tray.readyCount) ready" : ""))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -268,11 +273,11 @@ struct SeedStartingView: View {
 
     private func statusTint(_ status: SeedTrayStatus) -> Color {
         switch status {
-        case .empty: return .secondary
-        case .sown: return Color.gardenWarning
-        case .growing: return Color.gardenPrimary
-        case .ready: return Color.gardenSuccess
-        case .done: return Color.gardenInfo
+        case .empty: .secondary
+        case .sown: Color.gardenWarning
+        case .growing: Color.gardenPrimary
+        case .ready: Color.gardenSuccess
+        case .done: Color.gardenInfo
         }
     }
 }

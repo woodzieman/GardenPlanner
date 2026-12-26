@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 
 // MARK: - Common task library
+
 //
 // A curated, one-tap catalog of the jobs a garden actually needs. The Tasks
 // screen only ever accepted hand-typed titles, so the seasonal work that
@@ -51,43 +52,42 @@ enum TaskCategory: String, CaseIterable, Identifiable, Hashable {
 
     var label: String {
         switch self {
-        case .springPrep:   return "Spring Prep"
-        case .sowing:       return "Sowing & Transplanting"
-        case .watering:     return "Watering & Feeding"
-        case .weeding:      return "Weeding & Mulch"
-        case .pests:        return "Pests & Disease"
-        case .pruning:      return "Pruning & Training"
-        case .harvest:      return "Harvest & Storage"
-        case .endOfSeason:  return "End of Season"
-        case .equipment:    return "Tools & Structures"
-        case .planning:     return "Planning & Records"
+        case .springPrep: "Spring Prep"
+        case .sowing: "Sowing & Transplanting"
+        case .watering: "Watering & Feeding"
+        case .weeding: "Weeding & Mulch"
+        case .pests: "Pests & Disease"
+        case .pruning: "Pruning & Training"
+        case .harvest: "Harvest & Storage"
+        case .endOfSeason: "End of Season"
+        case .equipment: "Tools & Structures"
+        case .planning: "Planning & Records"
         }
     }
 
     var icon: String {
         switch self {
-        case .springPrep:   return "leaf.fill"
-        case .sowing:       return "seedling.fill"
-        case .watering:     return "drop.fill"
-        case .weeding:      return "trash"
-        case .pests:        return "ladybug.fill"
-        case .pruning:      return "scissors"
-        case .harvest:      return "basket"
-        case .endOfSeason:  return "snowflake"
-        case .equipment:    return "wrench"
-        case .planning:     return "book.fill"
+        case .springPrep: "leaf.fill"
+        case .sowing: "seedling.fill"
+        case .watering: "drop.fill"
+        case .weeding: "trash"
+        case .pests: "ladybug.fill"
+        case .pruning: "scissors"
+        case .harvest: "basket"
+        case .endOfSeason: "snowflake"
+        case .equipment: "wrench"
+        case .planning: "book.fill"
         }
     }
 }
 
 enum TaskLibrary {
-
     /// The full catalog: 50 tasks, 5 per category, in the order the picker
     /// shows them. Sorted by `suggestedOffsetDays` within each category so
     /// "do this now" surfaces above "do this next month".
     static let all: [TaskTemplate] = [
-
         // MARK: Spring Prep
+
         TaskTemplate(id: "test-soil-ph", title: "Test soil pH",
                      category: .springPrep, icon: "testtube.2", suggestedOffsetDays: 0,
                      detail: "A $20 kit or your county extension says whether to add lime or sulfur before planting."),
@@ -105,6 +105,7 @@ enum TaskLibrary {
                      detail: "Hostas, daylilies, and mint flower less every year the clump grows. Split every 3–4."),
 
         // MARK: Sowing & Transplanting
+
         TaskTemplate(id: "direct-sow-cool-season", title: "Direct-sow cool-season crops",
                      category: .sowing, icon: "leaf", suggestedOffsetDays: 0,
                      detail: "Peas, spinach, carrots, and radishes shrug off light frost — sow as soon as soil is workable."),
@@ -122,6 +123,7 @@ enum TaskLibrary {
                      detail: "A small pinch every 10–14 days keeps harvests coming instead of one glut and a gap."),
 
         // MARK: Watering & Feeding
+
         TaskTemplate(id: "deep-water-less-often", title: "Water deeply, less often",
                      category: .watering, icon: "drop.triangle", suggestedOffsetDays: 0,
                      detail: "One slow soak drives roots deeper than a daily sprinkle. Check 6 in down before watering again."),
@@ -139,6 +141,7 @@ enum TaskLibrary {
                      detail: "Pots dry out in hours in wind and full sun. Lift the pot to feel weight, not guess."),
 
         // MARK: Weeding & Mulch
+
         TaskTemplate(id: "hoe-when-weeds-tiny", title: "Hoe when weeds are tiny",
                      category: .weeding, icon: "trash", suggestedOffsetDays: 0,
                      detail: "Weeds drop more seed in a week than you notice. Shallow hoeing on a warm day is cheapest."),
@@ -156,6 +159,7 @@ enum TaskLibrary {
                      detail: "Wood chips stay walkable and keep mud down; renew the top inch each season."),
 
         // MARK: Pests & Disease
+
         TaskTemplate(id: "scout-leaf-undersides", title: "Scout leaf undersides",
                      category: .pests, icon: "magnifyingglass", suggestedOffsetDays: 0,
                      detail: "Aphids, mites, and whitefly hide underneath. Check a handful of plants weekly before they spread."),
@@ -173,6 +177,7 @@ enum TaskLibrary {
                      detail: "Sink shallow dishes of beer or lay damp boards in shady corners and check them at dusk."),
 
         // MARK: Pruning & Training
+
         TaskTemplate(id: "pinch-tomato-suckers", title: "Pinch tomato suckers",
                      category: .pruning, icon: "scissors", suggestedOffsetDays: 3,
                      detail: "Snap off the shoot between main stem and branch while it's soft; keeps energy in fruit."),
@@ -190,6 +195,7 @@ enum TaskLibrary {
                      detail: "Remove water sprouts and crossing limbs while the tree is still growing to open the canopy."),
 
         // MARK: Harvest & Storage
+
         TaskTemplate(id: "harvest-before-frost", title: "Harvest tomatoes before frost",
                      category: .harvest, icon: "snowflake", suggestedOffsetDays: 14,
                      detail: "Green tomatoes ripen fine indoors at 65–70 °F. A frost ends the season outright."),
@@ -207,6 +213,7 @@ enum TaskLibrary {
                      detail: "Layer carrots, beets, and squash in damp sand or peat at 32–40 °F; check for soft spots monthly."),
 
         // MARK: End of Season
+
         TaskTemplate(id: "pull-spent-annuals", title: "Pull spent annuals",
                      category: .endOfSeason, icon: "trash", suggestedOffsetDays: 14,
                      detail: "Cut vines at the base and get them off beds before disease overwinters in the debris."),
@@ -224,6 +231,7 @@ enum TaskLibrary {
                      detail: "Dig dahlias and cannas after a light frost, cure dry, and store vermiculite-pack in a frost-free spot."),
 
         // MARK: Tools & Structures
+
         TaskTemplate(id: "repair-row-cover", title: "Repair hoops and row cover",
                      category: .equipment, icon: "shield", suggestedOffsetDays: 21,
                      detail: "Patch tears and bend new hoops in so a spring gust doesn't take the whole frame."),
@@ -241,6 +249,7 @@ enum TaskLibrary {
                      detail: "Write what's where before memory fades; a $2 plaque saves a season of guessing."),
 
         // MARK: Planning & Records
+
         TaskTemplate(id: "review-last-season", title: "Review last season's notes",
                      category: .planning, icon: "book.fill", suggestedOffsetDays: 0,
                      detail: "Read your journal before you plan. The failures you wrote down are the cheapest fixes available."),
@@ -305,7 +314,8 @@ enum TaskLibrary {
     /// 11 pm still reads as "due tomorrow" rather than 23 hours from now.
     static func suggestedDueDate(for template: TaskTemplate,
                                  from reference: Date = .now,
-                                 calendar: Calendar = .current) -> Date {
+                                 calendar: Calendar = .current) -> Date
+    {
         let start = calendar.startOfDay(for: reference)
         return calendar.date(byAdding: .day, value: template.suggestedOffsetDays, to: start) ?? start
     }
@@ -314,13 +324,14 @@ enum TaskLibrary {
     /// "Due in 5 days", then an absolute date past a fortnight out.
     static func dueLabel(for template: TaskTemplate,
                          from reference: Date = .now,
-                         calendar: Calendar = .current) -> String {
+                         calendar: Calendar = .current) -> String
+    {
         let days = template.suggestedOffsetDays
         switch days {
-        case ..<0:  return "Overdue"
-        case 0:     return "Due today"
-        case 1:     return "Due tomorrow"
-        case 2...14: return "Due in \(days) days"
+        case ..<0: return "Overdue"
+        case 0: return "Due today"
+        case 1: return "Due tomorrow"
+        case 2 ... 14: return "Due in \(days) days"
         default:
             // Interpolation can't span lines in a plain string literal, so the
             // date is formatted first and interpolated second.

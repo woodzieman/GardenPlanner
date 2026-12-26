@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Rotation Planner (idea #6 from the 2026-12-16 brainstorm) — the UI for
 /// `RotationPlannerService`. Shows what each bed grew this season and suggests
@@ -37,7 +37,7 @@ struct RotationPlannerView: View {
                         }
                     }
 
-                    if selectedGarden != nil && selectedGardenID == nil {
+                    if selectedGarden != nil, selectedGardenID == nil {
                         Text("Pick a garden to plan its rotation.")
                             .foregroundStyle(.secondary)
                     } else if selectedGarden != nil {
@@ -54,9 +54,11 @@ struct RotationPlannerView: View {
 
                         if !plans.isEmpty {
                             Section {
-                                Text("The classic cycle: legumes fix nitrogen → heavy feeders (brassicas, greens) spend it → fruiting crops (tomato, corn, squash) are hungriest → roots & alliums clean up light. Repeat.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                Text(
+                                    "The classic cycle: legumes fix nitrogen → heavy feeders (brassicas, greens) spend it → fruiting crops (tomato, corn, squash) are hungriest → roots & alliums clean up light. Repeat."
+                                )
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -90,11 +92,11 @@ struct RotationPlannerView: View {
 
     private func cycleIcon(_ group: RotationGroup) -> String {
         switch group {
-        case .legumes: return "leaf.circle.fill"
-        case .heavyGreens: return "fork.knife"
-        case .fruiting: return "carrot.fill"
-        case .rootsAlliums: return "circle.grid.2x1.fill"
-        case .none: return "tree.fill"
+        case .legumes: "leaf.circle.fill"
+        case .heavyGreens: "fork.knife"
+        case .fruiting: "carrot.fill"
+        case .rootsAlliums: "circle.grid.2x1.fill"
+        case .none: "tree.fill"
         }
     }
 

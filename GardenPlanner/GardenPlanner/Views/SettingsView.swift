@@ -1,7 +1,7 @@
-import SwiftUI
-import SwiftData
-import CloudKit
 import ARKit
+import CloudKit
+import SwiftData
+import SwiftUI
 import UIKit
 
 /// Settings view — profile management, garden management, sync, about.
@@ -98,7 +98,7 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    Stepper(value: $frostShiftDays, in: -21...21) {
+                    Stepper(value: $frostShiftDays, in: -21 ... 21) {
                         HStack {
                             Text("Frost date adjustment")
                             Spacer()
@@ -112,7 +112,9 @@ struct SettingsView: View {
                 } header: {
                     Text("Garden Reminders")
                 } footer: {
-                    Text("El Niño / La Niña shift the frost dates that sowing, hardening-off, transplant, and frost-protection reminders are built from. Full list, per-plant weather gates, and snooze controls live on Track → Reminders.")
+                    Text(
+                        "El Niño / La Niña shift the frost dates that sowing, hardening-off, transplant, and frost-protection reminders are built from. Full list, per-plant weather gates, and snooze controls live on Track → Reminders."
+                    )
                 }
                 .onChange(of: climatePhase) { _, newValue in
                     ReminderSettings.climatePhase = newValue
@@ -156,8 +158,8 @@ struct SettingsView: View {
                         VStack(alignment: .leading) {
                             Text(cloudAvailable ? "Synced to iCloud" : "iCloud sync off")
                             Text(cloudAvailable
-                                 ? "All gardens, plants, zones, scans, tasks, journal, and harvests sync automatically between devices."
-                                 : "Turn on iCloud for this app in Settings to sync between devices.")
+                                ? "All gardens, plants, zones, scans, tasks, journal, and harvests sync automatically between devices."
+                                : "Turn on iCloud for this app in Settings to sync between devices.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -168,9 +170,12 @@ struct SettingsView: View {
                     // fell back to local-only storage" — both are user-visible.
                     if AppState.cloudKitSyncDegraded {
                         VStack(alignment: .leading, spacing: 6) {
-                            Label("The sync engine fell back to local-only storage (CloudKit schema issue). Your data is safe on this device and will sync once this is fixed.", systemImage: "exclamationmark.triangle.fill")
-                                .font(.caption)
-                                .foregroundStyle(.orange)
+                            Label(
+                                "The sync engine fell back to local-only storage (CloudKit schema issue). Your data is safe on this device and will sync once this is fixed.",
+                                systemImage: "exclamationmark.triangle.fill"
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.orange)
                             // G-12: retry path — re-run the container validation
                             // without relaunching; the Gardens-tab banner has
                             // the same action.
@@ -216,9 +221,12 @@ struct SettingsView: View {
                         // user-visible (audit §5.2), not hidden behind a
                         // DEBUG-only print.
                         if plantDatabaseDegraded {
-                            Label("The bundled plant database didn't load — showing a small demo set. Reinstall the app or contact support if this persists.", systemImage: "exclamationmark.triangle.fill")
-                                .font(.caption)
-                                .foregroundStyle(.orange)
+                            Label(
+                                "The bundled plant database didn't load — showing a small demo set. Reinstall the app or contact support if this persists.",
+                                systemImage: "exclamationmark.triangle.fill"
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.orange)
                         }
                     }
 
@@ -322,11 +330,10 @@ struct SettingsView: View {
     }
 
     /// Delete every instance of a model type.
-    private func deleteAll<M: PersistentModel>(_ type: M.Type) {
+    private func deleteAll<M: PersistentModel>(_: M.Type) {
         guard let all = try? modelContext.fetch(FetchDescriptor<M>()) else { return }
         for item in all {
             modelContext.delete(item)
         }
     }
 }
-

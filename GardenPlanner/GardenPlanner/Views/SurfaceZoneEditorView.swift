@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Editor for a single surface zone.
@@ -38,7 +38,7 @@ struct SurfaceZoneEditorView: View {
         NavigationStack {
             Form {
                 Section("Zone Details") {
-                    if isEditing, let zone = zone {
+                    if isEditing, let zone {
                         // Edit mode — bind directly to model
                         TextField("Zone name (optional)", text: Binding(
                             get: { zone.name ?? "" },
@@ -66,7 +66,7 @@ struct SurfaceZoneEditorView: View {
                 }
 
                 Section("Environment") {
-                    if isEditing, let zone = zone {
+                    if isEditing, let zone {
                         // Edit mode — bind directly to model
                         lightSliderBinding(Binding(
                             get: { zone.lightLevel },
@@ -133,7 +133,7 @@ struct SurfaceZoneEditorView: View {
                 }
 
                 Section("Notes") {
-                    if isEditing, let zone = zone {
+                    if isEditing, let zone {
                         // Edit mode — bind directly to model
                         TextField("Any notes about this zone?", text: Binding(
                             get: { zone.notes },
@@ -188,7 +188,7 @@ struct SurfaceZoneEditorView: View {
                 .font(.caption)
                 .accessibilityLabel("Light level: \(Int(value.wrappedValue)) percent")
 
-            Slider(value: value, in: 0...100, step: 5) {
+            Slider(value: value, in: 0 ... 100, step: 5) {
                 Text("Light")
             } minimumValueLabel: {
                 Text("Shade")
@@ -205,16 +205,16 @@ struct SurfaceZoneEditorView: View {
         Text(lightLevelDescription(level))
             .font(.caption)
             .foregroundStyle(level < 30 ? .blue :
-                             level > 70 ? .orange : .secondary)
+                level > 70 ? .orange : .secondary)
     }
 
     private func lightLevelDescription(_ level: Double) -> String {
         switch level {
-        case 0...25: return "🌑 Shade"
-        case 26...50: return "🌤 Partial Shade"
-        case 51...75: return "☀️ Partial Sun"
-        case 76...100: return "☀️ Full Sun"
-        default: return "—"
+        case 0 ... 25: "🌑 Shade"
+        case 26 ... 50: "🌤 Partial Shade"
+        case 51 ... 75: "☀️ Partial Sun"
+        case 76 ... 100: "☀️ Full Sun"
+        default: "—"
         }
     }
 }

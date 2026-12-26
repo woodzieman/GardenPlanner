@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Tasks view — derived from calendar + manual tasks.
@@ -85,15 +85,15 @@ struct TasksView: View {
         // `isOverdue` is the single definition (also used by the tab badge).
         let overdue = tasks.filter(\.isOverdue)
         if !overdue.isEmpty {
-        Section("Overdue") {
-            ForEach(overdue) { task in
-                TaskRow(task: task)
-                    .listRowSeparator(.hidden)
+            Section("Overdue") {
+                ForEach(overdue) { task in
+                    TaskRow(task: task)
+                        .listRowSeparator(.hidden)
+                }
+                .onDelete { indexSet in
+                    deleteTasks(at: indexSet)
+                }
             }
-            .onDelete { indexSet in
-                deleteTasks(at: indexSet)
-            }
-        }
         }
     }
 
@@ -102,15 +102,15 @@ struct TasksView: View {
         let today = ensureToday()
         let todayTasks = tasks.filter { Calendar.current.isDate($0.dueDate, inSameDayAs: today) && !$0.completed }
         if !todayTasks.isEmpty {
-        Section("Today") {
-            ForEach(todayTasks) { task in
-                TaskRow(task: task)
-                    .listRowSeparator(.hidden)
+            Section("Today") {
+                ForEach(todayTasks) { task in
+                    TaskRow(task: task)
+                        .listRowSeparator(.hidden)
+                }
+                .onDelete { indexSet in
+                    deleteTasks(at: indexSet)
+                }
             }
-            .onDelete { indexSet in
-                deleteTasks(at: indexSet)
-            }
-        }
         }
     }
 
@@ -119,15 +119,15 @@ struct TasksView: View {
         let today = ensureToday()
         let future = tasks.filter { $0.dueDate > today && !$0.completed }
         if !future.isEmpty {
-        Section("Upcoming") {
-            ForEach(future) { task in
-                TaskRow(task: task)
-                    .listRowSeparator(.hidden)
+            Section("Upcoming") {
+                ForEach(future) { task in
+                    TaskRow(task: task)
+                        .listRowSeparator(.hidden)
+                }
+                .onDelete { indexSet in
+                    deleteTasks(at: indexSet)
+                }
             }
-            .onDelete { indexSet in
-                deleteTasks(at: indexSet)
-            }
-        }
         }
     }
 
@@ -135,7 +135,7 @@ struct TasksView: View {
     // un-complete them (audit §4.6). They now live in a collapsible section.
     @ViewBuilder
     private var completedSection: some View {
-        let done = tasks.filter { $0.completed }
+        let done = tasks.filter(\.completed)
         if !done.isEmpty {
             Section("Completed") {
                 if showCompleted {
@@ -152,7 +152,10 @@ struct TasksView: View {
                             withAnimation { showCompleted = true }
                         }
                     } label: {
-                        Label("Show \(done.count) completed task\(done.count == 1 ? "" : "s")", systemImage: "checkmark.circle")
+                        Label(
+                            "Show \(done.count) completed task\(done.count == 1 ? "" : "s")",
+                            systemImage: "checkmark.circle"
+                        )
                     }
                 }
             }
@@ -212,7 +215,8 @@ struct TaskRow: View {
                 Image(systemName: task.completed ? "checkmark.circle.fill" : "circle")
                     .accessibilityLabel(task.completed ? "Task completed" : "Task not completed")
                     .accessibilityValue(task.completed ? "Completed" : "Not completed")
-                    .foregroundStyle(task.completed ? .green : (Calendar.current.startOfDay(for: task.dueDate) < today ? .red : .gray))
+                    .foregroundStyle(task
+                        .completed ? .green : (Calendar.current.startOfDay(for: task.dueDate) < today ? .red : .gray))
             }
             .buttonStyle(.plain)
             .accessibilityHint(task.completed ? "Mark task as not completed" : "Mark task as completed")
@@ -297,7 +301,6 @@ struct NewTaskSheet: View {
         dismiss()
     }
 }
-
 
 // G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
 #Preview {

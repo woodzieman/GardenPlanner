@@ -116,7 +116,8 @@ class Scan: Identifiable {
         let rows: Int
         if geo.cols >= 2, geo.rows >= 2,
            heights.count % geo.cols == 0,
-           heights.count / geo.cols == geo.rows {
+           heights.count / geo.cols == geo.rows
+        {
             cols = geo.cols
             rows = geo.rows
         } else {
@@ -149,7 +150,7 @@ class Scan: Identifiable {
 
 // MARK: - CloudKit geometry encoding (helper)
 
-internal enum CloudKitGeometry {
+enum CloudKitGeometry {
     /// Magic marker + version of the compact binary geometry format
     /// (mesh-detail feature, 2026-12-17). Layout — every multi-byte value
     /// little-endian, assembled byte-by-byte on read so endianness never
@@ -220,7 +221,8 @@ internal enum CloudKitGeometry {
         let resolvedRows = rows ?? legacySquareEdge(heightmap.count)
         guard resolvedCols > 0, resolvedRows > 0,
               heightmap.count % resolvedCols == 0,
-              heightmap.count / resolvedCols == resolvedRows else {
+              heightmap.count / resolvedCols == resolvedRows
+        else {
             throw GeometryError.gridSizeMismatch
         }
         let validBoundary = boundary.allSatisfy {
@@ -297,14 +299,18 @@ internal enum CloudKitGeometry {
         func readUInt32() -> UInt32? {
             guard off + 4 <= bytes.count else { return nil }
             var v: UInt32 = 0
-            for i in 0..<4 { v |= UInt32(bytes[off + i]) << (8 * i) }
+            for i in 0 ..< 4 {
+                v |= UInt32(bytes[off + i]) << (8 * i)
+            }
             off += 4
             return v
         }
         func readDouble() -> Double? {
             guard off + 8 <= bytes.count else { return nil }
             var bits: UInt64 = 0
-            for i in 0..<8 { bits |= UInt64(bytes[off + i]) << (8 * i) }
+            for i in 0 ..< 8 {
+                bits |= UInt64(bytes[off + i]) << (8 * i)
+            }
             off += 8
             return Double(bitPattern: bits)
         }
@@ -312,7 +318,7 @@ internal enum CloudKitGeometry {
             guard count >= 0, count <= (bytes.count - off) / 4 else { return nil }
             var result: [Float] = []
             result.reserveCapacity(count)
-            for _ in 0..<count {
+            for _ in 0 ..< count {
                 guard let bits = readUInt32() else { return nil }
                 result.append(Float(bitPattern: bits))
             }
@@ -324,7 +330,8 @@ internal enum CloudKitGeometry {
         guard cols > 0, rows > 0 else { return nil }
         guard let heightCount = readUInt32(), let heights = readFloats(Int(heightCount)) else { return nil }
         guard heights.count == Int(heightCount) else { return nil } // count overflow guard
-        guard heights.allSatisfy(\.isFinite) else { return nil } // a corrupt blob must not decode into a mesh that rejects it later
+        guard heights.allSatisfy(\.isFinite)
+        else { return nil } // a corrupt blob must not decode into a mesh that rejects it later
         // The header's grid must match the sample count, or the heightmap
         // would silently decode with the wrong cols/rows (buildMesh and
         // the 2D preview would both misrender).
@@ -335,7 +342,7 @@ internal enum CloudKitGeometry {
         guard boundaryCount <= UInt32((bytes.count - off) / 16) else { return nil }
         var boundary: [[Double]] = []
         boundary.reserveCapacity(Int(boundaryCount))
-        for _ in 0..<boundaryCount {
+        for _ in 0 ..< boundaryCount {
             guard let x = readDouble(), let z = readDouble() else { return nil }
             boundary.append([x, z])
         }
@@ -362,8 +369,11 @@ internal enum CloudKitGeometry {
 
     private static func append(_ v: UInt8, to data: inout Data) { data.append(v) }
     private static func append(_ v: UInt32, to data: inout Data) {
-        for i in 0..<4 { data.append(UInt8((v >> (8 * UInt32(i))) & 0xFF)) }
+        for i in 0 ..< 4 {
+            data.append(UInt8((v >> (8 * UInt32(i))) & 0xFF))
+        }
     }
+
     private static func append(_ v: Double, to data: inout Data) {
         var bits = v.bitPattern.littleEndian
         withUnsafeBytes(of: &bits) { data.append(contentsOf: $0) }

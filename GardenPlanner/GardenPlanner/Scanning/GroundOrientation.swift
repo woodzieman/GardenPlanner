@@ -68,8 +68,8 @@ enum SunGeometry {
     static let defaultLatitude = 39.0
 
     /// Day-of-year constants for the solstices (good to ~1 day).
-    static let summerSolsticeDay = 172  // Jun 21
-    static let winterSolsticeDay = 355  // Dec 21
+    static let summerSolsticeDay = 172 // Jun 21
+    static let winterSolsticeDay = 355 // Dec 21
 
     /// Solar declination for a day of year (1...366), in degrees.
     static func declination(dayOfYear: Int) -> Double {
@@ -78,7 +78,9 @@ enum SunGeometry {
 
     /// Sun altitude & azimuth (degrees; azimuth 0 = north, 90 = east,
     /// 180 = south) at a latitude, day of year, and local solar hour (0...24).
-    static func altitudeAzimuth(latitude: Double, dayOfYear: Int, solarHour: Double) -> (altitude: Double, azimuth: Double) {
+    static func altitudeAzimuth(latitude: Double, dayOfYear: Int,
+                                solarHour: Double) -> (altitude: Double, azimuth: Double)
+    {
         let phi = latitude * .pi / 180
         let delta = declination(dayOfYear: dayOfYear) * .pi / 180
         let hourAngle = (solarHour - 12) * 15 * .pi / 180
@@ -89,13 +91,13 @@ enum SunGeometry {
         var azimuth: Double
         let cosAlt = cos(altitude)
         if cosAlt < 1e-9 {
-            azimuth = 180  // sun at the zenith — azimuth undefined; south is a fine proxy
+            azimuth = 180 // sun at the zenith — azimuth undefined; south is a fine proxy
         } else {
             var cosA = (sin(delta) - sinAlt * sin(phi)) / (cosAlt * cos(phi))
             cosA = max(-1, min(1, cosA))
-            azimuth = acos(cosA) * 180 / .pi  // 0...180 — morning side is east
+            azimuth = acos(cosA) * 180 / .pi // 0...180 — morning side is east
             if solarHour > 12 {
-                azimuth = 360 - azimuth       // afternoon mirrors to the west
+                azimuth = 360 - azimuth // afternoon mirrors to the west
             }
         }
         return (altitude * 180 / .pi, azimuth)
@@ -145,11 +147,11 @@ enum SunGeometry {
 struct ShadeProfile: Codable, Equatable {
     /// Estimated daily sun index today (0...100, 100 = open full sun).
     var sunIndex: Double
-    var morningIndex: Double    // 05...11 solar hours
-    var middayIndex: Double     // 11...15
-    var afternoonIndex: Double  // 15...20
-    var winterSunIndex: Double  // December solstice
-    var summerSunIndex: Double  // June solstice
+    var morningIndex: Double // 05...11 solar hours
+    var middayIndex: Double // 11...15
+    var afternoonIndex: Double // 15...20
+    var winterSunIndex: Double // December solstice
+    var summerSunIndex: Double // June solstice
     var latitude: Double
     var dayOfYear: Int
 
@@ -166,7 +168,11 @@ struct ShadeProfile: Codable, Equatable {
     ///   - orientation: ground orientation from the scan (expects `hasNorthReference`).
     ///   - latitude: garden latitude (defaults to Kansas; refine via geocoding).
     ///   - date: day the profile is computed for (defaults to now).
-    static func profile(orientation: GroundOrientation, latitude: Double = SunGeometry.defaultLatitude, date: Date = Date()) -> ShadeProfile {
+    static func profile(
+        orientation: GroundOrientation,
+        latitude: Double = SunGeometry.defaultLatitude,
+        date: Date = Date()
+    ) -> ShadeProfile {
         // ordinality(of: .day, in: .year:) — `Calendar.Component.dayOfYear`
         // itself is iOS 18+, and the deployment target is lower.
         let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1
@@ -175,7 +181,7 @@ struct ShadeProfile: Codable, Equatable {
         let latitude = latitude.isFinite ? min(max(latitude, -90), 90) : SunGeometry.defaultLatitude
         // Flat ground (or a missing/non-finite normal) → horizontal surface.
         let n = (orientation.isFlat || orientation.normal.count != 3
-                 || orientation.normal.contains(where: { !$0.isFinite }))
+            || orientation.normal.contains(where: { !$0.isFinite }))
             ? SIMD3<Double>(0, 1, 0)
             : simd_normalize(SIMD3<Double>(orientation.normal[0], orientation.normal[1], orientation.normal[2]))
         return ShadeProfile(
@@ -183,8 +189,16 @@ struct ShadeProfile: Codable, Equatable {
             morningIndex: SunGeometry.exposure(latitude: latitude, dayOfYear: day, from: 5, to: 11, normal: n),
             middayIndex: SunGeometry.exposure(latitude: latitude, dayOfYear: day, from: 11, to: 15, normal: n),
             afternoonIndex: SunGeometry.exposure(latitude: latitude, dayOfYear: day, from: 15, to: 20, normal: n),
-            winterSunIndex: SunGeometry.sunIndex(latitude: latitude, dayOfYear: SunGeometry.winterSolsticeDay, normal: n),
-            summerSunIndex: SunGeometry.sunIndex(latitude: latitude, dayOfYear: SunGeometry.summerSolsticeDay, normal: n),
+            winterSunIndex: SunGeometry.sunIndex(
+                latitude: latitude,
+                dayOfYear: SunGeometry.winterSolsticeDay,
+                normal: n
+            ),
+            summerSunIndex: SunGeometry.sunIndex(
+                latitude: latitude,
+                dayOfYear: SunGeometry.summerSolsticeDay,
+                normal: n
+            ),
             latitude: latitude,
             dayOfYear: day
         )
@@ -195,7 +209,6 @@ struct ShadeProfile: Codable, Equatable {
 
 /// Plane fitting + orientation derivation for scanned point clouds.
 enum GroundOrientationService {
-
     /// Least-squares (PCA) plane fit through world-space points: the normal is
     /// the covariance's smallest-eigenvalue eigenvector, flipped to point up.
     /// Falls back to a horizontal plane through the centroid for degenerate
@@ -279,26 +292,26 @@ enum GroundOrientationService {
 
         // p = ||B||²_F / 2 (off-diagonals counted twice, then halved).
         let p = (b00 * b00 + b11 * b11 + b22 * b22
-                 + 2 * (m01 * m01 + m02 * m02 + m12 * m12)) / 2
-        guard p > 1e-12 else { return nil }  // isotropic — no preferred direction
+            + 2 * (m01 * m01 + m02 * m02 + m12 * m12)) / 2
+        guard p > 1e-12 else { return nil } // isotropic — no preferred direction
 
         // det(B), then det(B₂) where B₂ = B/√p (det scales by p^(−3/2)).
         let detB = b00 * (b11 * b22 - m12 * m12)
-                 - m01 * (m01 * b22 - m12 * m02)
-                 + m02 * (m01 * m12 - b11 * m02)
+            - m01 * (m01 * b22 - m12 * m02)
+            + m02 * (m01 * m12 - b11 * m02)
         let sqrtP = sqrt(p)
-        let threeRootThreeOver2: Float = 2.59807621135  // 3√3/2
+        let threeRootThreeOver2: Float = 2.59807621135 // 3√3/2
         var r = threeRootThreeOver2 * detB / (sqrtP * sqrtP * sqrtP)
         r = max(-1, min(1, r))
 
         // Eigenvalues of B₂: λₖ = (2/√3)·cos(a + 2πk/3), a = acos(r)/3.
         let a = acos(r) / 3
-        let c: Float = 1.15470053838  // 2/√3
+        let c: Float = 1.15470053838 // 2/√3
         let l0 = c * cos(a)
         let l1 = c * cos(a + 2 * Float.pi / 3)
         let l2 = c * cos(a + 4 * Float.pi / 3)
         let lambdaB2 = min(l0, min(l1, l2))
-        let lambda = shift + sqrtP * lambdaB2  // smallest eigenvalue of M
+        let lambda = shift + sqrtP * lambdaB2 // smallest eigenvalue of M
 
         // Eigenvector: cross products of (M − λI)'s row pairs; the pair with
         // the longest cross product is the most reliable direction.

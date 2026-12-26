@@ -1,10 +1,9 @@
-import XCTest
-import simd
 @testable import GardenPlanner
+import simd
+import XCTest
 
 /// Shoelace areas, CloudKit geometry blobs, scan bounds, and unit formatting.
 final class GeometryTests: XCTestCase {
-
     // MARK: - SurfaceZone.area (shoelace formula)
 
     func testZoneAreaSquare() {
@@ -60,7 +59,7 @@ final class GeometryTests: XCTestCase {
     func testCloudKitGeometryGridMetadataRoundTrip() throws {
         // A NON-square grid + cell size survive the compact blob — the legacy
         // plist format could only store a square guess (squareRoot of count).
-        let hm: [Float] = (0..<6).map { Float($0) } // 3×2
+        let hm: [Float] = (0 ..< 6).map { Float($0) } // 3×2
         let bd: [[Double]] = [[0, 0], [2, 0], [2, 1], [0, 1]]
         let data = try CloudKitGeometry.encode(heightmap: hm, boundary: bd, cols: 3, rows: 2, cellSize: 0.025)
         XCTAssertEqual(CloudKitGeometry.heightmap(from: data), hm)
@@ -128,7 +127,12 @@ final class GeometryTests: XCTestCase {
     func testScanMeshNilWhenNoGeometryOrNoData() throws {
         XCTAssertNil(try Scan().buildMesh())
         // All-zero heights: nothing above the ground plane → no mesh.
-        let scan = try Scan(heightmapData: [0, 0, 0, 0], boundary: [[0, 0], [1, 0], [1, 1], [0, 1]], gridCols: 2, gridRows: 2)
+        let scan = try Scan(
+            heightmapData: [0, 0, 0, 0],
+            boundary: [[0, 0], [1, 0], [1, 1], [0, 1]],
+            gridCols: 2,
+            gridRows: 2
+        )
         XCTAssertNil(scan.buildMesh())
     }
 

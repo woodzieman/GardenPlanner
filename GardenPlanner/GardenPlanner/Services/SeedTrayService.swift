@@ -1,6 +1,7 @@
 import Foundation
 
 // MARK: - Seed tray math (pure functions, no SwiftData)
+
 //
 // Kept separate from the @Model layer so grid sizing, validation, and
 // planning arithmetic can be unit-tested without a container — the same
@@ -25,7 +26,12 @@ enum SeedTrayMath {
     }
 
     static func isValidType(_ type: SeedTrayType) -> Bool {
-        isValidType(rows: type.rows, columns: type.columns, lengthInches: type.lengthInches, widthInches: type.widthInches)
+        isValidType(
+            rows: type.rows,
+            columns: type.columns,
+            lengthInches: type.lengthInches,
+            widthInches: type.widthInches
+        )
     }
 
     static func totalCells(rows: Int, columns: Int) -> Int {

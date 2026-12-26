@@ -14,10 +14,13 @@ enum PreservationLegumesData {
                 pack: "Chill, drain, and bag. About 1 pound per bag is a good family portion.",
                 yieldNote: "About 8 pints canned, or 8–10 bags frozen, from 10 lb",
                 season: "Mid-summer",
-                notes: ["Frozen green beans are the single most reliable freezer crop — blanch 3 minutes and they're perfect for months."]
+                notes: [
+                    "Frozen green beans are the single most reliable freezer crop — blanch 3 minutes and they're perfect for months.",
+                ]
             ),
             PreservationRecipe.pressureCan(
-                "Green Beans (Bush)", prep: "Wash and trim. Pack raw into hot jars, or cover with boiling water and process as hot pack.",
+                "Green Beans (Bush)",
+                prep: "Wash and trim. Pack raw into hot jars, or cover with boiling water and process as hot pack.",
                 pack: "Fill pint jars with beans, then cover with boiling water leaving 1 inch of headspace.",
                 pintMinutes: 20, quartMinutes: 25,
                 yieldNote: "About 8 pints from 10 lb",
@@ -39,7 +42,8 @@ enum PreservationLegumesData {
         ],
         "Green Beans (Pole)": [
             PreservationRecipe.freeze(
-                "Green Beans (Pole)", prep: "Trim and cut. Pole beans get thick early — slice those thinner so they blanch evenly.",
+                "Green Beans (Pole)",
+                prep: "Trim and cut. Pole beans get thick early — slice those thinner so they blanch evenly.",
                 blanchMinutes: 3,
                 pack: "Chill, drain, and bag in meal-size portions.",
                 season: "Mid-summer",
@@ -60,7 +64,9 @@ enum PreservationLegumesData {
                 pack: "Chill, drain, and bag.",
                 yieldNote: "About 3 cups shelled per pound of pods",
                 season: "Late summer",
-                notes: ["Lima beans freeze well but lose some sweetness — blanch the full 3 minutes even for small beans."]
+                notes: [
+                    "Lima beans freeze well but lose some sweetness — blanch the full 3 minutes even for small beans.",
+                ]
             ),
             PreservationRecipe.pressureCan(
                 "Lima Beans", prep: "Shell and pack into jars, covering with boiling water.",
@@ -75,12 +81,15 @@ enum PreservationLegumesData {
         ],
         "Peas (Green/Snap)": [
             PreservationRecipe.freeze(
-                "Peas (Green/Snap)", prep: "Shell immediately after picking — pea sugar turns to starch within hours in the pod.",
+                "Peas (Green/Snap)",
+                prep: "Shell immediately after picking — pea sugar turns to starch within hours in the pod.",
                 blanchMinutes: 2,
                 pack: "Chill, drain, and bag. Peas freeze exceptionally well.",
                 yieldNote: "About 1 cup shelled peas per 1/2 lb of pods",
                 season: "Late spring",
-                notes: ["If you can't get them frozen within a few hours, shell and freeze them raw in a single layer — a quick blanch is still better than nothing."]
+                notes: [
+                    "If you can't get them frozen within a few hours, shell and freeze them raw in a single layer — a quick blanch is still better than nothing.",
+                ]
             ),
             PreservationRecipe.pressureCan(
                 "Peas (Green/Snap)", prep: "Shell and pack hot into jars with boiling water over them.",
@@ -117,12 +126,15 @@ enum PreservationLegumesData {
         ],
         "Fava Beans": [
             PreservationRecipe.freeze(
-                "Fava Beans", prep: "Shell, then blanch 2 minutes and slip off the tough outer skins — double-shelling is what makes fava beans tender.",
+                "Fava Beans",
+                prep: "Shell, then blanch 2 minutes and slip off the tough outer skins — double-shelling is what makes fava beans tender.",
                 blanchMinutes: 3,
                 pack: "Chill, drain, and bag the shelled, skinned beans.",
                 season: "Late spring",
                 effort: .moderate,
-                notes: ["Fava beans are one of the few crops worth the double-shell labor — the skins are chewy and bitter."]
+                notes: [
+                    "Fava beans are one of the few crops worth the double-shell labor — the skins are chewy and bitter.",
+                ]
             ),
         ],
         "Soybeans": [
@@ -135,12 +147,15 @@ enum PreservationLegumesData {
                 notes: ["Freeze in the pod for easy steaming later, or shelled for stir-fries and edamame dips."]
             ),
             PreservationRecipe.ferment(
-                "Soybeans", prep: "Cook fully, then mix with a 2% salt brine and a starter culture or previous batch liquid.",
+                "Soybeans",
+                prep: "Cook fully, then mix with a 2% salt brine and a starter culture or previous batch liquid.",
                 saltPercent: 2.0, saltNote: "Dissolved in water that covers the beans.",
                 brine: true, days: "3–5 days at 68–75 °F until sticky and frothy",
                 finish: "Drain the sticky liquid, toss the beans with salt, and ferment 2–3 more days — that's traditional cheonggukjang or nata-style beans. Refrigerate after.",
                 season: "Fall", effort: .project,
-                notes: ["Fermented soy is a real technique but it's a bigger project than the others on this list — start with a small batch and a trusted starter."]
+                notes: [
+                    "Fermented soy is a real technique but it's a bigger project than the others on this list — start with a small batch and a trusted starter.",
+                ]
             ),
         ],
     ]

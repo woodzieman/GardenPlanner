@@ -67,11 +67,11 @@ struct ReminderRowView: View {
 
     private var tint: Color {
         switch reminder.kind {
-        case .startSeeds: return .gardenPrimary
-        case .directSow: return .brown
-        case .hardenOff: return .cyan
-        case .transplantOutside: return .green
-        case .frostProtection: return .indigo
+        case .startSeeds: .gardenPrimary
+        case .directSow: .brown
+        case .hardenOff: .cyan
+        case .transplantOutside: .green
+        case .frostProtection: .indigo
         }
     }
 }

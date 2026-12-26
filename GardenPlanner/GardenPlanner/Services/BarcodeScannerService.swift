@@ -1,6 +1,6 @@
+import AVFoundation
 import Foundation
 import Observation
-import AVFoundation
 import SwiftUI
 
 /// Camera-based 1D barcode scanner for seed packets (EAN, UPC, Code 128/39).
@@ -32,9 +32,9 @@ final class BarcodeScannerService: NSObject {
         // an open configuration block leaves the session locked forever
         // (audit §4.8).
         guard let device = AVCaptureDevice.default(for: .video) else {
-#if DEBUG
-            print("Unable to access video capture device.")
-#endif
+            #if DEBUG
+                print("Unable to access video capture device.")
+            #endif
             return
         }
 
@@ -51,7 +51,7 @@ final class BarcodeScannerService: NSObject {
                 session.addOutput(metadataOutput)
                 metadataOutput.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
                 metadataOutput.metadataObjectTypes = [
-                    .ean8, .ean13, .code128, .code39, .upce // .upce matches UPC-A packets too
+                    .ean8, .ean13, .code128, .code39, .upce, // .upce matches UPC-A packets too
                 ]
             }
 
@@ -62,9 +62,9 @@ final class BarcodeScannerService: NSObject {
             isScanning = true
         } catch {
             session.commitConfiguration()
-#if DEBUG
-            print("Exception during setup of video capture device: \(error)")
-#endif
+            #if DEBUG
+                print("Exception during setup of video capture device: \(error)")
+            #endif
         }
     }
 
@@ -102,9 +102,9 @@ final class BarcodeScannerService: NSObject {
 
 extension BarcodeScannerService: AVCaptureMetadataOutputObjectsDelegate {
     nonisolated func metadataOutput(
-        _ output: AVCaptureMetadataOutput,
+        _: AVCaptureMetadataOutput,
         didOutput objects: [AVMetadataObject],
-        from connection: AVCaptureConnection
+        from _: AVCaptureConnection
     ) {
         guard let object = objects.first as? AVMetadataMachineReadableCodeObject,
               let barcode = object.stringValue else { return }

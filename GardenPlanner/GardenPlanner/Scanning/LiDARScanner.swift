@@ -1,9 +1,9 @@
+import ARKit
+import AVFoundation
+import CoreLocation
 import Foundation
 import Observation
-import ARKit
 import simd
-import CoreLocation
-import AVFoundation
 
 /// LiDAR / ARKit garden capture — session lifecycle + published state.
 ///
@@ -53,17 +53,17 @@ final class LiDARScanner: NSObject {
     /// Published only once at the end of capture — avoids O(n) copy churn per frame.
     var pointCloud: [SIMD3<Float>] = []
     var heightmap: [Float] = []
-    var groundPlane: Plane? = nil
+    var groundPlane: Plane?
     /// Ground orientation (tilt + compass aspect) derived from the fitted
     /// plane during processing; nil until a scan is processed.
-    var groundOrientation: GroundOrientation? = nil
-    var processedMap: GardenMap? = nil
+    var groundOrientation: GroundOrientation?
+    var processedMap: GardenMap?
     /// Provisional mesh and distance information, updated from throttled
     /// collector snapshots while capture is running. The final processed map
     /// remains authoritative and is persisted separately.
-    var liveMesh: ScanMesh? = nil
+    var liveMesh: ScanMesh?
     var livePointCount: Int = 0
-    var currentCameraDistance: Float? = nil
+    var currentCameraDistance: Float?
 
     /// For non-depth devices, store the manual map polygon instead.
     var manualMapPolygon: [[Double]] = []
@@ -91,7 +91,7 @@ final class LiDARScanner: NSObject {
 
     // MARK: Capture plumbing (not view state — @ObservationIgnored)
 
-    var session: ARSession? = nil
+    var session: ARSession?
     /// The session delegate that existed before capture took over (audit
     /// §A3) — restored on stop/cancel so RealityKit's ARView gets its
     /// session back. Weak: the view/session owns it.
@@ -116,9 +116,9 @@ final class LiDARScanner: NSObject {
                 guard self.status == .capturing || self.status == .paused
                     || self.status == .pointCloudFull else { return }
                 self.status = .error(message: "AR session failed: \(message)")
-#if DEBUG
-                print("❌ AR session failure: \(message)")
-#endif
+                #if DEBUG
+                    print("❌ AR session failure: \(message)")
+                #endif
             }
         }
     )
@@ -177,7 +177,8 @@ final class LiDARScanner: NSObject {
         // recovery path via `cameraPermissionDenied`.
         guard await ensureCameraAccess() else {
             cameraPermissionDenied = true
-            status = .error(message: "Camera access is off — allow Camera for this app in Settings, then start a new scan.")
+            status =
+                .error(message: "Camera access is off — allow Camera for this app in Settings, then start a new scan.")
             return
         }
 
@@ -241,9 +242,9 @@ final class LiDARScanner: NSObject {
         scanStartTime = Date()
         status = .capturing
         progress = 0.0
-#if DEBUG
-        print("📸 Capture started at \(Self.timestamp()) (batterySaver: \(batterySaver))")
-#endif
+        #if DEBUG
+            print("📸 Capture started at \(Self.timestamp()) (batterySaver: \(batterySaver))")
+        #endif
     }
 
     /// Build the tracking configuration, honoring the battery-saver rate.
@@ -299,9 +300,9 @@ final class LiDARScanner: NSObject {
         guard status == .paused, let session, let config = lastConfig else { return }
         session.run(config, options: [])
         status = .capturing
-#if DEBUG
-        print("▶️ Capture resumed")
-#endif
+        #if DEBUG
+            print("▶️ Capture resumed")
+        #endif
     }
 
     /// Stop the session without processing (user left the capture UI).
@@ -350,7 +351,8 @@ final class LiDARScanner: NSObject {
         // to a couple of percent and making the VoiceOver summary false.
 
         if pointCloud.count < 3 {
-            status = .error(message: "Only \(pointCloud.count) point(s) captured. Walk around the garden and scan again.")
+            status =
+                .error(message: "Only \(pointCloud.count) point(s) captured. Walk around the garden and scan again.")
         } else if !pointCloud.isEmpty {
             status = .processing
             do {
@@ -376,9 +378,9 @@ final class LiDARScanner: NSObject {
             throw ScanError.noPointCloud
         }
 
-#if DEBUG
-        print("🔍 Processing \(pointCloud.count) points...")
-#endif
+        #if DEBUG
+            print("🔍 Processing \(pointCloud.count) points...")
+        #endif
 
         let cloud = pointCloud
         // Decided here, on the main actor: `.gravityAndHeading` only carries
@@ -419,7 +421,7 @@ final class LiDARScanner: NSObject {
     /// unproject the depth buffer here (pure SIMD), then hand the batch to
     /// the bounded slot. UI state updates arrive only through the
     /// collector's throttled progress handler.
-    nonisolated private func processFrame(_ frame: ARFrame) {
+    private nonisolated func processFrame(_ frame: ARFrame) {
         guard captureGate.isOpen,
               DepthUnprojection.isUsableTrackingState(frame.camera.trackingState),
               frameThrottle.shouldProcess(now: ProcessInfo.processInfo.systemUptime),
@@ -558,7 +560,7 @@ enum ScannerStatus: Equatable {
     case idle
     case capturing
     case paused
-    case pointCloudFull  // max points reached; finishing scan
+    case pointCloudFull // max points reached; finishing scan
     case processing
     case ready
     case error(message: String)

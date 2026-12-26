@@ -1,5 +1,5 @@
-import Foundation
 import CoreLocation
+import Foundation
 
 // MARK: - Watering advice
 
@@ -54,7 +54,7 @@ extension WeatherService {
     }
 
     /// Named thresholds for watering/frost logic — single source of truth.
-    struct WateringThresholds {
+    enum WateringThresholds {
         static let hotTemperatureCelsius: Double = 26.0
         static let lowHumidityPercent: Double = 35.0
         static let rainSkipThresholdMM: Double = 20.0
@@ -73,24 +73,24 @@ extension WeatherService {
         let label = count > 1 ? "\(name) (×\(count))" : name
         let need = plants.compactMap { $0.variety?.waterNeed }
             .max { $0.urgencyRank < $1.urgencyRank } ?? .moderate
-        let dryAndHot = maxTemp >= WateringThresholds.hotTemperatureCelsius || minHumidity <= WateringThresholds.lowHumidityPercent
+        let dryAndHot = maxTemp >= WateringThresholds.hotTemperatureCelsius || minHumidity <= WateringThresholds
+            .lowHumidityPercent
 
         // 1. Coming rain does the work.
         // 2. Hot/dry spells: thirsty plants go first.
         // 3. Otherwise the plant's base water need decides.
-        var level: WateringAdvice.Level
-        if rain3d >= WateringThresholds.rainSkipThresholdMM {
-            level = .skip
+        var level: WateringAdvice.Level = if rain3d >= WateringThresholds.rainSkipThresholdMM {
+            .skip
         } else if dryAndHot {
             switch need {
-            case .veryHigh, .high: level = .urgent
-            case .moderate: level = .normal
-            case .low: level = .skip
+            case .veryHigh, .high: .urgent
+            case .moderate: .normal
+            case .low: .skip
             }
         } else if rain3d >= WateringThresholds.rainPartialSkipThresholdMM {
-            level = .skip
+            .skip
         } else {
-            level = need == .low ? .skip : (need == .veryHigh || need == .high ? .urgent : .normal)
+            need == .low ? .skip : (need == .veryHigh || need == .high ? .urgent : .normal)
         }
 
         // Per-zone wetness is the app's differentiator — nudge urgency with it.
@@ -98,14 +98,13 @@ extension WeatherService {
         if wetnesses.contains(.dry) { level = adjust(level, by: 1) }
         if wetnesses.contains(.saturated) { level = adjust(level, by: -1) }
 
-        let message: String
-        switch level {
+        let message: String = switch level {
         case .skip:
-            message = rain3d >= WateringThresholds.rainPartialSkipThresholdMM ? "Rain expected — no need to water." : "Low water needs — skip for now."
+            rain3d >= WateringThresholds.rainPartialSkipThresholdMM ? "Rain expected — no need to water." : "Low water needs — skip for now."
         case .normal:
-            message = dryAndHot ? "Warm stretch coming — water on your usual schedule." : "Little rain expected — water on your usual schedule."
+            dryAndHot ? "Warm stretch coming — water on your usual schedule." : "Little rain expected — water on your usual schedule."
         case .urgent:
-            message = "Hot, dry conditions — water today and check daily."
+            "Hot, dry conditions — water today and check daily."
         }
 
         return WateringAdvice(target: label, level: level, message: message)
@@ -117,4 +116,3 @@ extension WeatherService {
         return order[min(max(0, index + delta), order.count - 1)]
     }
 }
-

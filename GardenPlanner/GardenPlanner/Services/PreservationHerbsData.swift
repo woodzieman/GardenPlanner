@@ -31,7 +31,9 @@ enum PreservationHerbsData {
                 "Basil", prep: "Wash and dry leaves thoroughly — any water in the oil is a botulism risk.",
                 shelfNote: "Refrigerate immediately and use within 4 days, or freeze in ice-cube trays. Never store basil-in-oil at room temperature.",
                 season: "Late summer",
-                notes: ["Garlic- and herb-in-oil is a documented botulism vehicle at room temperature. Refrigerate or freeze, always."]
+                notes: [
+                    "Garlic- and herb-in-oil is a documented botulism vehicle at room temperature. Refrigerate or freeze, always.",
+                ]
             ),
             PreservationRecipe.infusedVinegar(
                 "Basil", prep: "Pack a clean jar halfway with dried or freshly dried basil.",
@@ -63,7 +65,9 @@ enum PreservationHerbsData {
                 tempF: 95, hours: "2–4 hours",
                 done: "leaves crumble and stay green",
                 season: "Spring and fall",
-                notes: ["Cilantro's flavor is the most heat-sensitive of common herbs — keep the dehydrator at 95–105 °F."]
+                notes: [
+                    "Cilantro's flavor is the most heat-sensitive of common herbs — keep the dehydrator at 95–105 °F.",
+                ]
             ),
             PreservationRecipe.freeze(
                 "Cilantro (Coriander)", prep: "Wash and dry, then chop or leave whole.",
@@ -71,7 +75,9 @@ enum PreservationHerbsData {
                 pack: "Freeze in oil or water cubes, or bag chopped leaves whole.",
                 shelfLife: "4–6 months frozen",
                 season: "Spring and fall",
-                notes: [" cilantro turns soapy to some people when cooked — frozen cilantro is best in salsas and finished dishes."]
+                notes: [
+                    " cilantro turns soapy to some people when cooked — frozen cilantro is best in salsas and finished dishes.",
+                ]
             ),
         ],
         "Dill": [
@@ -88,7 +94,9 @@ enum PreservationHerbsData {
                 drying: "Hang the bags in a warm, dry, airy spot for 2–3 weeks, then thresh and winnow by tossing in a light breeze.",
                 shelfLife: "2–3 years stored cool and dry",
                 season: "Late summer",
-                notes: ["Dill crosses readily with other umbellifers — keep it 2 ft from fennel or your seed won't be true."]
+                notes: [
+                    "Dill crosses readily with other umbellifers — keep it 2 ft from fennel or your seed won't be true.",
+                ]
             ),
             PreservationRecipe.pickle(
                 "Dill", prep: "Pack clean jars with fresh dill heads and spears.",
@@ -104,7 +112,9 @@ enum PreservationHerbsData {
                 tempF: 95, hours: "2–4 hours",
                 done: "leaves crumble and keep a green color",
                 season: "Summer",
-                notes: ["Mint dries well but loses potency faster than rosemary — use it within 6 months for the best flavor."]
+                notes: [
+                    "Mint dries well but loses potency faster than rosemary — use it within 6 months for the best flavor.",
+                ]
             ),
             PreservationRecipe.freeze(
                 "Mint", prep: "Wash and dry leaves.",
@@ -128,7 +138,9 @@ enum PreservationHerbsData {
                 done: "leaves snap rather than bend",
                 shelfLife: "12 months as whole leaves; 6 months once crushed",
                 season: "All season",
-                notes: ["Rosemary is a hardy woody herb and tolerates higher drying heat than tender leaves — 115 °F is fine."]
+                notes: [
+                    "Rosemary is a hardy woody herb and tolerates higher drying heat than tender leaves — 115 °F is fine.",
+                ]
             ),
             PreservationRecipe.coldStore(
                 "Rosemary", prep: "Wrap unwashed sprigs loosely in a damp paper towel.",
@@ -155,7 +167,9 @@ enum PreservationHerbsData {
                 done: "leaves crumble and the aroma is strong",
                 shelfLife: "12 months",
                 season: "Mid-summer",
-                notes: ["Home-dried oregano beats store-bought by a wide margin — harvest at full bloom for the strongest oil."]
+                notes: [
+                    "Home-dried oregano beats store-bought by a wide margin — harvest at full bloom for the strongest oil.",
+                ]
             ),
             PreservationRecipe.infusedVinegar(
                 "Oregano", prep: "Pack a jar with dried oregano leaves.",
@@ -208,7 +222,8 @@ enum PreservationHerbsData {
         ],
         "Borage": [
             PreservationRecipe.dehydrate(
-                "Borage", prep: "Dry flower heads and leaves separately — flowers for tea and garnish, leaves for a savory herb blend.",
+                "Borage",
+                prep: "Dry flower heads and leaves separately — flowers for tea and garnish, leaves for a savory herb blend.",
                 tempF: 95, hours: "2–4 hours",
                 done: "flowers keep their blue-purple color and leaves crumble",
                 season: "Summer",
@@ -237,7 +252,9 @@ enum PreservationHerbsData {
                 drying: "Hang 2–3 weeks in a dry, airy space, then thresh and winnow.",
                 shelfLife: "1–2 years",
                 season: "Late summer",
-                notes: ["Fennel crosses freely with dill and wild fennel — keep 1/4 mile or bag the umbels for true seed."]
+                notes: [
+                    "Fennel crosses freely with dill and wild fennel — keep 1/4 mile or bag the umbels for true seed.",
+                ]
             ),
             PreservationRecipe.ferment(
                 "Fennel", prep: "Slice the bulb and mix with 2% salt by weight.",

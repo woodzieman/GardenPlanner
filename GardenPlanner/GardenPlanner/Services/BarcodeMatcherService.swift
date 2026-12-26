@@ -23,7 +23,7 @@ class BarcodeMatcherService {
     /// Attempts to find a variety that matches the scanned barcode.
     func match(barcode: String) async -> Variety? {
         // In the MVP, we use the plant database for the lookup.
-        return PlantDatabaseService.shared.lookupByBarcode(barcode)
+        PlantDatabaseService.shared.lookupByBarcode(barcode)
     }
 
     /// Scans and saves a new seed record.

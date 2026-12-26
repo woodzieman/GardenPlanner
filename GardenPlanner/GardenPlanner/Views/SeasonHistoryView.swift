@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Season History — bucket gardens by year, see how each season grew (with
 /// season-to-season deltas), and "restore last season" by past zones + plants
@@ -20,10 +20,12 @@ struct SeasonHistoryView: View {
     private var targetGarden: Garden? {
         list.first { $0.id == targetGardenID } ?? list.first
     }
+
     private var list: [Garden] { gardens }
     private var seasons: [SeasonService.SeasonSnapshot] {
         SeasonService.seasons(from: gardens)
     }
+
     private var currentTargetName: String {
         (targetGarden?.name ?? "").isEmpty ? "a garden" : (targetGarden?.name ?? "a garden")
     }
@@ -36,7 +38,8 @@ struct SeasonHistoryView: View {
                 ContentUnavailableView(
                     "No gardens yet",
                     systemImage: "calendar.badge.exclamationmark",
-                    description: Text("Create a garden to track your seasons."))
+                    description: Text("Create a garden to track your seasons.")
+                )
             } else {
                 seasonList
             }
@@ -154,7 +157,7 @@ struct SeasonHistoryView: View {
                     .font(.title2.bold())
 
                 Text("Copy \(count) zone(s) + plant(s) from \(season.gardens.count) season garden(s) " +
-                     "into “\(target.name.isEmpty ? "current garden" : target.name)”.")
+                    "into “\(target.name.isEmpty ? "current garden" : target.name)”.")
                     .font(.body)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)

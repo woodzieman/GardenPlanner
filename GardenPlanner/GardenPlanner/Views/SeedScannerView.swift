@@ -1,6 +1,6 @@
-import SwiftUI
 import AVFoundation
 import SwiftData
+import SwiftUI
 import UIKit
 
 struct SeedScannerView: View {
@@ -52,7 +52,7 @@ struct SeedScannerView: View {
         .onDisappear {
             scannerService.stopSession()
         }
-        .onChange(of: scannerService.scannedBarcode) { oldValue, newValue in
+        .onChange(of: scannerService.scannedBarcode) { _, newValue in
             if let barcode = newValue {
                 handleBarcodeDetected(barcode)
             }
@@ -82,12 +82,12 @@ struct SeedScannerView: View {
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
 
-    func makeUIView(context: Context) -> PreviewContainerView {
+    func makeUIView(context _: Context) -> PreviewContainerView {
         let view = PreviewContainerView(session: session)
         return view
     }
 
-    func updateUIView(_ uiView: PreviewContainerView, context: Context) {
+    func updateUIView(_ uiView: PreviewContainerView, context _: Context) {
         uiView.session = session
     }
 }
@@ -115,7 +115,7 @@ final class PreviewContainerView: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -168,7 +168,7 @@ struct ResultCard: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            if let variety = variety {
+            if let variety {
                 Text(variety.name)
                     .font(.title2)
                     .bold()

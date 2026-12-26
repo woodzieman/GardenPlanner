@@ -1,6 +1,6 @@
+import CoreLocation
 import Foundation
 import SwiftData
-import CoreLocation
 
 /// Watering Plan (idea #4 from the 2026-12-16 brainstorm).
 ///
@@ -24,7 +24,6 @@ struct ZoneWateringPlan: Identifiable {
 }
 
 enum WateringPlanService {
-
     /// Drip-line length is estimated from the bed perimeter plus a waste
     /// allowance for fittings, corners and returns to the faucet (audit §9.7 —
     /// named so the factor is tunable in one place).
@@ -42,19 +41,18 @@ enum WateringPlanService {
         let t = WeatherService.WateringThresholds.self
         let dryAndHot = maxTemp >= t.hotTemperatureCelsius || minHumidity <= t.lowHumidityPercent
 
-        var level: WeatherService.WateringAdvice.Level
-        if rain3d >= t.rainSkipThresholdMM {
-            level = .skip
+        var level: WeatherService.WateringAdvice.Level = if rain3d >= t.rainSkipThresholdMM {
+            .skip
         } else if dryAndHot {
             switch need {
-            case .veryHigh, .high: level = .urgent
-            case .moderate, .none: level = .normal
-            case .low: level = .skip
+            case .veryHigh, .high: .urgent
+            case .moderate, .none: .normal
+            case .low: .skip
             }
         } else if rain3d >= t.rainPartialSkipThresholdMM {
-            level = .skip
+            .skip
         } else {
-            level = (need == .low) ? .skip : ((need == .veryHigh || need == .high) ? .urgent : .normal)
+            (need == .low) ? .skip : ((need == .veryHigh || need == .high) ? .urgent : .normal)
         }
 
         // Per-zone wetness is the differentiator — nudge urgency with it.
@@ -63,7 +61,9 @@ enum WateringPlanService {
         return level
     }
 
-    private static func adjust(_ level: WeatherService.WateringAdvice.Level, by delta: Int) -> WeatherService.WateringAdvice.Level {
+    private static func adjust(_ level: WeatherService.WateringAdvice.Level, by delta: Int) -> WeatherService
+        .WateringAdvice.Level
+    {
         let order: [WeatherService.WateringAdvice.Level] = [.skip, .normal, .urgent]
         guard let index = order.firstIndex(of: level) else { return level }
         return order[min(max(0, index + delta), order.count - 1)]
@@ -72,13 +72,13 @@ enum WateringPlanService {
     static func message(for level: WeatherService.WateringAdvice.Level, rain3d: Double) -> String {
         switch level {
         case .skip:
-            return rain3d >= WeatherService.WateringThresholds.rainPartialSkipThresholdMM
+            rain3d >= WeatherService.WateringThresholds.rainPartialSkipThresholdMM
                 ? "Rain expected — skip this bed."
                 : "Low needs here — skip for now."
         case .normal:
-            return "Little rain expected — water this bed on your usual schedule."
+            "Little rain expected — water this bed on your usual schedule."
         case .urgent:
-            return "Hot, dry stretch — water deeply today; check again tomorrow."
+            "Hot, dry stretch — water deeply today; check again tomorrow."
         }
     }
 
@@ -89,7 +89,7 @@ enum WateringPlanService {
         let pts = zone.polygonPoints.filter { $0.count >= 2 && $0[0].isFinite && $0[1].isFinite }
         guard pts.count >= 2 else { return nil }
         var sum = 0.0
-        for i in 0..<pts.count {
+        for i in 0 ..< pts.count {
             let a = pts[i]
             let b = pts[(i + 1) % pts.count]
             let dx = a[0] - b[0]
@@ -112,7 +112,7 @@ enum WateringPlanService {
         let db = PlantDatabaseService.shared.loadVarietiesSync()
 
         return (garden.surfaceZones ?? [])
-            .filter { $0.isPlantable }
+            .filter(\.isPlantable)
             .sorted { ($0.name ?? "") < ($1.name ?? "") }
             .compactMap { zone -> ZoneWateringPlan? in
                 let active = (zone.plantInstances ?? []).filter { $0.status != .dead && $0.status != .harvested }
@@ -122,7 +122,13 @@ enum WateringPlanService {
                     plant.variety?.waterNeed ?? db.first { $0.name == plant.varietyName }?.waterNeed
                 }
                 let need = needs.max { $0.urgencyRank < $1.urgencyRank }
-                let level = zoneLevel(need: need, wetness: zone.wetness, rain3d: rain3d, maxTemp: maxTemp, minHumidity: minHumidity)
+                let level = zoneLevel(
+                    need: need,
+                    wetness: zone.wetness,
+                    rain3d: rain3d,
+                    maxTemp: maxTemp,
+                    minHumidity: minHumidity
+                )
                 let perim = perimeter(zone)
 
                 return ZoneWateringPlan(

@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 
 // MARK: - Plan Block (Phase Three: plan-block / succession library)
+
 //
 // A `PlanBlock` is a curated, reusable planting recipe — a set of varieties with
 // quantities (and optional replant counts for succession) — that users can apply
@@ -21,8 +22,8 @@ class PlanBlock: Identifiable {
     // (audit re-run 2026-12-16: the container failed validation without these).
     var name: String = ""
     var blurb: String = ""
-    var icon: String = ""        // SF Symbol name
-    var difficulty: String = ""  // e.g. "Easy" / "Moderate"
+    var icon: String = "" // SF Symbol name
+    var difficulty: String = "" // e.g. "Easy" / "Moderate"
     // Serialized item list (CloudKit-safe blob).
     var itemsData: Data = Data()
 
@@ -133,7 +134,9 @@ class PlanBlock: Identifiable {
 
     /// Insert the curated library into the store.
     static func seed(_ context: ModelContext) {
-        for block in curatedLibrary() { context.insert(block) }
+        for block in curatedLibrary() {
+            context.insert(block)
+        }
         try? context.save()
     }
 
@@ -152,7 +155,9 @@ class PlanBlock: Identifiable {
         // testSeedIfNeededSkipsWhenStoreAlreadyHasBlocks).
         guard let existing = try? context.fetch(FetchDescriptor<PlanBlock>()),
               existing.isEmpty else { return }
-        for block in curatedLibrary() { context.insert(block) }
+        for block in curatedLibrary() {
+            context.insert(block)
+        }
         try? context.save()
     }
 }
@@ -245,7 +250,7 @@ extension Scan {
     var boundaryArea: Double? {
         guard let boundary, boundary.count >= 3 else { return nil }
         var sum = 0.0
-        for i in 0..<boundary.count {
+        for i in 0 ..< boundary.count {
             let j = (i + 1) % boundary.count
             sum += boundary[i][0] * boundary[j][1] - boundary[j][0] * boundary[i][1]
         }
@@ -257,8 +262,8 @@ extension Scan {
     var areaDeltaSincePrevious: Double? {
         guard let area = boundaryArea else { return nil }
         guard let previous = (garden?.scans ?? [])
-                    .filter({ $0.capturedDate < capturedDate && $0.boundaryArea != nil })
-                    .max(by: { $0.capturedDate < $1.capturedDate }) else { return nil }
+            .filter({ $0.capturedDate < capturedDate && $0.boundaryArea != nil })
+            .max(by: { $0.capturedDate < $1.capturedDate }) else { return nil }
         return abs(area - (previous.boundaryArea ?? 0))
     }
 }

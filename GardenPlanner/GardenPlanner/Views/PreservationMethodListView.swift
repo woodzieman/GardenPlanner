@@ -1,6 +1,7 @@
 import SwiftUI
 
 // MARK: - Preservation method list
+
 //
 // The sheet behind Plant → Preserving. It renders whatever
 // `PreservationLibrary.suggestion(for:category:)` resolved: this crop's own
@@ -22,8 +23,10 @@ struct PreservationMethodListView: View {
                 if !suggestion.isExact {
                     Section {
                         Label {
-                            Text("No \(queriedPlant)-specific entry yet. These are the \(suggestion.writtenFor) methods — the technique, temperatures, and safety rules carry over; check the prep steps against your crop.")
-                                .font(Font.gardenCaption)
+                            Text(
+                                "No \(queriedPlant)-specific entry yet. These are the \(suggestion.writtenFor) methods — the technique, temperatures, and safety rules carry over; check the prep steps against your crop."
+                            )
+                            .font(Font.gardenCaption)
                         } icon: {
                             Image(systemName: "info.circle")
                         }
@@ -191,8 +194,8 @@ private struct EffortBadge: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(effort.rank == 0 ? Color.gardenPrimary.opacity(0.15)
-                                         : Color.gardenWarning.opacity(0.18),
-                        in: Capsule())
+                : Color.gardenWarning.opacity(0.18),
+                in: Capsule())
             .foregroundStyle(effort.rank == 0 ? Color.gardenPrimary : Color.gardenWarning)
             .accessibilityLabel("Effort: \(effort.label)")
     }
@@ -218,7 +221,9 @@ private struct CanningBadge: View {
             suggestion: PreservationLibrary.PreservationSuggestion(
                 methods: PreservationLibrary.methods(for: "Tomatoes") ?? [],
                 writtenFor: "Tomatoes",
-                isExact: true),
-            queriedPlant: "Tomatoes")
+                isExact: true
+            ),
+            queriedPlant: "Tomatoes"
+        )
     }
 }

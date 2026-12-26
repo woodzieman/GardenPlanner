@@ -9,7 +9,8 @@ enum PreservationGourdsData {
     static let entries: [String: [PreservationMethod]] = [
         "Cucumbers": [
             PreservationRecipe.pickle(
-                "Cucumbers", prep: "Slice into spears or chips, or leave small pickles whole. Pack jars with dill, garlic, and pickle spice.",
+                "Cucumbers",
+                prep: "Slice into spears or chips, or leave small pickles whole. Pack jars with dill, garlic, and pickle spice.",
                 brine: "1 cup 5% vinegar to 1 cup water plus 2 tablespoons pickling salt per quart jar — or a 1:1 vinegar-water brine with 1/2 cup salt per gallon for fermented pickles",
                 processMinutes: 10,
                 yieldNote: "About 4 pints from 10 lb of pickling cucumbers",
@@ -20,7 +21,8 @@ enum PreservationGourdsData {
                 ]
             ),
             PreservationRecipe.ferment(
-                "Cucumbers", prep: "Trim the blossom ends off — they carry an enzyme that softens pickles. Pack jars tightly with dill and garlic.",
+                "Cucumbers",
+                prep: "Trim the blossom ends off — they carry an enzyme that softens pickles. Pack jars tightly with dill and garlic.",
                 saltPercent: 3.5, saltNote: "Mix the salt into cold water and pour over the cucumbers.",
                 brine: true, days: "5–7 days at 65–72 °F, then move cold",
                 finish: "Once they taste sour enough, cap and refrigerate. Cold stops the ferment and keeps them crisp for months.",
@@ -33,12 +35,15 @@ enum PreservationGourdsData {
                 pack: "Freeze in a single layer, then bag.",
                 shelfLife: "Best used within 2 months; expect a soft texture",
                 season: "Mid-summer",
-                notes: ["Cucumbers are 95% water — freezing destroys the cell walls. Freeze only if you'll cook with them; otherwise pickle."]
+                notes: [
+                    "Cucumbers are 95% water — freezing destroys the cell walls. Freeze only if you'll cook with them; otherwise pickle.",
+                ]
             ),
         ],
         "Pickling Cucumbers": [
             PreservationRecipe.pickle(
-                "Pickling Cucumbers", prep: "Wash and leave whole or cut into chips. Pack tight in clean jars with dill, garlic, and spice.",
+                "Pickling Cucumbers",
+                prep: "Wash and leave whole or cut into chips. Pack tight in clean jars with dill, garlic, and spice.",
                 brine: "1 cup 5% vinegar to 1 cup water plus 2 tablespoons pickling salt per quart jar",
                 processMinutes: 10,
                 yieldNote: "About 4 pints from 10 lb",
@@ -57,7 +62,8 @@ enum PreservationGourdsData {
         ],
         "Summer Squash (Zucchini)": [
             PreservationRecipe.freeze(
-                "Summer Squash (Zucchini)", prep: "Slice into coins or spears. Grated squash for baking needs no blanching — just shape into 1-cup portions.",
+                "Summer Squash (Zucchini)",
+                prep: "Slice into coins or spears. Grated squash for baking needs no blanching — just shape into 1-cup portions.",
                 blanchMinutes: 3,
                 pack: "Drain well, pack into bags with the air pressed out, and freeze flat.",
                 shelfLife: "8–10 months at 0 °F",
@@ -82,12 +88,15 @@ enum PreservationGourdsData {
                 ratioNote: "Zucchini bread and candy are sugar preserves: follow a tested recipe's sugar ratio rather than cutting it — sugar is part of the keep.",
                 processMinutes: nil,
                 season: "Mid-summer",
-                notes: ["Freeze baked zucchini bread wrapped well; it keeps a month at room temperature and a year frozen."]
+                notes: [
+                    "Freeze baked zucchini bread wrapped well; it keeps a month at room temperature and a year frozen.",
+                ]
             ),
         ],
         "Winter Squash (Butternut)": [
             PreservationRecipe.cure(
-                "Winter Squash (Butternut)", prep: "Leave 2–3 inches of stem on each fruit — a torn stem is an open wound that rots.",
+                "Winter Squash (Butternut)",
+                prep: "Leave 2–3 inches of stem on each fruit — a torn stem is an open wound that rots.",
                 cureSteps: [
                     "Cure at 80–85 °F with high humidity for 10–14 days before storage. A warm shelf, greenhouse, or even a sunny windowsill works — curing seals field wounds and hardens the rind.",
                     "After curing, brush off the dirt (don't wash) and inspect every fruit.",
@@ -116,13 +125,18 @@ enum PreservationGourdsData {
                 pack: "Pack hot purée into jars leaving 1 inch of headspace.",
                 pintMinutes: 55, quartMinutes: 90,
                 season: "Fall", effort: .project,
-                notes: ["Cubed raw squash is not an approved canning product — only cooked purée or cubed pumpkin may be pressure-canned, and only with the tested times above."]
+                notes: [
+                    "Cubed raw squash is not an approved canning product — only cooked purée or cubed pumpkin may be pressure-canned, and only with the tested times above.",
+                ]
             ),
         ],
         "Acorn Squash": [
             PreservationRecipe.cure(
                 "Acorn Squash", prep: "Harvest with 2–3 inches of stem attached.",
-                cureSteps: ["Cure 10–14 days at 80–85 °F with good air movement.", "Acorn rind hardens well; check for soft spots weekly in storage."],
+                cureSteps: [
+                    "Cure 10–14 days at 80–85 °F with good air movement.",
+                    "Acorn rind hardens well; check for soft spots weekly in storage.",
+                ],
                 storageTemp: "50–60 °F", humidity: "50–70%",
                 shelfLife: "1–2 months",
                 season: "Fall",
@@ -140,7 +154,10 @@ enum PreservationGourdsData {
         "Spaghetti Squash": [
             PreservationRecipe.cure(
                 "Spaghetti Squash", prep: "Leave the stem on and cure 10–14 days at 80–85 °F.",
-                cureSteps: ["The rind should be hard enough to resist a fingernail press before you store it.", "Inspect weekly; remove softening fruit."],
+                cureSteps: [
+                    "The rind should be hard enough to resist a fingernail press before you store it.",
+                    "Inspect weekly; remove softening fruit.",
+                ],
                 storageTemp: "50–60 °F", humidity: "50–70%",
                 shelfLife: "2–3 months",
                 season: "Fall",
@@ -157,8 +174,12 @@ enum PreservationGourdsData {
         ],
         "Pumpkins": [
             PreservationRecipe.cure(
-                "Pumpkins", prep: "Cut with 3–4 inches of stem — a removed stem tears the rind and shortens storage badly.",
-                cureSteps: ["Cure 10–14 days at 80–85 °F with humidity around 80%.", "Wipe (don't wash) and inspect before storage."],
+                "Pumpkins",
+                prep: "Cut with 3–4 inches of stem — a removed stem tears the rind and shortens storage badly.",
+                cureSteps: [
+                    "Cure 10–14 days at 80–85 °F with humidity around 80%.",
+                    "Wipe (don't wash) and inspect before storage.",
+                ],
                 storageTemp: "50–55 °F", humidity: "50–70%",
                 shelfLife: "2–3 months for small pie pumpkins",
                 season: "Fall",
@@ -178,17 +199,22 @@ enum PreservationGourdsData {
                 pack: "Pack hot purée into pint jars leaving 1 inch of headspace.",
                 pintMinutes: 55, quartMinutes: 90,
                 season: "Fall", effort: .project,
-                notes: ["Plain purée only. Pumpkin with dairy, sugar, or spice can't be pressure-canned safely — freeze it instead."]
+                notes: [
+                    "Plain purée only. Pumpkin with dairy, sugar, or spice can't be pressure-canned safely — freeze it instead.",
+                ]
             ),
         ],
         "Melons (Cantaloupe/Honeydew)": [
             PreservationRecipe.coldStore(
-                "Melons (Cantaloupe/Honeydew)", prep: "Leave whole and unrefrigerated until ripe — aroma and a slight give at the stem end are the ripeness cues.",
+                "Melons (Cantaloupe/Honeydew)",
+                prep: "Leave whole and unrefrigerated until ripe — aroma and a slight give at the stem end are the ripeness cues.",
                 temperature: "50–55 °F for whole uncut melons", humidity: "70–80%",
                 shelfLife: "1–2 weeks whole; 3–5 days cut",
                 place: "a cool counter until ripe, then the fridge once cut",
                 season: "Late summer",
-                notes: ["Once cut, melon must be refrigerated and covered — it's a prime listeria environment at room temperature."]
+                notes: [
+                    "Once cut, melon must be refrigerated and covered — it's a prime listeria environment at room temperature.",
+                ]
             ),
             PreservationRecipe.sugarPreserve(
                 "Melons (Cantaloupe/Honeydew)", prep: "Cube ripe melon.",
@@ -217,7 +243,8 @@ enum PreservationGourdsData {
                 notes: ["Cut watermelon must be refrigerated and eaten within a few days."]
             ),
             PreservationRecipe.sugarPreserve(
-                "Watermelons", prep: "Cook watermelon flesh down with sugar and lemon into a molasses-like syrup or a jam.",
+                "Watermelons",
+                prep: "Cook watermelon flesh down with sugar and lemon into a molasses-like syrup or a jam.",
                 ratioNote: "Watermelon rind candied and watermelon 'mock honey' are both tested preserves — follow a recipe's sugar ratio, since sugar is the preservative here.",
                 processMinutes: nil,
                 season: "Late summer",

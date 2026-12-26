@@ -73,7 +73,8 @@ enum PreservationFruitData {
         ],
         "Blackberries": [
             PreservationRecipe.freeze(
-                "Blackberries", prep: "Pick with the white caps still on — that's the sign of a fully ripe, sweet berry.",
+                "Blackberries",
+                prep: "Pick with the white caps still on — that's the sign of a fully ripe, sweet berry.",
                 blanchMinutes: nil,
                 pack: "Tray-freeze, then bag.",
                 shelfLife: "8–12 months at 0 °F",
@@ -85,7 +86,9 @@ enum PreservationFruitData {
                 ratioNote: "Blackberry jelly sets well on its own; jam usually needs a tested pectin addition.",
                 processMinutes: 10,
                 season: "Late summer", effort: .moderate,
-                notes: ["Blackberry jelly is the classic — strain through jelly bags, never squeeze, or it turns cloudy."]
+                notes: [
+                    "Blackberry jelly is the classic — strain through jelly bags, never squeeze, or it turns cloudy.",
+                ]
             ),
             PreservationRecipe.saveSeed(
                 "Blackberries", prep: "Nothing.",
@@ -94,7 +97,9 @@ enum PreservationFruitData {
                 wetSeed: true,
                 shelfLife: "2–3 years stored cool and dry",
                 season: "Fall",
-                notes: ["Blackberry seed is only worth saving if you're growing from seed — clones from root suckers are more reliable."]
+                notes: [
+                    "Blackberry seed is only worth saving if you're growing from seed — clones from root suckers are more reliable.",
+                ]
             ),
         ],
         "Blueberries": [
@@ -104,7 +109,9 @@ enum PreservationFruitData {
                 pack: "Toss berries in a tablespoon of flour to keep them from clumping, tray-freeze, then bag.",
                 shelfLife: "8–12 months at 0 °F",
                 season: "Mid-summer",
-                notes: ["Freezing blueberries is the single highest-return preservation job on this list — they're expensive to buy and trivial to freeze."]
+                notes: [
+                    "Freezing blueberries is the single highest-return preservation job on this list — they're expensive to buy and trivial to freeze.",
+                ]
             ),
             PreservationRecipe.sugarPreserve(
                 "Blueberries", prep: "Mash lightly with sugar and lemon.",
@@ -114,11 +121,14 @@ enum PreservationFruitData {
                 notes: ["Frozen-then-thawed blueberries release more juice, which makes jam set faster."]
             ),
             PreservationRecipe.dehydrate(
-                "Blueberries", prep: "Freeze first (24 hours), then thaw and slice, or blanch 30–60 seconds to check skins so they dry.",
+                "Blueberries",
+                prep: "Freeze first (24 hours), then thaw and slice, or blanch 30–60 seconds to check skins so they dry.",
                 tempF: 135, hours: "12–20 hours",
                 done: "berries are hard and dry all the way through when bitten",
                 season: "Mid-summer",
-                notes: ["Whole blueberries have a waxy skin that resists drying — a quick blanch or freeze-thaw cracks it."]
+                notes: [
+                    "Whole blueberries have a waxy skin that resists drying — a quick blanch or freeze-thaw cracks it.",
+                ]
             ),
         ],
         "Concord Grapes": [
@@ -172,7 +182,9 @@ enum PreservationFruitData {
                 wetSeed: true,
                 shelfLife: "Stratify and sow or store moist and cool; viability is short",
                 season: "Late summer",
-                notes: ["Serviceberry seed has deep dormancy — cold-moist stratification for 3 months is the usual way to break it."]
+                notes: [
+                    "Serviceberry seed has deep dormancy — cold-moist stratification for 3 months is the usual way to break it.",
+                ]
             ),
         ],
     ]

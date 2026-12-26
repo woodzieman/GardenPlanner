@@ -1,9 +1,8 @@
-import XCTest
 @testable import GardenPlanner
+import XCTest
 
 /// Frost-alert derivation and watering advice — pure logic over Forecast/PlantInstance.
 final class WeatherServiceTests: XCTestCase {
-
     private func forecast(
         min: Double, max: Double = 10, precip: Double = 0,
         wind: Double = 5, humidity: Double = 50
@@ -41,10 +40,10 @@ final class WeatherServiceTests: XCTestCase {
 
     func testFrostAlertsSeverityAndThreeDayWindow() throws {
         let days = [
-            forecast(min: 2),    // watch (0–4 °C)
-            forecast(min: -1),   // warning (< 0 °C)
-            forecast(min: 5),    // no alert (≥ 4 °C)
-            forecast(min: -10),  // ignored: beyond the 3-day window
+            forecast(min: 2), // watch (0–4 °C)
+            forecast(min: -1), // warning (< 0 °C)
+            forecast(min: 5), // no alert (≥ 4 °C)
+            forecast(min: -10), // ignored: beyond the 3-day window
         ]
         let alerts = WeatherService.frostAlerts(from: days)
         XCTAssertEqual(alerts.count, 2)
@@ -61,7 +60,7 @@ final class WeatherServiceTests: XCTestCase {
     }
 
     func testFrostAlertsEmptyWhenMild() {
-        let days = (0..<3).map { _ in forecast(min: 6) }
+        let days = (0 ..< 3).map { _ in forecast(min: 6) }
         XCTAssertEqual(WeatherService.frostAlerts(from: days).count, 0)
     }
 

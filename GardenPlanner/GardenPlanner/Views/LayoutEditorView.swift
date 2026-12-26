@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Surface zone editor — paint zones on a map (LiDAR scan or manual).
@@ -55,10 +55,12 @@ struct LayoutEditorView: View {
                 GardenMapThumbnail(garden: garden)
                     .frame(height: thumbnailHeight)
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
-                Text("Zones are drawn to scale. Warnings on plant dots mean a light/wetness mismatch — tap the zone row to adjust.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+                Text(
+                    "Zones are drawn to scale. Warnings on plant dots mean a light/wetness mismatch — tap the zone row to adjust."
+                )
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
             }
 
             // Surface zones section
@@ -103,13 +105,13 @@ struct LayoutEditorView: View {
                 .accessibilityLabel("Add a new surface zone manually")
 
                 #if os(iOS)
-                Button {
-                    showingScanner = true
-                } label: {
-                    Label("Scan with LiDAR", systemImage: "scan")
-                        .foregroundStyle(.blue)
-                }
-                .accessibilityLabel("Scan garden surface using LiDAR camera")
+                    Button {
+                        showingScanner = true
+                    } label: {
+                        Label("Scan with LiDAR", systemImage: "scan")
+                            .foregroundStyle(.blue)
+                    }
+                    .accessibilityLabel("Scan garden surface using LiDAR camera")
                 #endif
             }
 
@@ -212,7 +214,9 @@ struct LayoutEditorView: View {
             isPresented: $showZoneDeleteConfirm
         ) {
             Button("Delete", role: .destructive) {
-                for zone in pendingZoneDeletes { modelContext.delete(zone) }
+                for zone in pendingZoneDeletes {
+                    modelContext.delete(zone)
+                }
                 pendingZoneDeletes = []
                 UINotificationFeedbackGenerator().notificationOccurred(.warning)
             }
@@ -265,7 +269,7 @@ struct LayoutEditorView: View {
             Spacer()
 
             // Show a warning badge if any plant in this zone has light/wetness issues.
-            let warnings = (garden.plantInstances ?? []).filter { $0.zone?.id == zone.id && $0.isWarning }.count
+            let warnings = (garden.plantInstances ?? []).count(where: { $0.zone?.id == zone.id && $0.isWarning })
             if warnings > 0 {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .accessibilityLabel("\(warnings) plant warning(s)")
@@ -308,17 +312,16 @@ struct LayoutEditorView: View {
 
     private func zoneTypeIcon(_ type: SurfaceZoneType) -> String {
         switch type {
-        case .gardenBed: return "leaf.fill"
-        case .raisedBed: return "rectangle.on.rectangle"
-        case .concrete: return "square.fill"
-        case .path: return "square.split.2x2"
-        case .lawn: return "mountain.fill"
-        case .water: return "water.waves"
-        case .other: return "questionmark.circle.fill"
+        case .gardenBed: "leaf.fill"
+        case .raisedBed: "rectangle.on.rectangle"
+        case .concrete: "square.fill"
+        case .path: "square.split.2x2"
+        case .lawn: "mountain.fill"
+        case .water: "water.waves"
+        case .other: "questionmark.circle.fill"
         }
     }
 }
-
 
 // G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
 #Preview {

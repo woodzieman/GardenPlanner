@@ -1,9 +1,8 @@
-import XCTest
 @testable import GardenPlanner
+import XCTest
 
 /// Frost-date parsing, USDA-zone approximations, and PlantingWindow date math.
 final class FrostDateServiceTests: XCTestCase {
-
     // MARK: - parseFrostDate
 
     func testParseFrostDateValidMonthDay() throws {
@@ -36,7 +35,7 @@ final class FrostDateServiceTests: XCTestCase {
         let z3 = try XCTUnwrap(FrostDateService.lastSpringFrostDate(for: "3"))
         let z4 = try XCTUnwrap(FrostDateService.lastSpringFrostDate(for: "4"))
         let z9 = try XCTUnwrap(FrostDateService.lastSpringFrostDate(for: "9"))
-        let day: Double = 86_400
+        let day: Double = 86400
         // Warmer zones see last frost earlier; ~14 days per zone step.
         // Tolerance absorbs DST transitions between the computed dates.
         XCTAssertEqual(z4.timeIntervalSince(z3), -14 * day, accuracy: 7200)
@@ -53,7 +52,7 @@ final class FrostDateServiceTests: XCTestCase {
         let z3 = try XCTUnwrap(FrostDateService.firstFallFrostDate(for: "3"))
         let z5 = try XCTUnwrap(FrostDateService.firstFallFrostDate(for: "5"))
         let z9 = try XCTUnwrap(FrostDateService.firstFallFrostDate(for: "9"))
-        let day: Double = 86_400
+        let day: Double = 86400
         XCTAssertEqual(z5.timeIntervalSince(z3), 28 * day, accuracy: 7200)
         XCTAssertEqual(z9.timeIntervalSince(z3), 84 * day, accuracy: 7200)
     }
@@ -82,7 +81,9 @@ final class FrostDateServiceTests: XCTestCase {
         )
     }
 
-    private func window(for variety: Variety, lastFrost: String? = "Apr 15", firstFrost: String? = nil) -> PlantingWindow {
+    private func window(for variety: Variety, lastFrost: String? = "Apr 15",
+                        firstFrost: String? = nil) -> PlantingWindow
+    {
         PlantingWindow(
             variety: variety, usdaZone: "5",
             lastFrostDate: lastFrost, firstFrostDate: firstFrost,
@@ -91,7 +92,7 @@ final class FrostDateServiceTests: XCTestCase {
     }
 
     func testIndoorStartWindow() throws {
-        let variety = makeVariety()  // no sow hints → indoorStart
+        let variety = makeVariety() // no sow hints → indoorStart
         let w = window(for: variety)
         XCTAssertEqual(w.variety.sowMethod, .indoorStart)
 
@@ -135,7 +136,7 @@ final class FrostDateServiceTests: XCTestCase {
         let expected = Calendar.current.date(byAdding: .day, value: -14, to: firstFrost)
         XCTAssertEqual(w.sowDate, expected)
         XCTAssertEqual(w.directSowDate, expected)
-        XCTAssertNil(w.transplantDate)  // outdoor material — no transplant step
+        XCTAssertNil(w.transplantDate) // outdoor material — no transplant step
     }
 
     /// No custom first frost in the profile → the USDA-zone first-fall-frost
@@ -162,7 +163,7 @@ final class FrostDateServiceTests: XCTestCase {
         let variety = makeVariety(plantingType: "Seed (direct sow)", frostTolerance: .tender, sowOffset: 10)
         let w = window(for: variety)
         XCTAssertEqual(variety.sowMethod, .directSow)
-        XCTAssertEqual(variety.directSowBuffer, 0)  // tender → at/after last frost
+        XCTAssertEqual(variety.directSowBuffer, 0) // tender → at/after last frost
 
         let lastFrost = try XCTUnwrap(w.lastFrost)
         XCTAssertEqual(w.sowDate, lastFrost)
@@ -173,7 +174,7 @@ final class FrostDateServiceTests: XCTestCase {
     func testHardyDirectSowWindow() throws {
         let variety = makeVariety(plantingType: "direct sow", frostTolerance: .hardy, sowOffset: 10)
         let w = window(for: variety)
-        XCTAssertEqual(variety.directSowBuffer, -10)  // hardy → before last frost
+        XCTAssertEqual(variety.directSowBuffer, -10) // hardy → before last frost
 
         let lastFrost = try XCTUnwrap(w.lastFrost)
         XCTAssertEqual(w.sowDate, Calendar.current.date(byAdding: .day, value: -10, to: lastFrost))
@@ -191,9 +192,8 @@ final class FrostDateServiceTests: XCTestCase {
 /// The zone field is free text. `Int(zone) ?? 5` handled every bad input badly:
 /// "99" produced frost dates in 2022 and 2029 with no feedback at all.
 final class USDAZoneParsingTests: XCTestCase {
-
     func testPlainZonesParse() {
-        for zone in 3...10 {
+        for zone in 3 ... 10 {
             XCTAssertEqual(FrostDateService.parseZone("\(zone)"), zone)
         }
     }

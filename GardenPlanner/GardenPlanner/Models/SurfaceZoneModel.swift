@@ -1,6 +1,6 @@
 import Foundation
-import SwiftData
 import simd
+import SwiftData
 
 @Model
 class SurfaceZone: Identifiable {
@@ -8,17 +8,18 @@ class SurfaceZone: Identifiable {
     var id: UUID = UUID()
     var name: String?
     var surfaceType: SurfaceZoneType = SurfaceZoneType.gardenBed
-    var polygonPoints: [[Double]] = []  // 2D coordinates of zone boundary
-    var elevation: Float = 0.0     // Height above ground (for steps, raised beds)
-    var lightLevel: Double = 50.0  // 0-100, where 0 = full shade, 100 = full sun
-    var wetness: WetnessLevel = WetnessLevel.moderate  // fully qualified: @Model macro rejects shorthand enum defaults
+    var polygonPoints: [[Double]] = [] // 2D coordinates of zone boundary
+    var elevation: Float = 0.0 // Height above ground (for steps, raised beds)
+    var lightLevel: Double = 50.0 // 0-100, where 0 = full shade, 100 = full sun
+    var wetness: WetnessLevel = WetnessLevel.moderate // fully qualified: @Model macro rejects shorthand enum defaults
     var soilType: SoilType?
     var windExposure: WindExposure?
     var notes: String = ""
 
-    var restoredFromGardenID: UUID?  // Set when this zone was copied by "restore last season".
+    var restoredFromGardenID: UUID? // Set when this zone was copied by "restore last season".
 
     // MARK: - Relationships
+
     @Relationship(inverse: \Garden.surfaceZones) var garden: Garden?
     // CloudKit requires all relationships optional — see Garden.surfaceZones note.
     @Relationship(deleteRule: .cascade) var plantInstances: [PlantInstance]? = []
@@ -35,7 +36,7 @@ class SurfaceZone: Identifiable {
         let pts = validPolygonPoints
         guard pts.count >= 3 else { return 0 }
         var sum = 0.0
-        for i in 0..<pts.count {
+        for i in 0 ..< pts.count {
             let j = (i + 1) % pts.count
             sum += pts[i][0] * pts[j][1]
             sum -= pts[j][0] * pts[i][1]
@@ -60,11 +61,11 @@ class SurfaceZone: Identifiable {
     /// and manual light levels are labeled consistently.
     static func lightLabel(for level: Double) -> String {
         switch level {
-        case 0...25: return "Shade"
-        case 26...50: return "Partial Shade"
-        case 51...75: return "Partial Sun"
-        case 76...100: return "Full Sun"
-        default: return "—"
+        case 0 ... 25: "Shade"
+        case 26 ... 50: "Partial Shade"
+        case 51 ... 75: "Partial Sun"
+        case 76 ... 100: "Full Sun"
+        default: "—"
         }
     }
 
@@ -74,9 +75,9 @@ class SurfaceZone: Identifiable {
 
     var wetnessDescription: String {
         switch wetness {
-        case .dry: return "Dry"
-        case .moderate: return "Moderate"
-        case .saturated: return "Saturated"
+        case .dry: "Dry"
+        case .moderate: "Moderate"
+        case .saturated: "Saturated"
         }
     }
 
@@ -122,20 +123,20 @@ enum SurfaceZoneType: String, Codable, CaseIterable {
 
     var canAcceptPlants: Bool {
         switch self {
-        case .gardenBed, .raisedBed: return true
-        case .concrete, .path, .lawn, .water, .other: return false
+        case .gardenBed, .raisedBed: true
+        case .concrete, .path, .lawn, .water, .other: false
         }
     }
 
     var colorHex: String {
         switch self {
-        case .gardenBed: return "#8B5E3C"
-        case .raisedBed: return "#A0522D"
-        case .concrete: return "#B0B0B0"
-        case .path: return "#C4A882"
-        case .lawn: return "#6B8E23"
-        case .water: return "#4682B4"
-        case .other: return "#808080"
+        case .gardenBed: "#8B5E3C"
+        case .raisedBed: "#A0522D"
+        case .concrete: "#B0B0B0"
+        case .path: "#C4A882"
+        case .lawn: "#6B8E23"
+        case .water: "#4682B4"
+        case .other: "#808080"
         }
     }
 }

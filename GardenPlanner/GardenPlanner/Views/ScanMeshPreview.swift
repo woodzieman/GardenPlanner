@@ -1,5 +1,5 @@
-import SwiftUI
 import SceneKit
+import SwiftUI
 
 // MARK: - 3D mesh preview (mesh-detail feature, 2026-12-17)
 
@@ -158,7 +158,7 @@ private struct MeshSceneView: UIViewRepresentable {
 
 #Preview {
     // Flat 1 m patch with a gentle mound — enough to verify framing/lighting.
-    let heights: [Float] = (0..<100).map { i in
+    let heights: [Float] = (0 ..< 100).map { i in
         let x = Double(i % 10), z = Double(i / 10)
         let dx = x - 4.5, dz = z - 4.5
         return Float(0.4 * exp(-(dx * dx + dz * dz) / 4.0))

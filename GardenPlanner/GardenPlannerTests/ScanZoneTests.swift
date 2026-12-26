@@ -1,12 +1,11 @@
-import XCTest
-import SwiftData
-import simd
 @testable import GardenPlanner
+import simd
+import SwiftData
+import XCTest
 
 /// Scan → garden-area conversion, plus the two processing fixes that sit
 /// next to it (RANSAC on a minority ground plane, full-surface meshes).
 final class ScanZoneTests: XCTestCase {
-
     private func makeContainer() throws -> ModelContainer {
         try ModelContainer(
             for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
@@ -34,11 +33,13 @@ final class ScanZoneTests: XCTestCase {
     }
 
     func testMakeZoneRejectsDegenerateBoundaries() throws {
-        XCTAssertNil(ScanZoneFactory.makeZone(from: try Scan(
-            heightmapData: [1], boundary: [[0, 0], [1, 1]])))
-        XCTAssertNil(ScanZoneFactory.makeZone(from: try Scan(
+        XCTAssertNil(try ScanZoneFactory.makeZone(from: Scan(
+            heightmapData: [1], boundary: [[0, 0], [1, 1]]
+        )))
+        XCTAssertNil(try ScanZoneFactory.makeZone(from: Scan(
             heightmapData: [1, 1, 1, 1], boundary: [[0, 0], [1, 0], [2, 0]],
-            gridCols: 2, gridRows: 2, cellSize: 1)))
+            gridCols: 2, gridRows: 2, cellSize: 1
+        )))
     }
 
     func testCreateZoneInsertsOnceAndCountsTowardGardenArea() throws {
@@ -77,10 +78,10 @@ final class ScanZoneTests: XCTestCase {
         // at ≥ 1 m). With 60 iterations a clean ground triple was a coin
         // flip; the fallback then fit a plane to one yard edge.
         var pts: [SIMD3<Float>] = []
-        for i in 0..<300 {
-            pts.append(SIMD3<Float>(Float(i % 20) * 0.2, Float((i * 13 % 10)) * 0.001, Float(i / 20) * 0.2))
+        for i in 0 ..< 300 {
+            pts.append(SIMD3<Float>(Float(i % 20) * 0.2, Float(i * 13 % 10) * 0.001, Float(i / 20) * 0.2))
         }
-        for i in 0..<700 {
+        for i in 0 ..< 700 {
             pts.append(SIMD3<Float>(Float(i % 35) * 0.3, 1.0 + Float(i % 7) * 0.3, Float(i / 35) * 0.25))
         }
         let inliers = try! GardenMapBuilder.extractGroundPlane(points: pts)

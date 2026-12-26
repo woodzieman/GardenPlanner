@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Browse and search the plant database.
 /// Filter by category, search by name, view details.
@@ -48,7 +48,7 @@ struct PlantListView: View {
             : byCategory
         // G-8: sort control (library scope).
         switch sortOrder {
-        case .name:     result.sort { $0.name < $1.name }
+        case .name: result.sort { $0.name < $1.name }
         case .maturity: result.sort { $0.daysToMature < $1.daysToMature }
         case .category: result.sort { ($0.category.rawValue, $0.name) < ($1.category.rawValue, $1.name) }
         }
@@ -100,7 +100,6 @@ struct PlantListView: View {
         .onChange(of: sortOrder) { _, _ in updateFiltered() }
     }
 
-
     // Extracted so the tab-root .maxContentWidth() wrapper doesn't
     // force the compiler to type-check the whole library list in one shot.
     private var plantLibraryList: some View {
@@ -112,28 +111,32 @@ struct PlantListView: View {
                 myPlantResults
             }
         }
-    .navigationTitle("Plant Library")
-    // GUI #19: system search field (cancel button, keyboard dismiss,
-    // search-suggestion support) replaces the hand-rolled text field.
-    .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search plants")
-    .toolbar {
-        ToolbarItem(placement: .navigationBarTrailing) {
-            Button {
-                isShowingScanner = true
-            } label: {
-                Label("Scan Seed", systemImage: "barcode.viewfinder")
+        .navigationTitle("Plant Library")
+        // GUI #19: system search field (cancel button, keyboard dismiss,
+        // search-suggestion support) replaces the hand-rolled text field.
+        .searchable(
+            text: $searchQuery,
+            placement: .navigationBarDrawer(displayMode: .automatic),
+            prompt: "Search plants"
+        )
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    isShowingScanner = true
+                } label: {
+                    Label("Scan Seed", systemImage: "barcode.viewfinder")
+                }
+                .accessibilityLabel("Scan a seed packet barcode")
             }
-            .accessibilityLabel("Scan a seed packet barcode")
         }
-    }
-    .sheet(isPresented: $isShowingScanner) {
-        SeedScannerView { record in
-            #if DEBUG
-            print("Seed record saved: \(record.barcode)")
-            #endif
+        .sheet(isPresented: $isShowingScanner) {
+            SeedScannerView { record in
+                #if DEBUG
+                    print("Seed record saved: \(record.barcode)")
+                #endif
+            }
         }
-    }
-    .badge(scope == .library ? filteredVarieties.count : myPlantRows.count)
+        .badge(scope == .library ? filteredVarieties.count : myPlantRows.count)
     }
 
     // Filter controls, split out so the List body type-checks quickly.
@@ -284,7 +287,9 @@ struct PlantListView: View {
                         )
                         .font(.caption2)
                         .foregroundStyle(.pink)
-                        .accessibilityLabel("Pollinator value \(info.value) of 3, blooms \(PollinatorService.bloomRangeText(info.bloomMonths))")
+                        .accessibilityLabel(
+                            "Pollinator value \(info.value) of 3, blooms \(PollinatorService.bloomRangeText(info.bloomMonths))"
+                        )
                     }
                 }
             }
@@ -296,28 +301,28 @@ struct PlantListView: View {
 
     private func categoryIcon(_ category: PlantCategory) -> String {
         switch category {
-        case .vegetable: return "🥬"
-        case .herb: return "🌿"
-        case .flower: return "🌸"
-        case .fruit: return "🍎"
-        case .root: return "🥕"
-        case .legume: return "🫘"
-        case .gourd: return "🎃"
-        case .allium: return "🧅"
-        case .brassica: return "🥦"
-        case .nightshade: return "🍅"
-        case .cucurbit: return "🥒"
-        case .leafyGreen: return "🥗"
-        case .other: return "🌱"
+        case .vegetable: "🥬"
+        case .herb: "🌿"
+        case .flower: "🌸"
+        case .fruit: "🍎"
+        case .root: "🥕"
+        case .legume: "🫘"
+        case .gourd: "🎃"
+        case .allium: "🧅"
+        case .brassica: "🥦"
+        case .nightshade: "🍅"
+        case .cucurbit: "🥒"
+        case .leafyGreen: "🥗"
+        case .other: "🌱"
         }
     }
 
     private func sunIcon(_ sunReq: SunRequirement) -> Image {
         switch sunReq {
-        case .fullSun: return Image(systemName: "sun.max.fill")
-        case .partialSun: return Image(systemName: "sun.haze.fill")
-        case .partialShade: return Image(systemName: "cloud.sun.fill")
-        case .fullShade: return Image(systemName: "cloud.fill")
+        case .fullSun: Image(systemName: "sun.max.fill")
+        case .partialSun: Image(systemName: "sun.haze.fill")
+        case .partialShade: Image(systemName: "cloud.sun.fill")
+        case .fullShade: Image(systemName: "cloud.fill")
         }
     }
 }

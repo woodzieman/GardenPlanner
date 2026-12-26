@@ -116,9 +116,19 @@ reminders feature, accessibility / `@Observable` / collector migrations.
 
 ## 4. Open (not blocked)
 
-1. **Full-tree SwiftFormat style normalization** (scoped done 2026-12-25:
-   `.swiftformat` config for Swift 6, CI lint moved to `--swift-version 6.0`;
-   a whole-tree reformat is still deferred — see `.swiftformat`).
+1. ~~Full-tree SwiftFormat style normalization~~ — **closed 2026-12-26:**
+   whole tree normalized with the pinned SwiftFormat 0.58.7 (the same build
+   CI uses): 125/129 files, +2,769/−1,787 — 120-col wrapping, trailing
+   whitespace, operator spacing, `redundantRawValues`. The config itself
+   needed fixing first: 0.58.7 rejects the old option names
+   (`swift-version`/`indent-width`/`max-line-length`); corrected to
+   `--swift-version`/`--indent`/`--max-width`. The config had never been
+   executed before this pass, and CI auto-loads `.swiftformat` from the repo
+   root, so CI's lint would have failed on the old config too. Verified:
+   idempotent lint (0/129), CI trailing-whitespace lint clean, string-literal
+   multiset audit (only interpolation-internal wraps and name-identical
+   CodingKeys raw values changed — both behavior-preserving), and the full
+   suite green.
 2. ~~Translations: pick up + translate the new Today / boundary-editor
    literals~~ — **closed 2026-12-26:** the catalog is at 397/397 keys with 0
    missing Spanish (verified against `Localizable.xcstrings`).

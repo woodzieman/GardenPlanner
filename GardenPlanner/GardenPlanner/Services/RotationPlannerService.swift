@@ -23,22 +23,22 @@ enum RotationGroup: String, CaseIterable, Codable {
     /// The next group in the rotation cycle.
     var next: RotationGroup {
         switch self {
-        case .legumes: return .heavyGreens
-        case .heavyGreens: return .fruiting
-        case .fruiting: return .rootsAlliums
-        case .rootsAlliums: return .legumes
-        case .none: return .none
+        case .legumes: .heavyGreens
+        case .heavyGreens: .fruiting
+        case .fruiting: .rootsAlliums
+        case .rootsAlliums: .legumes
+        case .none: .none
         }
     }
 
     /// Why this group belongs here after the previous group.
     var rationale: String {
         switch self {
-        case .legumes: return "Peas and beans fix nitrogen — the bed eats well all year."
-        case .heavyGreens: return "Brassicas and greens are heavy feeders; follow legumes to cash the nitrogen check."
-        case .fruiting: return "Tomatoes, corn, and squash are the heaviest feeders — give them the most fertile bed."
-        case .rootsAlliums: return "Light feeders that also break pest and disease cycles."
-        case .none: return "Perennials stay put — no rotation needed."
+        case .legumes: "Peas and beans fix nitrogen — the bed eats well all year."
+        case .heavyGreens: "Brassicas and greens are heavy feeders; follow legumes to cash the nitrogen check."
+        case .fruiting: "Tomatoes, corn, and squash are the heaviest feeders — give them the most fertile bed."
+        case .rootsAlliums: "Light feeders that also break pest and disease cycles."
+        case .none: "Perennials stay put — no rotation needed."
         }
     }
 }
@@ -57,7 +57,6 @@ struct ZoneRotationPlan: Identifiable {
 }
 
 enum RotationPlannerService {
-
     // MARK: - Pure core
 
     /// Map a variety to its rotation group. Category wins (it reflects how the
@@ -92,7 +91,7 @@ enum RotationPlannerService {
             .map(\.name)
             .sorted()
             .prefix(limit)
-            .map { $0 }
+            .map(\.self)
     }
 
     /// Decide the suggested group for a bed given the groups it carried this year.
@@ -140,7 +139,7 @@ enum RotationPlannerService {
                 }
 
                 let suggested = suggestNext(for: groups)
-                if groups.contains(.none) && groups.count == 1 {
+                if groups.contains(.none), groups.count == 1 {
                     notes.append("Perennial bed — leave as is, or edge with annuals for cut flowers.")
                 }
                 if groups.contains(.legumes) {

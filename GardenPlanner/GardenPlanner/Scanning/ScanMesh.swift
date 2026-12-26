@@ -1,8 +1,9 @@
 import Foundation
-import simd
 import SceneKit
+import simd
 
 // MARK: - Scan detail (mesh precision selection — 2026-12-17)
+
 //
 // "The scan should build a mesh; allow the user to select the finess of the
 // detail, from 10 cm to 1 cm precision." This file adds the user-facing
@@ -19,19 +20,19 @@ import SceneKit
 /// budget allows", surfaced back through `HeightGrid.cellSize`.
 enum ScanDetail: String, Codable, CaseIterable, Identifiable, Sendable {
     case cm10 = "10"
-    case cm5  = "5"
-    case cm2  = "2"
-    case cm1  = "1"
+    case cm5 = "5"
+    case cm2 = "2"
+    case cm1 = "1"
 
     var id: String { rawValue }
 
     /// Target cell size in meters (0.10 m coarsest ... 0.01 m finest).
     var cellSize: Double {
         switch self {
-        case .cm10: return 0.10
-        case .cm5:  return 0.05
-        case .cm2:  return 0.02
-        case .cm1:  return 0.01
+        case .cm10: 0.10
+        case .cm5: 0.05
+        case .cm2: 0.02
+        case .cm1: 0.01
         }
     }
 
@@ -41,10 +42,10 @@ enum ScanDetail: String, Codable, CaseIterable, Identifiable, Sendable {
     /// One-line description for the hint text under the picker.
     var hint: String {
         switch self {
-        case .cm10: return "Fastest, smallest files — gentle slopes only."
-        case .cm5:  return "Balanced detail and size. Good default."
-        case .cm2:  return "Fine relief — beds, mounds, and steps resolve."
-        case .cm1:  return "Maximum detail — larger files; auto-coarsens on very large areas."
+        case .cm10: "Fastest, smallest files — gentle slopes only."
+        case .cm5: "Balanced detail and size. Good default."
+        case .cm2: "Fine relief — beds, mounds, and steps resolve."
+        case .cm1: "Maximum detail — larger files; auto-coarsens on very large areas."
         }
     }
 
@@ -53,10 +54,10 @@ enum ScanDetail: String, Codable, CaseIterable, Identifiable, Sendable {
     /// resolution still depend on the device and the surface being scanned.
     var recommendedDistanceRange: (min: Double, max: Double) {
         switch self {
-        case .cm10: return (0.5, 2.0)
-        case .cm5:  return (0.3, 1.0)
-        case .cm2:  return (0.2, 0.6)
-        case .cm1:  return (0.1, 0.4)
+        case .cm10: (0.5, 2.0)
+        case .cm5: (0.3, 1.0)
+        case .cm2: (0.2, 0.6)
+        case .cm1: (0.1, 0.4)
         }
     }
 
@@ -165,7 +166,8 @@ struct ScanMesh: Sendable {
         guard cols >= 2, rows >= 2,
               heights.count % cols == 0,
               heights.count / cols == rows else { return nil }
-        guard heights.allSatisfy(\.isFinite) else { return nil } // one NaN would poison normals/colors for the whole mesh
+        guard heights.allSatisfy(\.isFinite)
+        else { return nil } // one NaN would poison normals/colors for the whole mesh
         guard bounds.minX.isFinite, bounds.maxX.isFinite,
               bounds.minZ.isFinite, bounds.maxZ.isFinite else { return nil }
         let width = bounds.maxX - bounds.minX
@@ -200,12 +202,12 @@ struct ScanMesh: Sendable {
         vertices.reserveCapacity(heights.count)
 
         func heightAt(_ gx: Int, _ gz: Int) -> Float? {
-            guard (0..<cols).contains(gx), (0..<rows).contains(gz) else { return nil }
+            guard (0 ..< cols).contains(gx), (0 ..< rows).contains(gz) else { return nil }
             return max(0, heights[gz * cols + gx])
         }
 
-        for gz in 0..<rows {
-            for gx in 0..<cols {
+        for gz in 0 ..< rows {
+            for gx in 0 ..< cols {
                 // Every grid node becomes a vertex (ground cells at 0) so
                 // quads span the whole surface; the maxH guard above rejects
                 // a flat grid unless the provisional preview allows it.
@@ -243,8 +245,8 @@ struct ScanMesh: Sendable {
         //   triangles (A, D, C) and (A, C, B)  [verified: both face +y]
         var indices: [UInt32] = []
         indices.reserveCapacity((cols - 1) * (rows - 1) * 6)
-        for gz in 0..<(rows - 1) {
-            for gx in 0..<(cols - 1) {
+        for gz in 0 ..< (rows - 1) {
+            for gx in 0 ..< (cols - 1) {
                 let a = vertexIndex[gz * cols + gx]
                 let b = vertexIndex[gz * cols + gx + 1]
                 let c = vertexIndex[(gz + 1) * cols + gx + 1]
@@ -287,7 +289,7 @@ struct ScanMesh: Sendable {
         guard polygon.count >= 3 else { return true }
         var inside = false
         var j = polygon.count - 1
-        for i in 0..<polygon.count {
+        for i in 0 ..< polygon.count {
             let xi = polygon[i][0], zi = polygon[i][1]
             let xj = polygon[j][0], zj = polygon[j][1]
             // (zi > z) != (zj > z) implies zi != zj, so the division is safe.
@@ -409,7 +411,7 @@ extension ScanMesh {
     /// Contiguous little...native-endian copy of a SIMD/integer array.
     /// `withUnsafeBytes` preserves the array's element stride (16 bytes for
     /// `SIMD3<Float>`/`SIMD4<Float>`), which is exactly what SceneKit expects.
-    private static func rawBytes<T>(_ array: [T]) -> Data {
+    private static func rawBytes(_ array: [some Any]) -> Data {
         array.withUnsafeBytes { Data($0) }
     }
 }

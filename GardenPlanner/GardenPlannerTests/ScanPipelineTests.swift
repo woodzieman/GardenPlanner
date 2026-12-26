@@ -1,9 +1,10 @@
-import XCTest
-import simd
 import CoreVideo
 @testable import GardenPlanner
+import simd
+import XCTest
 
 // MARK: - §3.2 serial collector + §9.4 map math
+
 //
 // The pure pieces of the scan pipeline, verifiable without a LiDAR device:
 // the ARKit integration itself (session queues, scene-depth buffers from the
@@ -44,7 +45,6 @@ private final class LivePreviewRecorder: @unchecked Sendable {
 }
 
 final class PointCloudCollectorTests: XCTestCase {
-
     func testAddRespectsCapAndMarksFull() async {
         let collector = PointCloudCollector(maxPoints: 10, publishInterval: 100)
         await collector.add(Array(repeating: SIMD3<Float>(0, 0, 1), count: 8))
@@ -85,7 +85,7 @@ final class PointCloudCollectorTests: XCTestCase {
         await collector.setProgressHandler { recorder.record($0, $1) }
 
         // 20 batches inside one publish window -> exactly one snapshot.
-        for _ in 0..<20 {
+        for _ in 0 ..< 20 {
             await collector.add([SIMD3<Float>(0, 0, 1)])
         }
         XCTAssertEqual(recorder.count, 1)
@@ -102,7 +102,7 @@ final class PointCloudCollectorTests: XCTestCase {
         let collector = PointCloudCollector(maxPoints: 100, publishInterval: 0)
         let recorder = ProgressRecorder()
         await collector.setProgressHandler { recorder.record($0, $1) }
-        for _ in 0..<5 {
+        for _ in 0 ..< 5 {
             await collector.add([SIMD3<Float>(0, 0, 1)])
         }
         XCTAssertEqual(recorder.count, 5)
@@ -128,7 +128,6 @@ final class PointCloudCollectorTests: XCTestCase {
 // MARK: - Depth unprojection
 
 final class DepthUnprojectionTests: XCTestCase {
-
     /// Synthetic scene-depth buffer (Float32 meters), same layout ARKit uses.
     ///
     /// Uses `OneComponent32Float` ('L00f') with no IOSurface properties — the
@@ -154,8 +153,8 @@ final class DepthUnprojectionTests: XCTestCase {
         CVPixelBufferLockBaseAddress(cvBuffer, [])
         let base = CVPixelBufferGetBaseAddress(cvBuffer)!.assumingMemoryBound(to: Float.self)
         let rowFloats = CVPixelBufferGetBytesPerRow(cvBuffer) / 4
-        for y in 0..<height {
-            for x in 0..<width {
+        for y in 0 ..< height {
+            for x in 0 ..< width {
                 base[y * rowFloats + x] = fill(x, y)
             }
         }
@@ -163,7 +162,9 @@ final class DepthUnprojectionTests: XCTestCase {
         return cvBuffer
     }
 
-    private func unproject(_ buffer: CVPixelBuffer, transform: simd_float4x4 = matrix_identity_float4x4) -> [SIMD3<Float>] {
+    private func unproject(_ buffer: CVPixelBuffer,
+                           transform: simd_float4x4 = matrix_identity_float4x4) -> [SIMD3<Float>]
+    {
         DepthUnprojection.worldPoints(
             depthMap: buffer,
             projectionMatrix: matrix_identity_float4x4,
@@ -186,7 +187,7 @@ final class DepthUnprojectionTests: XCTestCase {
     func testUniformDepthLiesOnAPlaneAtThatDepth() throws {
         // 32×32 at stride 32 -> stride 1: every pixel is sampled.
         let depth: Float = 2.0
-        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in depth })
+        let points = try unproject(makeDepthBuffer(width: 32, height: 32) { _, _ in depth })
         XCTAssertEqual(points.count, 32 * 32)
 
         // Never closer than the measured depth: the optical axis is the shortest
@@ -214,7 +215,7 @@ final class DepthUnprojectionTests: XCTestCase {
     }
 
     func testOutOfRangeDepthSamplesAreSkipped() throws {
-        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { x, _ in
+        let points = try unproject(makeDepthBuffer(width: 32, height: 32) { x, _ in
             x % 2 == 0 ? 0 : 2.0 // zeros are below minDepth
         })
         XCTAssertEqual(points.count, 32 * 16)
@@ -224,8 +225,8 @@ final class DepthUnprojectionTests: XCTestCase {
         var transform = matrix_identity_float4x4
         transform.columns.3 = SIMD4<Float>(10, 0, 0, 1) // camera at x = 10
         let depth: Float = 1.0
-        let points = unproject(try makeDepthBuffer(width: 32, height: 32) { _, _ in depth },
-                               transform: transform)
+        let points = try unproject(makeDepthBuffer(width: 32, height: 32) { _, _ in depth },
+                                   transform: transform)
         XCTAssertEqual(points.count, 32 * 32)
 
         let camera = SIMD3<Float>(10, 0, 0)
@@ -263,8 +264,8 @@ final class DepthUnprojectionTests: XCTestCase {
         p.columns.3 = SIMD4<Float>(0, 0, 2 * far * near / (near - far), 0)
 
         let depth: Float = 2.0
-        let points = DepthUnprojection.worldPoints(
-            depthMap: try makeDepthBuffer(width: 32, height: 32) { _, _ in depth },
+        let points = try DepthUnprojection.worldPoints(
+            depthMap: makeDepthBuffer(width: 32, height: 32) { _, _ in depth },
             projectionMatrix: p,
             cameraTransform: matrix_identity_float4x4
         )
@@ -276,13 +277,16 @@ final class DepthUnprojectionTests: XCTestCase {
             XCTAssertLessThanOrEqual(abs(point.y), depth / f + 0.001)
         }
         // The sample nearest the optical axis is near (0, 0, -depth).
-        let nearest = points.min(by: { simd_distance($0, SIMD3<Float>(0, 0, -depth)) < simd_distance($1, SIMD3<Float>(0, 0, -depth)) })!
+        let nearest = points.min(by: { simd_distance($0, SIMD3<Float>(0, 0, -depth)) < simd_distance(
+            $1,
+            SIMD3<Float>(0, 0, -depth)
+        ) })!
         XCTAssertLessThan(simd_distance(nearest, SIMD3<Float>(0, 0, -depth)), depth * 0.05)
     }
 
     func testStrideReducesSampleCount() throws {
         // 256 wide -> stride 8 on both axes.
-        let points = unproject(try makeDepthBuffer(width: 256, height: 256) { _, _ in 3.0 })
+        let points = try unproject(makeDepthBuffer(width: 256, height: 256) { _, _ in 3.0 })
         XCTAssertEqual(points.count, 32 * 32)
     }
 
@@ -292,7 +296,7 @@ final class DepthUnprojectionTests: XCTestCase {
         let points = [
             SIMD3<Float>(9, 0, 0),
             SIMD3<Float>(11, 0, 0),
-            SIMD3<Float>(10, 0, 2)
+            SIMD3<Float>(10, 0, 2),
         ]
         let distance = try XCTUnwrap(DepthUnprojection.medianCameraDistance(
             points: points,
@@ -305,7 +309,6 @@ final class DepthUnprojectionTests: XCTestCase {
 // MARK: - Map math
 
 final class GardenMapMathTests: XCTestCase {
-
     func testBoundaryOfSquareIsItsFourCorners() {
         let pts: [SIMD2<Double>] = [SIMD2(0, 0), SIMD2(10, 0), SIMD2(10, 10), SIMD2(0, 10), SIMD2(5, 5)]
         let hull = GardenMapBuilder.computeBoundary(points2D: pts)
@@ -346,8 +349,8 @@ final class GardenMapMathTests: XCTestCase {
         let pts = [
             SIMD3<Float>(1.0, 0.5, -1.0),
             SIMD3<Float>(1.05, 2.0, -1.05),
-            SIMD3<Float>(9, -3, -9),   // below the plane: skipped
-            SIMD3<Float>(50, 1, -50),  // projects outside the bounds: skipped
+            SIMD3<Float>(9, -3, -9), // below the plane: skipped
+            SIMD3<Float>(50, 1, -50), // projects outside the bounds: skipped
         ]
         let grid = GardenMapBuilder.computeHeightmap(
             points: pts, groundPlane: plane, bounds: bounds, cellSize: 1.0
@@ -416,7 +419,7 @@ final class GardenMapMathTests: XCTestCase {
         XCTAssertEqual(mesh.vertexCount, 9)
         XCTAssertEqual(mesh.triangleCount, 8)
         // Every triangle faces up (+y): the edge cross product has y > 0.
-        for t in 0..<(mesh.indices.count / 3) {
+        for t in 0 ..< (mesh.indices.count / 3) {
             let a = mesh.vertices[Int(mesh.indices[t * 3])]
             let b = mesh.vertices[Int(mesh.indices[t * 3 + 1])]
             let c = mesh.vertices[Int(mesh.indices[t * 3 + 2])]
@@ -465,10 +468,10 @@ final class GardenMapMathTests: XCTestCase {
     func testRansacFindsDominantGroundPlane() {
         // 900 near-coplanar ground points (±1 cm) + 100 points ~1 m above.
         var pts: [SIMD3<Float>] = []
-        for i in 0..<900 {
-            pts.append(SIMD3<Float>(Float(i % 30) * 0.1, Float((i * 37 % 100)) * 0.0001, Float(i / 30) * 0.1))
+        for i in 0 ..< 900 {
+            pts.append(SIMD3<Float>(Float(i % 30) * 0.1, Float(i * 37 % 100) * 0.0001, Float(i / 30) * 0.1))
         }
-        for i in 0..<100 {
+        for i in 0 ..< 100 {
             pts.append(SIMD3<Float>(Float(i) * 0.3, 1.0 + Float(i % 5) * 0.2, Float(i) * 0.2))
         }
         // RANSAC samples randomly (unseeded), but with a 90% dominant plane
@@ -484,7 +487,7 @@ final class GardenMapMathTests: XCTestCase {
     func testComputeBoundaryIgnoresNonFinitePoints() {
         let pts: [SIMD2<Double>] = [
             SIMD2(0, 0), SIMD2(10, 0), SIMD2(10, 10), SIMD2(0, 10),
-            SIMD2(.nan, 5), SIMD2(5, .infinity)
+            SIMD2(.nan, 5), SIMD2(5, .infinity),
         ]
         XCTAssertEqual(GardenMapBuilder.computeBoundary(points2D: pts).count, 4)
     }
@@ -493,7 +496,7 @@ final class GardenMapMathTests: XCTestCase {
         let plane = Plane(normal: simd_float3(0, 1, 0), distance: 0)
         let bounds: [SIMD2<Double>] = [
             SIMD2(0, 0), SIMD2(2, 0), SIMD2(2, 2), SIMD2(0, 2),
-            SIMD2(.nan, 1), SIMD2(1, .infinity)
+            SIMD2(.nan, 1), SIMD2(1, .infinity),
         ]
         let grid = GardenMapBuilder.computeHeightmap(
             points: [], groundPlane: plane, bounds: bounds, cellSize: 1.0
@@ -518,7 +521,7 @@ final class GardenMapMathTests: XCTestCase {
 
     func testPipelineRejectsDegenerateBoundary() {
         let points = [
-            SIMD3<Float>(0, 0, 0), SIMD3<Float>(1, 0, 0), SIMD3<Float>(2, 0, 0)
+            SIMD3<Float>(0, 0, 0), SIMD3<Float>(1, 0, 0), SIMD3<Float>(2, 0, 0),
         ]
         XCTAssertThrowsError(try GardenMapPipeline.process(points: points, hasNorthReference: false)) { error in
             XCTAssertEqual(error as? ScanError, .noBoundary)
@@ -526,7 +529,10 @@ final class GardenMapMathTests: XCTestCase {
     }
 
     func testTooFewPointsThrowsNoGroundPlane() {
-        XCTAssertThrowsError(try GardenMapBuilder.extractGroundPlane(points: [SIMD3<Float>(0, 0, 0), SIMD3<Float>(1, 0, 1)])) { error in
+        XCTAssertThrowsError(try GardenMapBuilder.extractGroundPlane(points: [
+            SIMD3<Float>(0, 0, 0),
+            SIMD3<Float>(1, 0, 1),
+        ])) { error in
             XCTAssertEqual(error as? ScanError, .noGroundPlane)
         }
     }
@@ -536,7 +542,7 @@ final class GardenMapMathTests: XCTestCase {
             SIMD3<Float>(0, 0, 0),
             SIMD3<Float>(1, 0, 0),
             SIMD3<Float>(0, 0, 1),
-            SIMD3<Float>(1, 0, 1)
+            SIMD3<Float>(1, 0, 1),
         ]
         guard let mesh = LiveScanMeshBuilder.build(points: points, detail: .cm5) else {
             return XCTFail("flat partial cloud should produce a provisional mesh")

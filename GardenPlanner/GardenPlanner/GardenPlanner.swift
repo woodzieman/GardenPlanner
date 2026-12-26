@@ -1,7 +1,7 @@
-import SwiftUI
-import SwiftData
-import UIKit
 import CoreSpotlight
+import SwiftData
+import SwiftUI
+import UIKit
 
 @main
 struct GardenPlannerApp: App {
@@ -93,7 +93,7 @@ struct MainTabView: View {
     /// the note in TrackView.dueTaskCount.
     private var overdueTaskCount: Int {
         let today = Calendar.current.startOfDay(for: Date())
-        return tasks.filter { !$0.completed && $0.dueDate < today }.count
+        return tasks.count(where: { !$0.completed && $0.dueDate < today })
     }
 
     /// Overdue tasks + weather reminders due today (sowing, hardening off,
@@ -103,7 +103,7 @@ struct MainTabView: View {
     }
 
     private var seedReadyCount: Int {
-        seedCells.filter { $0.status == .readyToTransplant }.count
+        seedCells.count(where: { $0.status == .readyToTransplant })
     }
 
     var body: some View {
@@ -363,7 +363,8 @@ struct GardenListView: View {
     private func gardenRow(_ garden: Garden) -> some View {
         HStack(spacing: 12) {
             Image(systemName: (garden.surfaceZones ?? []).isEmpty ? "square.dashed" : "leaf.fill")
-                .accessibilityLabel((garden.surfaceZones ?? []).isEmpty ? "Garden with no zones" : "Garden with \(garden.surfaceZones?.count ?? 0) zones")
+                .accessibilityLabel((garden.surfaceZones ?? [])
+                    .isEmpty ? "Garden with no zones" : "Garden with \(garden.surfaceZones?.count ?? 0) zones")
                 .font(.title3)
                 .foregroundStyle(Color.gardenPrimary)
 
@@ -456,7 +457,7 @@ struct AddGardenSheet: View {
                 }
             }
             .alert("Couldn't save garden", isPresented: $showSaveError) {
-                Button("OK", role: .cancel) { }
+                Button("OK", role: .cancel) {}
             } message: {
                 Text(saveErrorMessage)
             }
@@ -498,4 +499,3 @@ struct AddGardenSheet: View {
         }
     }
 }
-

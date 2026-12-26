@@ -9,18 +9,18 @@ enum PreservationEffort: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .easy: return "Easy"
-        case .moderate: return "Half a day"
-        case .project: return "Project"
+        case .easy: "Easy"
+        case .moderate: "Half a day"
+        case .project: "Project"
         }
     }
 
     /// Ordering used to sort methods easiest-first.
     var rank: Int {
         switch self {
-        case .easy: return 0
-        case .moderate: return 1
-        case .project: return 2
+        case .easy: 0
+        case .moderate: 1
+        case .project: 2
         }
     }
 }
@@ -52,40 +52,40 @@ enum PreservationTechnique: String, Codable, CaseIterable, Identifiable {
     /// Human-readable name used in lists and detail headers.
     var label: String {
         switch self {
-        case .freezing: return "Freezing"
-        case .pressureCanning: return "Pressure canning"
-        case .waterBathCanning: return "Water-bath canning"
-        case .fermenting: return "Lacto-fermentation"
-        case .vinegarPickling: return "Vinegar pickling"
-        case .dehydrating: return "Dehydrating"
-        case .curing: return "Curing & dry storage"
-        case .coldStorage: return "Cold storage"
-        case .sugarPreserving: return "Jams, jellies & syrups"
-        case .infusedVinegar: return "Infused vinegars"
-        case .infusedOil: return "Herb oils"
-        case .seedSaving: return "Seed saving"
-        case .airDrying: return "Air-drying"
-        case .dividing: return "Dividing & overwintering"
+        case .freezing: "Freezing"
+        case .pressureCanning: "Pressure canning"
+        case .waterBathCanning: "Water-bath canning"
+        case .fermenting: "Lacto-fermentation"
+        case .vinegarPickling: "Vinegar pickling"
+        case .dehydrating: "Dehydrating"
+        case .curing: "Curing & dry storage"
+        case .coldStorage: "Cold storage"
+        case .sugarPreserving: "Jams, jellies & syrups"
+        case .infusedVinegar: "Infused vinegars"
+        case .infusedOil: "Herb oils"
+        case .seedSaving: "Seed saving"
+        case .airDrying: "Air-drying"
+        case .dividing: "Dividing & overwintering"
         }
     }
 
     /// SF Symbol used by the library rows and technique guide.
     var systemImage: String {
         switch self {
-        case .freezing: return "snowflake"
-        case .pressureCanning: return "flame.fill"
-        case .waterBathCanning: return "water.waves"
-        case .fermenting: return "bubble.left.and.bubble.right"
-        case .vinegarPickling: return "drop.triangle"
-        case .dehydrating: return "wind"
-        case .curing: return "archivebox"
-        case .coldStorage: return "refrigerator"
-        case .sugarPreserving: return "cube.fill"
-        case .infusedVinegar: return "cup.and.saucer.fill"
-        case .infusedOil: return "drop.fill"
-        case .seedSaving: return "circle.dotted"
-        case .airDrying: return "leaf"
-        case .dividing: return "arrow.left.arrow.right"
+        case .freezing: "snowflake"
+        case .pressureCanning: "flame.fill"
+        case .waterBathCanning: "water.waves"
+        case .fermenting: "bubble.left.and.bubble.right"
+        case .vinegarPickling: "drop.triangle"
+        case .dehydrating: "wind"
+        case .curing: "archivebox"
+        case .coldStorage: "refrigerator"
+        case .sugarPreserving: "cube.fill"
+        case .infusedVinegar: "cup.and.saucer.fill"
+        case .infusedOil: "drop.fill"
+        case .seedSaving: "circle.dotted"
+        case .airDrying: "leaf"
+        case .dividing: "arrow.left.arrow.right"
         }
     }
 
@@ -93,33 +93,33 @@ enum PreservationTechnique: String, Codable, CaseIterable, Identifiable {
     var blurb: String {
         switch self {
         case .freezing:
-            return "Fastest method that keeps fresh flavor. Blanch most vegetables first, or enzymes keep working in the freezer."
+            "Fastest method that keeps fresh flavor. Blanch most vegetables first, or enzymes keep working in the freezer."
         case .pressureCanning:
-            return "The only safe way to can low-acid foods. 240–250 °F destroys botulism spores that boiling water never reaches."
+            "The only safe way to can low-acid foods. 240–250 °F destroys botulism spores that boiling water never reaches."
         case .waterBathCanning:
-            return "For high-acid foods only — fruit, pickles, acidified tomatoes. Never use it for plain vegetables or meats."
+            "For high-acid foods only — fruit, pickles, acidified tomatoes. Never use it for plain vegetables or meats."
         case .fermenting:
-            return "Salt pushes out water and invites lactic-acid bacteria while keeping spoilage organisms out."
+            "Salt pushes out water and invites lactic-acid bacteria while keeping spoilage organisms out."
         case .vinegarPickling:
-            return "Vinegar below pH 4.6 makes even low-acid vegetables safe to store — the acid does the work heat can't."
+            "Vinegar below pH 4.6 makes even low-acid vegetables safe to store — the acid does the work heat can't."
         case .dehydrating:
-            return "Removes the water microbes need. Slow, low heat; done means brittle or leathery with no cool moisture left."
+            "Removes the water microbes need. Slow, low heat; done means brittle or leathery with no cool moisture left."
         case .curing:
-            return "Hardens skins and seals wounds before dry storage — garlic necks, onion skins, squash rinds, sweet-potato callus."
+            "Hardens skins and seals wounds before dry storage — garlic necks, onion skins, squash rinds, sweet-potato callus."
         case .coldStorage:
-            return "No processing at all: the right temperature and humidity simply slows a crop down for months."
+            "No processing at all: the right temperature and humidity simply slows a crop down for months."
         case .sugarPreserving:
-            return "Sugar plus acid plus heat. Jams and syrups keep by water activity, not by canning alone."
+            "Sugar plus acid plus heat. Jams and syrups keep by water activity, not by canning alone."
         case .infusedVinegar:
-            return "Vinegar's acidity preserves whatever flavor you steep in it. Shelf-stable and fridge-stable."
+            "Vinegar's acidity preserves whatever flavor you steep in it. Shelf-stable and fridge-stable."
         case .infusedOil:
-            return "Flavor only — oil is a low-acid, oxygen-free environment. Refrigerate or freeze; never store at room temperature."
+            "Flavor only — oil is a low-acid, oxygen-free environment. Refrigerate or freeze; never store at room temperature."
         case .seedSaving:
-            return "Letting a crop finish so next season starts free. Dry to brittle, then cool, dark and airtight."
+            "Letting a crop finish so next season starts free. Dry to brittle, then cool, dark and airtight."
         case .airDrying:
-            return "Hang or lay stems where air moves and light is indirect. For flowers, teas, and potpourri."
+            "Hang or lay stems where air moves and light is indirect. For flowers, teas, and potpourri."
         case .dividing:
-            return "Clump plants and bulblets are free copies of the parent plant — lift, split, replant."
+            "Clump plants and bulblets are free copies of the parent plant — lift, split, replant."
         }
     }
 

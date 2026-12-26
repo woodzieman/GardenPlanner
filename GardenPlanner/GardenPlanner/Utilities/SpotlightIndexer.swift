@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 
 // MARK: - Core Spotlight (Siri Suggestions + Spotlight search)
+
 //
 // Indexing trays and gardens means "Siri, open my Bench 1 tray" and
 // Spotlight search find them, and tapping a result launches the app with

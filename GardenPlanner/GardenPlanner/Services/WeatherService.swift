@@ -1,18 +1,17 @@
-import Foundation
 import CoreLocation
+import Foundation
 
 /// Free, keyless weather API wrapper (Open-Meteo).
 /// No API key required, no server — pure client-side.
 /// Provides forecasts + frost alerts + planting window calculations.
 
-struct WeatherService {
-
+enum WeatherService {
     struct Forecast {
-        let temperature: Double       // daily MIN, Celsius
-        let temperatureMax: Double    // daily MAX, Celsius
-        let precipitation: Double     // mm
-        let windSpeed: Double         // km/h
-        let humidity: Double          // % (daily minimum)
+        let temperature: Double // daily MIN, Celsius
+        let temperatureMax: Double // daily MAX, Celsius
+        let precipitation: Double // mm
+        let windSpeed: Double // km/h
+        let humidity: Double // % (daily minimum)
     }
 
     struct FrostAlert: Identifiable {
@@ -25,8 +24,8 @@ struct WeatherService {
 
     enum FrostSeverity {
         case none
-        case watch    // temp 0-4°C
-        case warning  // temp < 0°C
+        case watch // temp 0-4°C
+        case warning // temp < 0°C
     }
 
     // MARK: - Open-Meteo client (shared; audit §9.2)
@@ -95,7 +94,7 @@ struct WeatherService {
         let dayCount = min(max(1, days), 16)
         var fields = [
             "temperature_2m_min", "temperature_2m_max",
-            "precipitation_sum", "wind_speed_10m_max"
+            "precipitation_sum", "wind_speed_10m_max",
         ]
         if includeHumidity { fields.append("relative_humidity_2m_min") }
         if includeGusts { fields.append("wind_gusts_10m_max") }
@@ -111,7 +110,8 @@ struct WeatherService {
               let mins = daily["temperature_2m_min"] as? [Any],
               let maxes = daily["temperature_2m_max"] as? [Any],
               let precip = daily["precipitation_sum"] as? [Any],
-              let winds = daily["wind_speed_10m_max"] as? [Any] else {
+              let winds = daily["wind_speed_10m_max"] as? [Any]
+        else {
             throw WeatherError.invalidResponse
         }
 
@@ -127,7 +127,8 @@ struct WeatherService {
         for (index, raw) in rawDates.enumerated() {
             guard let date = formatter.date(from: raw),
                   let minC = OpenMeteoDay.value(at: index, in: mins),
-                  let maxC = OpenMeteoDay.value(at: index, in: maxes) else {
+                  let maxC = OpenMeteoDay.value(at: index, in: maxes)
+            else {
                 continue
             }
             results.append(OpenMeteoDay(
@@ -185,7 +186,9 @@ struct WeatherService {
 
     /// Get planting window alerts (when it's time to sow/transplant).
     /// Uses the user's custom frost dates when provided, otherwise the USDA zone approximation.
-    static func plantingAlerts(frostDates: (last: String?, first: String?), usdaZone: String = "5", varieties: [Variety]) -> [String] {
+    static func plantingAlerts(frostDates: (last: String?, first: String?), usdaZone: String = "5",
+                               varieties: [Variety]) -> [String]
+    {
         let calendar = Calendar.current
         let today = Date()
         var alerts: [String] = []
@@ -195,23 +198,23 @@ struct WeatherService {
         let firstFrost = FrostDateService.parseFrostDate(frostDates.first ?? "", calendar: calendar)
             ?? FrostDateService.firstFallFrostDate(for: usdaZone)
 
-        guard let lastFrost = lastFrost else { return [] }
+        guard let lastFrost else { return [] }
 
         for variety in varieties {
             let sowWindow = calendar.date(byAdding: .day, value: -variety.sowOffset, to: lastFrost)
-            if let sowWindow = sowWindow {
+            if let sowWindow {
                 let daysUntilSow = Int(sowWindow.timeIntervalSince(today).days)
-                if daysUntilSow <= 7 && daysUntilSow >= 0 {
+                if daysUntilSow <= 7, daysUntilSow >= 0 {
                     alerts.append("Time to sow \(variety.name)")
                 }
             }
 
-            if let firstFrost = firstFrost, variety.frostTolerance == .tender {
+            if let firstFrost, variety.frostTolerance == .tender {
                 let daysUntilFrost = Int(firstFrost.timeIntervalSince(today).days)
                 // Only *upcoming* frosts: the old `<= 14` with no lower
                 // bound kept firing "frost expected soon" for months
                 // after the frost had already passed.
-                if daysUntilFrost <= 14 && daysUntilFrost >= 0 {
+                if daysUntilFrost <= 14, daysUntilFrost >= 0 {
                     alerts.append("Bring in \(variety.name) — frost expected soon")
                 }
             }
@@ -220,4 +223,3 @@ struct WeatherService {
         return Array(Set(alerts))
     }
 }
-

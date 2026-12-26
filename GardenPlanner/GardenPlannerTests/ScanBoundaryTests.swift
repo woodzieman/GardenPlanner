@@ -1,12 +1,11 @@
-import XCTest
-import SwiftData
 @testable import GardenPlanner
+import SwiftData
+import XCTest
 
 /// Pre-conversion boundary editing (`ScanBoundaryEditorView` rules): the
 /// geometry helpers in `ScanZoneFactory`, plus a zone built from an edited
 /// boundary instead of the stored hull.
 final class ScanBoundaryTests: XCTestCase {
-
     private let square: [[Double]] = [[0, 0], [10, 0], [10, 10], [0, 10]]
 
     private func makeContainer() throws -> ModelContainer {
@@ -87,7 +86,12 @@ final class ScanBoundaryTests: XCTestCase {
         garden.scans = [scan]
         context.insert(scan)
         try context.save()
-        XCTAssertFalse(ScanZoneFactory.createZone(from: scan, boundary: [[0, 0], [1, 0], [2, 0]], in: garden, context: context))
+        XCTAssertFalse(ScanZoneFactory.createZone(
+            from: scan,
+            boundary: [[0, 0], [1, 0], [2, 0]],
+            in: garden,
+            context: context
+        ))
         XCTAssertTrue((garden.surfaceZones ?? []).isEmpty)
     }
 }

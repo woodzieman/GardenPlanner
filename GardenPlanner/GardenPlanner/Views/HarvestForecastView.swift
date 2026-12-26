@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Harvest Forecast — "Eat It or Preserve It" (idea #3 from the 2026-12-16
 /// brainstorm). Turns harvest windows into a countdown: what's ready now, what
@@ -26,7 +26,7 @@ struct HarvestForecastView: View {
         let quantity: Int
         let zoneName: String?
         let harvestDate: Date?
-        let daysOut: Int?   // nil = unknown planting date
+        let daysOut: Int? // nil = unknown planting date
         let preserving: String
     }
 
@@ -41,11 +41,11 @@ struct HarvestForecastView: View {
         guard let garden = selectedGarden else { return [] }
         return allItems(garden).filter { item in
             switch (which, item.daysOut) {
-            case (.ready, let d?): return d <= 0
-            case (.week, let d?): return d > 0 && d <= 7
-            case (.twoWeeks, let d?): return d > 7 && d <= 14
-            case (.later, let d?): return d > 14
-            case (.ready, nil), (.week, nil), (.twoWeeks, nil), (.later, nil): return false
+            case let (.ready, d?): d <= 0
+            case let (.week, d?): d > 0 && d <= 7
+            case let (.twoWeeks, d?): d > 7 && d <= 14
+            case let (.later, d?): d > 14
+            case (.ready, nil), (.week, nil), (.twoWeeks, nil), (.later, nil): false
             }
         }
     }
@@ -59,7 +59,7 @@ struct HarvestForecastView: View {
                 let name = variety?.name ?? plant.varietyName
                 let days: Int? = {
                     guard let harvestDate = plant.harvestDate else { return nil }
-                    return Int(harvestDate.timeIntervalSinceNow / 86_400)
+                    return Int(harvestDate.timeIntervalSinceNow / 86400)
                 }()
                 return ForecastItem(
                     id: plant.id,
@@ -100,7 +100,7 @@ struct HarvestForecastView: View {
 
                     if let garden = selectedGarden {
                         let items = allItems(garden)
-                        let count = items.filter { ($0.daysOut ?? 1) <= 7 }.count
+                        let count = items.count(where: { ($0.daysOut ?? 1) <= 7 })
 
                         Section {
                             Label(
@@ -113,15 +113,27 @@ struct HarvestForecastView: View {
                         }
 
                         // G-4: status tints via design tokens, not raw palette.
-                        forecastSection("Ready now — eat it!", items: readyNow, icon: "exclamationmark.arrow.circlepath", tint: .gardenWarning)
-                        forecastSection("This week", items: thisWeek, icon: "calendar.day.timeline.left", tint: .gardenSuccess)
+                        forecastSection(
+                            "Ready now — eat it!",
+                            items: readyNow,
+                            icon: "exclamationmark.arrow.circlepath",
+                            tint: .gardenWarning
+                        )
+                        forecastSection(
+                            "This week",
+                            items: thisWeek,
+                            icon: "calendar.day.timeline.left",
+                            tint: .gardenSuccess
+                        )
                         forecastSection("Next 2 weeks", items: twoWeeks, icon: "calendar", tint: .gardenInfo)
                         forecastSection("Later this season", items: later, icon: "clock", tint: .secondary)
 
                         Section {
-                            Text("Big harvest? Preserve the surplus — freeze, can, dehydrate, or share it. Log what you pick in Harvest.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            Text(
+                                "Big harvest? Preserve the surplus — freeze, can, dehydrate, or share it. Log what you pick in Harvest."
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         }
                     }
                 }

@@ -14,7 +14,7 @@ extension PreservationRecipe {
         saltPercent: Double,
         saltNote: String,
         brine: Bool = false,
-        days: String = "5–10 days at 65–72 °F",
+        days _: String = "5–10 days at 65–72 °F",
         finish: String,
         yieldNote: String? = nil,
         season: String? = nil,
@@ -22,20 +22,29 @@ extension PreservationRecipe {
         extraSteps: [String] = [],
         notes: [String] = []
     ) -> PreservationMethod {
-        let saltGrams = Int((saltPercent * 10).rounded())  // g per 100 g
+        let saltGrams = Int((saltPercent * 10).rounded()) // g per 100 g
         var steps = [
             "Weigh the prepped vegetables before salting — fermentation salt is a percentage of weight, not a scoop.",
             prep,
             """
-            Mix in \(String(format: "%.1f", saltPercent))% salt by weight (\(saltGrams) g per 100 g of \(brine ? "water" : "vegetable")). \
-            \(saltNote) Use pickling or canning salt; iodized table salt and anything with anti-caking agents makes the brine cloudy and the texture soft.
+            Mix in \(String(format: "%.1f", saltPercent))% salt by weight (\(saltGrams) g per 100 g of \(brine ?
+                "water" : "vegetable")). \
+            \(
+                saltNote
+            ) Use pickling or canning salt; iodized table salt and anything with anti-caking agents makes the brine cloudy and the texture soft.
             """,
         ]
 
         if brine {
-            steps.append("Stir until the salt dissolves, then pour the brine over the vegetables so they are completely covered.")
+            steps
+                .append(
+                    "Stir until the salt dissolves, then pour the brine over the vegetables so they are completely covered."
+                )
         } else {
-            steps.append("Massage or stamp the salt in for 5–10 minutes until the vegetables release their own liquid and shrink by about a quarter.")
+            steps
+                .append(
+                    "Massage or stamp the salt in for 5–10 minutes until the vegetables release their own liquid and shrink by about a quarter."
+                )
         }
 
         steps.append(contentsOf: extraSteps)
@@ -46,7 +55,10 @@ extension PreservationRecipe {
             """
         )
         steps.append("Loosely cap or use an airlock, and burp the jar daily if capped — fermentation builds gas.")
-        steps.append("Ferment at 65–72 °F out of direct sun. Above 75 °F it goes soft and sour fast; below 60 °F it stalls.")
+        steps
+            .append(
+                "Ferment at 65–72 °F out of direct sun. Above 75 °F it goes soft and sour fast; below 60 °F it stalls."
+            )
         steps.append("Taste after day 5 and keep going until it's as sour as you like.")
         steps.append(finish)
 
@@ -59,7 +71,12 @@ extension PreservationRecipe {
             steps: steps,
             shelfLife: "Weeks to months refrigerated; flavor keeps evolving",
             storage: "Move to the fridge once it's sour enough — cold slows fermentation so it doesn't blow out or over-soften.",
-            equipment: ["Wide-mouth jar or crock", "Fermentation weights (or a cabbage leaf + small jar)", "Scale", "Airlock optional"],
+            equipment: [
+                "Wide-mouth jar or crock",
+                "Fermentation weights (or a cabbage leaf + small jar)",
+                "Scale",
+                "Airlock optional",
+            ],
             safety: [
                 "Keep everything submerged. Brine is the only thing standing between you and surface mold.",
                 "Surface mold (a dry, fuzzy layer) can be skimmed off with room below still firm and smelling clean; if the vegetables are soft, slimy, or smell like rot, compost the whole batch.",
@@ -71,6 +88,7 @@ extension PreservationRecipe {
             effort: effort
         )
     }
+
     // MARK: - Vinegar pickling
 
     /// Quick (refrigerator) or processed vinegar pickles. `processMinutes` nil
@@ -96,7 +114,10 @@ extension PreservationRecipe {
             """,
         ]
         steps.append(contentsOf: extraSteps)
-        steps.append("Pack jars with aromatics, fill with boiling brine leaving \(headspace) of headspace, and remove air bubbles with a chopstick.")
+        steps
+            .append(
+                "Pack jars with aromatics, fill with boiling brine leaving \(headspace) of headspace, and remove air bubbles with a chopstick."
+            )
 
         if let processMinutes {
             steps.append(
@@ -105,9 +126,15 @@ extension PreservationRecipe {
                 adding time for altitude (+5 min at 1,001–3,000 ft, +10 at 3,001–6,000, +15 at 6,001–8,000, +20 at 8,001–10,000).
                 """
             )
-            steps.append("Cool undisturbed 12–24 hours, check seals, label, and store. For crisp pickles, wait 2–3 weeks before opening — the garlic and dill need the time.")
+            steps
+                .append(
+                    "Cool undisturbed 12–24 hours, check seals, label, and store. For crisp pickles, wait 2–3 weeks before opening — the garlic and dill need the time."
+                )
         } else {
-            steps.append("Cool to room temperature, cap, and refrigerate. These keep for months cold but are not shelf-stable.")
+            steps
+                .append(
+                    "Cool to room temperature, cap, and refrigerate. These keep for months cold but are not shelf-stable."
+                )
             steps.append("Eat after 3–5 days once the brine has clouded and the flavor has mellowed.")
         }
 
@@ -118,11 +145,17 @@ extension PreservationRecipe {
             title: "Pickle \(plant.lowercased())",
             summary: "Vinegar below pH 4.6 makes even low-acid vegetables safe to store — the acid does the work heat can't.",
             steps: steps,
-            shelfLife: processMinutes == nil ? "Months refrigerated" : "At least 3 months in the pantry; best within a year",
+            shelfLife: processMinutes == nil ? "Months refrigerated" :
+                "At least 3 months in the pantry; best within a year",
             storage: processMinutes == nil
                 ? "Refrigerator door or shelf, always cold."
                 : "Cool, dark pantry. Refrigerate opened jars.",
-            equipment: ["Non-reactive jar (glass, not aluminum)", "Pickling or canning salt", "5% acidity vinegar", "Boiling-water canner (for shelf-stable jars)"],
+            equipment: [
+                "Non-reactive jar (glass, not aluminum)",
+                "Pickling or canning salt",
+                "5% acidity vinegar",
+                "Boiling-water canner (for shelf-stable jars)",
+            ],
             safety: [
                 "Use only tested ratios — don't cut vinegar, salt, or the brine volume in half 'to taste'. Acid percentage is a safety boundary, not a flavor dial.",
                 "Never add low-acid vegetables (onions, peppers, garlic) in quantities that displace the brine without adjusting the recipe.",
@@ -134,5 +167,4 @@ extension PreservationRecipe {
             effort: effort
         )
     }
-
 }

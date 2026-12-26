@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 // MARK: - Manage Gardens Sheet
@@ -56,28 +56,27 @@ struct ManageGardensSheet: View {
             }
         }
         .alert(gardensToDelete.count > 1
-               ? "Delete \(gardensToDelete.count) gardens?"
-               : "Delete Garden?",
-               isPresented: Binding(
-                    get: { !gardensToDelete.isEmpty },
-                    set: { if !$0 { gardensToDelete = [] } }
-               )) {
-            Button("Delete", role: .destructive) {
-                for garden in gardensToDelete {
-                    modelContext.delete(garden)
+            ? "Delete \(gardensToDelete.count) gardens?"
+            : "Delete Garden?",
+            isPresented: Binding(
+                get: { !gardensToDelete.isEmpty },
+                set: { if !$0 { gardensToDelete = [] } }
+            )) {
+                Button("Delete", role: .destructive) {
+                    for garden in gardensToDelete {
+                        modelContext.delete(garden)
+                    }
+                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                    gardensToDelete = []
                 }
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
-                gardensToDelete = []
-            }
-            Button("Cancel", role: .cancel) {
-                gardensToDelete = []
-            }
+                Button("Cancel", role: .cancel) {
+                    gardensToDelete = []
+                }
         } message: {
             Text("This removes its zones, plants, tasks, and history. This cannot be undone.")
         }
     }
 }
-
 
 // G-9 (GUI audit 2026-12-17): seeded preview — see PreviewData in DesignSystem.swift.
 #Preview {

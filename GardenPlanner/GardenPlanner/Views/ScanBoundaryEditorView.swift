@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Edit a scan's convex-hull boundary *before* it becomes a zone.
 ///
@@ -85,7 +85,9 @@ struct ScanBoundaryEditorView: View {
             .gesture(dragGesture(in: geometry.size))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Scan boundary editor canvas")
-            .accessibilityValue("\(edited.count) vertices, \(areaText) enclosed. Use the vertex list below to edit by voice.")
+            .accessibilityValue(
+                "\(edited.count) vertices, \(areaText) enclosed. Use the vertex list below to edit by voice."
+            )
             .accessibilityHint("Drag a vertex to move it, or tap an edge to add a vertex.")
         }
         .frame(height: editorHeight)
@@ -128,10 +130,15 @@ struct ScanBoundaryEditorView: View {
         for (index, point) in edited.enumerated() {
             let pt = viewPoint(point, in: size)
             let radius: CGFloat = selectedIndex == index ? 10 : 7
-            context.fill(Path(ellipseIn: CGRect(x: pt.x - radius, y: pt.y - radius, width: 2 * radius, height: 2 * radius)),
-                         with: .color(selectedIndex == index ? Color.gardenWarning : Color.gardenPrimary))
-            context.stroke(Path(ellipseIn: CGRect(x: pt.x - radius, y: pt.y - radius, width: 2 * radius, height: 2 * radius)),
-                           with: .color(.white), lineWidth: 1.5)
+            context.fill(
+                Path(ellipseIn: CGRect(x: pt.x - radius, y: pt.y - radius, width: 2 * radius, height: 2 * radius)),
+                with: .color(selectedIndex == index ? Color.gardenWarning : Color.gardenPrimary)
+            )
+            context.stroke(
+                Path(ellipseIn: CGRect(x: pt.x - radius, y: pt.y - radius, width: 2 * radius, height: 2 * radius)),
+                with: .color(.white),
+                lineWidth: 1.5
+            )
         }
     }
 
@@ -142,7 +149,7 @@ struct ScanBoundaryEditorView: View {
         guard scale > 0 else { return nil }
         return [
             rect.minX + Double((location.x - pad) / scale),
-            rect.maxY - Double((location.y - pad) / scale)
+            rect.maxY - Double((location.y - pad) / scale),
         ]
     }
 
@@ -163,7 +170,8 @@ struct ScanBoundaryEditorView: View {
                     selectedIndex = index
                 }
                 if let index = dragIndex, let world = worldPoint(at: value.location, in: size),
-                   let moved = ScanZoneFactory.movingVertex(edited, at: index, to: world) {
+                   let moved = ScanZoneFactory.movingVertex(edited, at: index, to: world)
+                {
                     edited = moved
                 }
             }
@@ -173,7 +181,8 @@ struct ScanBoundaryEditorView: View {
                 // A short, stationary touch on an edge inserts a vertex there.
                 if !wasDrag, abs(value.translation.width) < 8, abs(value.translation.height) < 8,
                    let world = worldPoint(at: value.location, in: size),
-                   let inserted = ScanZoneFactory.insertingVertex(onEdgeNearestTo: world, in: edited) {
+                   let inserted = ScanZoneFactory.insertingVertex(onEdgeNearestTo: world, in: edited)
+                {
                     edited = inserted
                 }
             }
@@ -216,14 +225,14 @@ struct ScanBoundaryEditorView: View {
             Button {
                 updateCoordinate(index: index, coordinate: coordinate, by: -0.1)
             } label: { Image(systemName: "minus.circle") }
-            .accessibilityLabel("Decrease \(label) coordinate")
+                .accessibilityLabel("Decrease \(label) coordinate")
             Text("\(label) \(String(format: "%.1f", value)) m")
                 .font(.caption.monospacedDigit())
                 .accessibilityValue(String(format: "%.1f meters", value))
             Button {
                 updateCoordinate(index: index, coordinate: coordinate, by: 0.1)
             } label: { Image(systemName: "plus.circle") }
-            .accessibilityLabel("Increase \(label) coordinate")
+                .accessibilityLabel("Increase \(label) coordinate")
         }
     }
 

@@ -1,5 +1,5 @@
-import XCTest
 @testable import GardenPlanner
+import XCTest
 
 /// Coverage for the reminders data layer added after the 2026-12-16 audit
 /// (TODO §6): the Caches-backed forecast store (audit §6.3), the
@@ -7,7 +7,6 @@ import XCTest
 /// unhide), and `ReminderScheduler.scheduledTriggers` — the pure planning
 /// step behind notification scheduling.
 final class ForecastStoreTests: XCTestCase {
-
     private var tempDir: URL!
 
     override func setUpWithError() throws {
@@ -30,7 +29,7 @@ final class ForecastStoreTests: XCTestCase {
 
     private func sampleBlob(fetchedAt: Date = Date()) -> ForecastStore.CacheBlob {
         let calendar = Calendar.current
-        let days = (0..<3).map { offset in
+        let days = (0 ..< 3).map { offset in
             WeatherService.DailyForecast(
                 date: calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: Date()))!,
                 minC: Double(offset), maxC: Double(offset) + 5,
@@ -239,7 +238,7 @@ final class ForecastStoreTests: XCTestCase {
         let plan = ReminderScheduler.scheduledTriggers(
             reminders: [
                 makeReminder(id: "future", date: tomorrow),
-                makeReminder(id: "past", date: yesterday)
+                makeReminder(id: "past", date: yesterday),
             ],
             now: now, calendar: calendar
         )
@@ -281,7 +280,7 @@ final class ForecastStoreTests: XCTestCase {
         XCTAssertTrue(farPlan.isEmpty)
 
         // A big garden is capped so the notification centre can't flood.
-        let many = (0..<(ReminderScheduler.maxScheduled + 10)).map {
+        let many = (0 ..< (ReminderScheduler.maxScheduled + 10)).map {
             makeReminder(id: "r\($0)", date: tomorrow)
         }
         let capped = ReminderScheduler.scheduledTriggers(reminders: many, now: Date(), calendar: calendar)

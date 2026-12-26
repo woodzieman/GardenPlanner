@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Track view — navigation hub for Calendar, Tasks, Harvest, Journal, and Weather.
 /// Regrouped into Plan / Monitor / Log sections with live badges (GUI #2,
@@ -20,7 +20,7 @@ struct TrackView: View {
     private var dueTaskCount: Int {
         let today = Calendar.current.startOfDay(for: Date())
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
-        return tasks.filter { !$0.completed && $0.dueDate < tomorrow }.count
+        return tasks.count(where: { !$0.completed && $0.dueDate < tomorrow })
     }
 
     /// Plants across all gardens whose harvest date has arrived (badge).
@@ -28,10 +28,10 @@ struct TrackView: View {
     private var readyHarvestCount: Int {
         let now = Date()
         return gardens.reduce(0) { partial, garden in
-            partial + (garden.plantInstances ?? []).filter { plant in
+            partial + (garden.plantInstances ?? []).count(where: { plant in
                 guard let harvest = plant.harvestDate, harvest <= now else { return false }
                 return plant.status != .dead && plant.status != .harvested
-            }.count
+            })
         }
     }
 

@@ -1,15 +1,15 @@
-import XCTest
-import SwiftData
-import simd
 @testable import GardenPlanner
+import simd
+import SwiftData
+import XCTest
 
 /// Regression tests for the 2026-12-24 fifty-improvements batch
 /// (see `IMPROVEMENTS_2026-12-24.md`). Each test pins one small hardening
 /// that previously failed silently.
 final class ImprovementsTests: XCTestCase {
-
     private func makeVariety(name: String = "Test Crop", category: PlantCategory = .vegetable,
-                             family: String = "Testaceae", frostTolerance: FrostTolerance = .tender) -> Variety {
+                             family: String = "Testaceae", frostTolerance: FrostTolerance = .tender) -> Variety
+    {
         Variety(name: name, family: family, category: category, spacing: 30, depth: 2,
                 daysToMature: 60, sunReq: .fullSun, moistureReq: .moderate,
                 frostTolerance: frostTolerance, waterNeed: .moderate, sowOffset: 45,
@@ -27,7 +27,9 @@ final class ImprovementsTests: XCTestCase {
 
     func testFitPlaneIgnoresNonFinitePoints() {
         var pts: [SIMD3<Float>] = []
-        for i in 0..<20 { pts.append(SIMD3<Float>(Float(i) * 0.1, 0, Float(i % 4) * 0.1)) }
+        for i in 0 ..< 20 {
+            pts.append(SIMD3<Float>(Float(i) * 0.1, 0, Float(i % 4) * 0.1))
+        }
         pts.append(SIMD3<Float>(.nan, 5, 0))
         pts.append(SIMD3<Float>(0, .infinity, 0))
         let plane = GroundOrientationService.fitPlane(points: pts)
@@ -44,7 +46,8 @@ final class ImprovementsTests: XCTestCase {
         let bounds: [SIMD2<Double>] = [SIMD2(0, 0), SIMD2(2, 0), SIMD2(2, 2), SIMD2(0, 2)]
         let grid = GardenMapBuilder.computeHeightmap(
             points: [SIMD3<Float>(.nan, 5, 0), SIMD3<Float>(1, 1, -1)],
-            groundPlane: plane, bounds: bounds, cellSize: 1.0)
+            groundPlane: plane, bounds: bounds, cellSize: 1.0
+        )
         XCTAssertEqual(grid.heights.max() ?? 0, 1, accuracy: 0.001)
     }
 
@@ -55,10 +58,16 @@ final class ImprovementsTests: XCTestCase {
     func testCloudKitGeometryRejectsGridCountMismatch() throws {
         // Header claims 3×3 but only 4 samples follow.
         var data = Data(Array("GPSG".utf8)); data.append(1)
-        func u32(_ v: UInt32) { for i in 0..<4 { data.append(UInt8((v >> (8 * i)) & 0xFF)) } }
-        func dbl(_ v: Double) { var b = v.bitPattern.littleEndian; withUnsafeBytes(of: &b) { data.append(contentsOf: $0) } }
+        func u32(_ v: UInt32) { for i in 0 ..< 4 {
+            data.append(UInt8((v >> (8 * i)) & 0xFF))
+        } }
+        func dbl(_ v: Double) {
+            var b = v.bitPattern.littleEndian; withUnsafeBytes(of: &b) { data.append(contentsOf: $0) }
+        }
         u32(3); u32(3); dbl(0.05); u32(4)
-        for _ in 0..<4 { var f: Float = 1; withUnsafeBytes(of: &f) { data.append(contentsOf: $0) } }
+        for _ in 0 ..< 4 {
+            var f: Float = 1; withUnsafeBytes(of: &f) { data.append(contentsOf: $0) }
+        }
         u32(0)
         XCTAssertNil(CloudKitGeometry.decode(data))
     }
@@ -131,7 +140,10 @@ final class ImprovementsTests: XCTestCase {
 
     func testRotationGroupFamilyIsCaseInsensitive() {
         XCTAssertEqual(RotationPlannerService.group(for: makeVariety(category: .other, family: "fabaceae")), .legumes)
-        XCTAssertEqual(RotationPlannerService.group(for: makeVariety(category: .other, family: "SOLANACEAE")), .fruiting)
+        XCTAssertEqual(
+            RotationPlannerService.group(for: makeVariety(category: .other, family: "SOLANACEAE")),
+            .fruiting
+        )
     }
 
     func testParseFrostDateAcceptsReversedAndAbbreviatedForms() {
@@ -146,7 +158,8 @@ final class ImprovementsTests: XCTestCase {
         let v = makeVariety(name: "Dup Crop", frostTolerance: .hardy)
         let alerts = WeatherService.plantingAlerts(
             frostDates: (last: "Apr 15", first: "Oct 15"), usdaZone: "5",
-            varieties: [v, v, v])
+            varieties: [v, v, v]
+        )
         XCTAssertEqual(Set(alerts).count, alerts.count)
     }
 
@@ -162,7 +175,8 @@ final class ImprovementsTests: XCTestCase {
                            date: tomorrow, crop: "tomato", notifiesOn: tomorrow)
         }
         let plan = ReminderScheduler.scheduledTriggers(
-            reminders: [reminder("dup"), reminder("dup")], now: now, calendar: calendar)
+            reminders: [reminder("dup"), reminder("dup")], now: now, calendar: calendar
+        )
         XCTAssertEqual(plan.map(\.id), ["dup"])
     }
 

@@ -1,7 +1,8 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 // MARK: - Plan Library (Phase Three: plan-block / succession library UI)
+
 //
 // Browse the curated plan-block library, view a block's contents, and apply a
 // block to a garden zone. Applying creates calendar-aware PlantInstance records
@@ -150,7 +151,9 @@ struct PlanBlockDetailView: View {
                         .frame(maxWidth: .infinity)
                 }
             } footer: {
-                Text("Creates plants in the chosen zone, with sowing dates computed from the planting calendar (indoor-start vs. direct-sow).")
+                Text(
+                    "Creates plants in the chosen zone, with sowing dates computed from the planting calendar (indoor-start vs. direct-sow)."
+                )
             }
         }
         .navigationTitle("Plan")
@@ -200,14 +203,14 @@ struct PlanApplySheet: View {
 
                 if let garden = selectedGarden {
                     Section("Zone") {
-                        if (garden.surfaceZones ?? []).filter({ $0.isPlantable }).isEmpty {
+                        if (garden.surfaceZones ?? []).filter(\.isPlantable).isEmpty {
                             Text("No plantable zones yet. Add a garden bed or raised bed in the Layout tab.")
                                 .font(Font.gardenCaption)
                                 .foregroundStyle(.secondary)
                         } else {
                             Picker("Zone", selection: $selectedZoneID) {
                                 Text("Select").tag(nil as UUID?)
-                                ForEach((garden.surfaceZones ?? []).filter({ $0.isPlantable })) { zone in
+                                ForEach((garden.surfaceZones ?? []).filter(\.isPlantable)) { zone in
                                     Text(zone.name ?? zone.surfaceType.rawValue).tag(zone.id)
                                 }
                             }
@@ -223,7 +226,7 @@ struct PlanApplySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") { apply() }
-                    .disabled(!canApply)
+                        .disabled(!canApply)
                 }
             }
             .onAppear {
@@ -244,7 +247,6 @@ struct PlanApplySheet: View {
             } message: {
                 Text(resultAlert ?? "")
             }
-
         }
     }
 
@@ -264,7 +266,8 @@ struct PlanApplySheet: View {
     }
 
     private func apply() {
-        guard let garden = selectedGarden, let zone = (garden.surfaceZones ?? []).first(where: { $0.id == selectedZoneID }) else { return }
+        guard let garden = selectedGarden,
+              let zone = (garden.surfaceZones ?? []).first(where: { $0.id == selectedZoneID }) else { return }
 
         let created = block.apply(to: zone, in: garden, context: modelContext)
         try? modelContext.save()
@@ -272,8 +275,8 @@ struct PlanApplySheet: View {
         // Report the outcome via an alert — the previous in-sheet banner was
         // set and then instantly dismissed, so the user never saw it.
         var message = "Added \(created.count) plant(s) to \(garden.name)."
-        let known = Set(created.map { $0.varietyName })
-        let skipped = block.items.filter { !known.contains($0.varietyName) }.map { $0.varietyName }
+        let known = Set(created.map(\.varietyName))
+        let skipped = block.items.filter { !known.contains($0.varietyName) }.map(\.varietyName)
         if !skipped.isEmpty {
             message += "\nCouldn't find in the plant database: \(skipped.joined(separator: ", "))."
         }

@@ -6,8 +6,7 @@ import Foundation
 /// Dates are never stored — always computed from:
 /// Profile (USDA zone, location) + Variety (daysToMature, sowOffset)
 
-struct FrostDateService {
-
+enum FrostDateService {
     private static var calendar: Calendar { Calendar.current }
 
     /// Current year, or next year if the seasonal window for this year has already passed.
@@ -34,7 +33,7 @@ struct FrostDateService {
     /// The zones this approximation covers. Outside 3...10 there is no
     /// meaningful frost estimate here — the linear model was fitted to the
     /// contiguous-USDA range.
-    static let supportedZoneRange = 3...10
+    static let supportedZoneRange = 3 ... 10
 
     /// Fallback when a zone string can't be parsed. Zone 5 is the middle of the
     /// supported range, so an unparseable value degrades to "roughly average"
@@ -80,8 +79,9 @@ struct FrostDateService {
     /// comment and the math can no longer drift apart (audit N3).
     static func lastSpringFrostDate(for zone: String) -> Date? {
         let zoneNum = effectiveZone(zone)
-        let baseDate = Calendar.current.date(from: DateComponents(year: springYear(), month: 5, day: 15)) ?? Calendar.current.startOfDay(for: Date())
-        let daysOffset = -(zoneNum - 3) * 14  // ~2 weeks per zone
+        let baseDate = Calendar.current.date(from: DateComponents(year: springYear(), month: 5, day: 15)) ?? Calendar
+            .current.startOfDay(for: Date())
+        let daysOffset = -(zoneNum - 3) * 14 // ~2 weeks per zone
 
         return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate) ?? baseDate
     }
@@ -97,8 +97,9 @@ struct FrostDateService {
     /// | First fall frost | Sep 15 | Sep 29 | Oct 13 | Oct 27 | Nov 10 | Nov 24 | Dec 8 | Dec 22 |
     static func firstFallFrostDate(for zone: String) -> Date? {
         let zoneNum = effectiveZone(zone)
-        let baseDate = Calendar.current.date(from: DateComponents(year: fallYear(), month: 9, day: 15)) ?? Calendar.current.startOfDay(for: Date())
-        let daysOffset = (zoneNum - 3) * 14  // ~2 weeks per zone
+        let baseDate = Calendar.current.date(from: DateComponents(year: fallYear(), month: 9, day: 15)) ?? Calendar
+            .current.startOfDay(for: Date())
+        let daysOffset = (zoneNum - 3) * 14 // ~2 weeks per zone
 
         return Calendar.current.date(byAdding: .day, value: daysOffset, to: baseDate) ?? baseDate
     }
@@ -142,15 +143,16 @@ struct FrostDateService {
             "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
             "january": 1, "february": 2, "march": 3, "april": 4,
             "june": 6, "july": 7, "august": 8, "september": 9,
-            "october": 10, "november": 11, "december": 12
+            "october": 10, "november": 11, "december": 12,
         ]
-        guard let month = months[monthStr.lowercased()], let day = Int(dayStr), (1...31).contains(day) else {
+        guard let month = months[monthStr.lowercased()], let day = Int(dayStr), (1 ... 31).contains(day) else {
             return nil
         }
 
         // Pick the season this year if it hasn't passed yet, otherwise next season.
         let thisYear = calendar.component(.year, from: Date())
-        var date = calendar.date(from: DateComponents(year: thisYear, month: month, day: day)) ?? calendar.startOfDay(for: Date())
+        var date = calendar.date(from: DateComponents(year: thisYear, month: month, day: day)) ?? calendar
+            .startOfDay(for: Date())
         if date < Date() {
             date = calendar.date(byAdding: .year, value: 1, to: date) ?? date
         }
@@ -218,7 +220,7 @@ extension PlantingWindow {
 
     /// Harvest date: days-to-maturity after sowing.
     var harvestDate: Date? {
-        guard let sowDate = sowDate else { return nil }
+        guard let sowDate else { return nil }
         return calendar.date(byAdding: .day, value: variety.daysToMature, to: sowDate)
     }
 

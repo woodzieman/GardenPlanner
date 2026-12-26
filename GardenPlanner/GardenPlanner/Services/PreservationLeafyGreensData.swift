@@ -14,10 +14,13 @@ enum PreservationLeafyGreensData {
                 pack: "Bag with paper towels to absorb moisture. Freeze for cooked dishes only.",
                 shelfLife: "Best within 2 months",
                 season: "Spring and fall",
-                notes: ["Blanching would destroy lettuce. Raw frozen lettuce thaws to slime — freeze only for smoothies, soups, or cooked fillings."]
+                notes: [
+                    "Blanching would destroy lettuce. Raw frozen lettuce thaws to slime — freeze only for smoothies, soups, or cooked fillings.",
+                ]
             ),
             PreservationRecipe.coldStore(
-                "Lettuce", prep: "Remove damaged outer leaves but leave the head intact; wrap loosely in a damp paper towel.",
+                "Lettuce",
+                prep: "Remove damaged outer leaves but leave the head intact; wrap loosely in a damp paper towel.",
                 temperature: "32–36 °F", humidity: "95–100%",
                 shelfLife: "1–2 weeks in the crisper",
                 place: "the crisper drawer, in a perforated bag",
@@ -81,7 +84,9 @@ enum PreservationLeafyGreensData {
                 shelfLife: "1–2 weeks, and longer after frost",
                 place: "the crisper drawer",
                 season: "Fall and winter",
-                notes: ["Kale is one of the longest-keeping leafy greens — it holds in the fridge for two weeks and better in a cold cellar."]
+                notes: [
+                    "Kale is one of the longest-keeping leafy greens — it holds in the fridge for two weeks and better in a cold cellar.",
+                ]
             ),
             PreservationRecipe.dehydrate(
                 "Kale", prep: "Strip leaves and dry thoroughly.",
@@ -98,7 +103,9 @@ enum PreservationLeafyGreensData {
                 blanchMinutes: 3,
                 pack: "Drain, squeeze, and bag in meal portions.",
                 season: "Fall",
-                notes: ["Collards are on the NCHFP 'cook' side of blanching — 3 minutes is the tested time for the leaves."]
+                notes: [
+                    "Collards are on the NCHFP 'cook' side of blanching — 3 minutes is the tested time for the leaves.",
+                ]
             ),
         ],
         "Mustard Greens": [
@@ -172,12 +179,15 @@ enum PreservationLeafyGreensData {
         ],
         "Chicory (Endive/Escarole)": [
             PreservationRecipe.coldStore(
-                "Chicory (Endive/Escarole)", prep: "Keep the head intact and wrap loosely; escarole stores longer than endive.",
+                "Chicory (Endive/Escarole)",
+                prep: "Keep the head intact and wrap loosely; escarole stores longer than endive.",
                 temperature: "32–36 °F", humidity: "95–100%",
                 shelfLife: "1–3 weeks",
                 place: "the crisper drawer",
                 season: "Fall and winter",
-                notes: ["Blanching the inner heads in the dark for the last week milder flavor — the same trick as forcing rhubarb."]
+                notes: [
+                    "Blanching the inner heads in the dark for the last week milder flavor — the same trick as forcing rhubarb.",
+                ]
             ),
         ],
         "Amaranth (Leaf type)": [

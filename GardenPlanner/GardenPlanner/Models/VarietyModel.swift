@@ -9,14 +9,14 @@ struct Variety: Identifiable, Codable, Hashable {
     let name: String
     let family: String
     let category: PlantCategory
-    let spacing: Double       // cm (plant spacing)
-    let depth: Double         // cm (planting depth)
-    let daysToMature: Int     // days to harvest
+    let spacing: Double // cm (plant spacing)
+    let depth: Double // cm (planting depth)
+    let daysToMature: Int // days to harvest
     let sunReq: SunRequirement
     let moistureReq: MoistureRequirement
     let frostTolerance: FrostTolerance
-    let waterNeed: WaterNeed  // liters per week
-    let sowOffset: Int        // indoor starts: days BEFORE the anchor frost to sow inside
+    let waterNeed: WaterNeed // liters per week
+    let sowOffset: Int // indoor starts: days BEFORE the anchor frost to sow inside
     /// Outdoor crops: signed days relative to the anchor frost — negative is
     /// before it (hardy cool-season crops), positive is after it (tender crops).
     /// nil falls back to the pre-2.1 heuristic (`hardy ? -sowOffset : 0`), which
@@ -31,16 +31,16 @@ struct Variety: Identifiable, Codable, Hashable {
     /// everything else measures from the last spring frost. Stores persisted
     /// before v2.2.0 decode as `.spring`.
     let plantingSeason: PlantingSeason
-    let harvestWindow: Int    // days from transplant to harvest window
-    let harvestWindowText: String?  // original display text from plants.json (e.g. "60-70 days")
+    let harvestWindow: Int // days from transplant to harvest window
+    let harvestWindowText: String? // original display text from plants.json (e.g. "60-70 days")
     let companions: [String]
     let antagonists: [String]
-    let sfgPerSquare: Int     // plants per square foot (SFG)
-    let barcode: String?       // Scanned barcode for quick matching
-    let matureHeight: Double  // cm
-    let matureWidth: Double   // cm
-    let sowStart: String?          // Human sowing guidance (e.g. "Start indoors 8-10 weeks before last frost")
-    let plantingType: String?      // e.g. "Transplant", "Seed (direct sow)"
+    let sfgPerSquare: Int // plants per square foot (SFG)
+    let barcode: String? // Scanned barcode for quick matching
+    let matureHeight: Double // cm
+    let matureWidth: Double // cm
+    let sowStart: String? // Human sowing guidance (e.g. "Start indoors 8-10 weeks before last frost")
+    let plantingType: String? // e.g. "Transplant", "Seed (direct sow)"
 
     init(
         id: UUID = UUID(),
@@ -106,9 +106,9 @@ struct Variety: Identifiable, Codable, Hashable {
         self.name = try c.decodeIfPresent(String.self, forKey: .name) ?? "Unknown"
         self.family = try c.decodeIfPresent(String.self, forKey: .family) ?? ""
         self.category = try c.decodeIfPresent(PlantCategory.self, forKey: .category) ?? .vegetable
-        self.spacing = max(0, try c.decodeIfPresent(Double.self, forKey: .spacing) ?? 10)
-        self.depth = max(0, try c.decodeIfPresent(Double.self, forKey: .depth) ?? 2)
-        self.daysToMature = max(0, try c.decodeIfPresent(Int.self, forKey: .daysToMature) ?? 60)
+        self.spacing = try max(0, c.decodeIfPresent(Double.self, forKey: .spacing) ?? 10)
+        self.depth = try max(0, c.decodeIfPresent(Double.self, forKey: .depth) ?? 2)
+        self.daysToMature = try max(0, c.decodeIfPresent(Int.self, forKey: .daysToMature) ?? 60)
         self.sunReq = try c.decodeIfPresent(SunRequirement.self, forKey: .sunReq) ?? .fullSun
         self.moistureReq = try c.decodeIfPresent(MoistureRequirement.self, forKey: .moistureReq) ?? .moderate
         self.frostTolerance = try c.decodeIfPresent(FrostTolerance.self, forKey: .frostTolerance) ?? .hardy
@@ -124,8 +124,8 @@ struct Variety: Identifiable, Codable, Hashable {
         // Physical measurements are lengths: a negative value in the data
         // is a data error, not a plant. Clamp instead of propagating it
         // into spacing/harvest maths downstream.
-        self.matureHeight = max(0, try c.decodeIfPresent(Double.self, forKey: .matureHeight) ?? 0)
-        self.matureWidth = max(0, try c.decodeIfPresent(Double.self, forKey: .matureWidth) ?? 0)
+        self.matureHeight = try max(0, c.decodeIfPresent(Double.self, forKey: .matureHeight) ?? 0)
+        self.matureWidth = try max(0, c.decodeIfPresent(Double.self, forKey: .matureWidth) ?? 0)
         self.sowStart = try c.decodeIfPresent(String.self, forKey: .sowStart)
         self.plantingType = try c.decodeIfPresent(String.self, forKey: .plantingType)
 
@@ -158,7 +158,7 @@ extension Variety {
     /// still resolves to .directSow.
     static let vegetativeMarkers = [
         "set", "crown", "division", "slip", "tuber", "cutting", "bare-root",
-        "bare root", "bulb", "pip", "offset", "corm", "root", "planted"
+        "bare root", "bulb", "pip", "offset", "corm", "root", "planted",
     ]
 
     /// How this variety gets into the garden: started inside, sown directly, or
@@ -209,13 +209,12 @@ final class Profile: Identifiable {
     // CloudKit does not support unique constraints; UUIDs are already globally unique.
     var id: UUID = UUID()
 
-
     var location: String?
     var usdaZone: String = "5"
     var lastFrostDate: String? = "Apr 15"
     var firstFrostDate: String? = "Oct 15"
     var householdSize: Int = 1
-    var units: UnitSystem = UnitSystem.metric  // fully qualified: @Model macro rejects shorthand enum defaults
+    var units: UnitSystem = UnitSystem.metric // fully qualified: @Model macro rejects shorthand enum defaults
     var hasLiDAR: Bool = false
 
     /// Inverse of `Garden.profile` — CloudKit requires every relationship to

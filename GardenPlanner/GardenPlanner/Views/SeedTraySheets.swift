@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UIKit
 
 // MARK: - Variety name picker (shared by cell editing and bulk fill)
@@ -88,13 +88,14 @@ struct NewSeedTraySheet: View {
         !customName.trimmingCharacters(in: .whitespaces).isEmpty
             && SeedTrayMath.isValidType(
                 rows: customRows, columns: customColumns,
-                lengthInches: customLengthInches, widthInches: customWidthInches)
+                lengthInches: customLengthInches, widthInches: customWidthInches
+            )
     }
 
     private var canCreate: Bool {
         switch source {
-        case .existing: return selectedTypeID != nil
-        case .custom: return customIsValid
+        case .existing: selectedTypeID != nil
+        case .custom: customIsValid
         }
     }
 
@@ -111,9 +112,11 @@ struct NewSeedTraySheet: View {
                     switch source {
                     case .existing:
                         if types.isEmpty {
-                            Text("No tray types yet — add a custom type or restart the app to load the built-in presets.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            Text(
+                                "No tray types yet — add a custom type or restart the app to load the built-in presets."
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         }
                         ForEach(types) { type in
                             Button {
@@ -137,13 +140,33 @@ struct NewSeedTraySheet: View {
                         }
                     case .custom:
                         TextField("Type name (e.g. 6 × 12 · 72 cells)", text: $customName)
-                        Stepper("Rows: \(customRows)", value: $customRows, in: SeedTrayMath.minRows...SeedTrayMath.maxRows)
-                        Stepper("Columns: \(customColumns)", value: $customColumns, in: SeedTrayMath.minColumns...SeedTrayMath.maxColumns)
-                        Stepper("Length: \(Int(customLengthInches))″", value: $customLengthInches, in: SeedTrayMath.minDimensionInches...SeedTrayMath.maxDimensionInches, step: 1)
-                        Stepper("Width: \(Int(customWidthInches))″", value: $customWidthInches, in: SeedTrayMath.minDimensionInches...SeedTrayMath.maxDimensionInches, step: 1)
-                        Text("\(SeedTrayMath.totalCells(rows: customRows, columns: customColumns)) cells · \(SeedTrayMath.formatLength(customLengthInches / Double(max(1, customColumns)))) × \(SeedTrayMath.formatLength(customWidthInches / Double(max(1, customRows)))) cells")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        Stepper(
+                            "Rows: \(customRows)",
+                            value: $customRows,
+                            in: SeedTrayMath.minRows ... SeedTrayMath.maxRows
+                        )
+                        Stepper(
+                            "Columns: \(customColumns)",
+                            value: $customColumns,
+                            in: SeedTrayMath.minColumns ... SeedTrayMath.maxColumns
+                        )
+                        Stepper(
+                            "Length: \(Int(customLengthInches))″",
+                            value: $customLengthInches,
+                            in: SeedTrayMath.minDimensionInches ... SeedTrayMath.maxDimensionInches,
+                            step: 1
+                        )
+                        Stepper(
+                            "Width: \(Int(customWidthInches))″",
+                            value: $customWidthInches,
+                            in: SeedTrayMath.minDimensionInches ... SeedTrayMath.maxDimensionInches,
+                            step: 1
+                        )
+                        Text(
+                            "\(SeedTrayMath.totalCells(rows: customRows, columns: customColumns)) cells · \(SeedTrayMath.formatLength(customLengthInches / Double(max(1, customColumns)))) × \(SeedTrayMath.formatLength(customWidthInches / Double(max(1, customRows)))) cells"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     }
                 }
 
@@ -198,7 +221,7 @@ struct NewSeedTraySheet: View {
 
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         let displayName = trimmedName.isEmpty
-            ? "\(type.name) #\(trays.filter { $0.type?.id == type.id }.count + 1)"
+            ? "\(type.name) #\(trays.count(where: { $0.type?.id == type.id }) + 1)"
             : trimmedName
         SeedTray.make(
             from: type, name: displayName, gardenID: gardenID,
@@ -250,9 +273,11 @@ struct EditSeedTraySheet: View {
                     TextField("Notes (optional)", text: $notes)
                 }
                 Section {
-                    Text("The tray's type — its rows × columns and cell size — is fixed when the tray is created. To change it, create a new tray from a different type.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "The tray's type — its rows × columns and cell size — is fixed when the tray is created. To change it, create a new tray from a different type."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Edit Tray")
@@ -305,8 +330,8 @@ struct EditSeedCellSheet: View {
 
     private var showsGerminatedDate: Bool {
         switch status {
-        case .germinated, .seedling, .readyToTransplant, .transplanted: return true
-        case .empty, .sown, .failed: return false
+        case .germinated, .seedling, .readyToTransplant, .transplanted: true
+        case .empty, .sown, .failed: false
         }
     }
 
@@ -326,7 +351,7 @@ struct EditSeedCellSheet: View {
                     }
                     if status != .empty {
                         DatePicker("Sow date", selection: $sowDate, displayedComponents: [.date])
-                        Stepper("Seeds sown: \(seedsSown)", value: $seedsSown, in: 1...12)
+                        Stepper("Seeds sown: \(seedsSown)", value: $seedsSown, in: 1 ... 12)
                     }
                     if showsGerminatedDate {
                         DatePicker("Germinated", selection: $germinatedDate, displayedComponents: [.date])
@@ -392,7 +417,7 @@ struct FillEmptyCellsSheet: View {
                 Section("Fill \(emptyCells.count) empty cell\(emptyCells.count == 1 ? "" : "s")") {
                     VarietyNamePicker(varietyName: $varietyName)
                     DatePicker("Sow date", selection: $sowDate, displayedComponents: [.date])
-                    Stepper("Seeds per cell: \(seedsPerCell)", value: $seedsPerCell, in: 1...12)
+                    Stepper("Seeds per cell: \(seedsPerCell)", value: $seedsPerCell, in: 1 ... 12)
                 }
                 Section {
                     Text("Only empty cells are filled — sown cells keep their variety and dates.")
@@ -416,7 +441,11 @@ struct FillEmptyCellsSheet: View {
 
     private func fill() {
         for cell in emptyCells {
-            cell.sow(varietyName: varietyName.trimmingCharacters(in: .whitespaces), date: sowDate, seedsSown: seedsPerCell)
+            cell.sow(
+                varietyName: varietyName.trimmingCharacters(in: .whitespaces),
+                date: sowDate,
+                seedsSown: seedsPerCell
+            )
         }
         try? modelContext.save()
         dismiss()
@@ -443,12 +472,14 @@ struct SowSelectionSheet: View {
             Form {
                 Section("Sow \(cells.count) selected cell\(cells.count == 1 ? "" : "s")") {
                     VarietyNamePicker(varietyName: $varietyName)
-                    Stepper("Seeds per cell: \(seedsPerCell)", value: $seedsPerCell, in: 1...12)
+                    Stepper("Seeds per cell: \(seedsPerCell)", value: $seedsPerCell, in: 1 ... 12)
                 }
                 Section {
-                    Text("Only the \(emptyCount) empty cell\(emptyCount == 1 ? "" : "s") in the selection are sown — sown cells keep their variety and dates.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "Only the \(emptyCount) empty cell\(emptyCount == 1 ? "" : "s") in the selection are sown — sown cells keep their variety and dates."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Sow Selection")
@@ -516,9 +547,11 @@ struct TrayTypesView: View {
                     }
                 }
                 Section {
-                    Text("Built-in types match the trays on hand. Custom types let you track any cell count — 6-packs, 72-cell flats, whatever you pick up next.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "Built-in types match the trays on hand. Custom types let you track any cell count — 6-packs, 72-cell flats, whatever you pick up next."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Tray Types")
@@ -535,7 +568,7 @@ struct TrayTypesView: View {
             .sheet(isPresented: $showingNewType) { TrayTypeFormSheet(type: nil) }
             .sheet(item: $typeToEdit) { type in TrayTypeFormSheet(type: type) }
             .alert("Tray type is in use", isPresented: $showInUseAlert) {
-                Button("OK", role: .cancel) { }
+                Button("OK", role: .cancel) {}
             } message: {
                 Text("Delete the trays using this type first, then you can remove the type.")
             }
@@ -553,7 +586,7 @@ struct TrayTypesView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text("\(trays.filter { $0.type?.id == type.id }.count) in use")
+            Text("\(trays.count(where: { $0.type?.id == type.id })) in use")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if type.isBuiltIn {
@@ -600,7 +633,12 @@ struct TrayTypeFormSheet: View {
 
     private var canSave: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
-            && SeedTrayMath.isValidType(rows: rows, columns: columns, lengthInches: lengthInches, widthInches: widthInches)
+            && SeedTrayMath.isValidType(
+                rows: rows,
+                columns: columns,
+                lengthInches: lengthInches,
+                widthInches: widthInches
+            )
     }
 
     var body: some View {
@@ -608,22 +646,40 @@ struct TrayTypeFormSheet: View {
             Form {
                 Section("Tray Type") {
                     TextField("Name (e.g. 6 × 12 · 72 cells)", text: $name)
-                    Stepper("Rows: \(rows)", value: $rows, in: SeedTrayMath.minRows...SeedTrayMath.maxRows)
-                    Stepper("Columns: \(columns)", value: $columns, in: SeedTrayMath.minColumns...SeedTrayMath.maxColumns)
-                    Stepper("Length: \(Int(lengthInches))″", value: $lengthInches, in: SeedTrayMath.minDimensionInches...SeedTrayMath.maxDimensionInches, step: 1)
-                    Stepper("Width: \(Int(widthInches))″", value: $widthInches, in: SeedTrayMath.minDimensionInches...SeedTrayMath.maxDimensionInches, step: 1)
-                    Text("\(SeedTrayMath.totalCells(rows: rows, columns: columns)) cells · \(SeedTrayMath.formatLength(lengthInches / Double(max(1, columns)))) × \(SeedTrayMath.formatLength(widthInches / Double(max(1, rows)))) cells")
+                    Stepper("Rows: \(rows)", value: $rows, in: SeedTrayMath.minRows ... SeedTrayMath.maxRows)
+                    Stepper(
+                        "Columns: \(columns)",
+                        value: $columns,
+                        in: SeedTrayMath.minColumns ... SeedTrayMath.maxColumns
+                    )
+                    Stepper(
+                        "Length: \(Int(lengthInches))″",
+                        value: $lengthInches,
+                        in: SeedTrayMath.minDimensionInches ... SeedTrayMath.maxDimensionInches,
+                        step: 1
+                    )
+                    Stepper(
+                        "Width: \(Int(widthInches))″",
+                        value: $widthInches,
+                        in: SeedTrayMath.minDimensionInches ... SeedTrayMath.maxDimensionInches,
+                        step: 1
+                    )
+                    Text(
+                        "\(SeedTrayMath.totalCells(rows: rows, columns: columns)) cells · \(SeedTrayMath.formatLength(lengthInches / Double(max(1, columns)))) × \(SeedTrayMath.formatLength(widthInches / Double(max(1, rows)))) cells"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                if isEditing, inUse {
+                    Section {
+                        Text(
+                            "This type is in use. Changing rows or columns only affects new trays — existing trays keep their grid."
+                        )
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                }
-                if isEditing && inUse {
-                    Section {
-                        Text("This type is in use. Changing rows or columns only affects new trays — existing trays keep their grid.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
                 }
-                if isEditing && type?.isBuiltIn != true {
+                if isEditing, type?.isBuiltIn != true {
                     Section {
                         Button("Delete Tray Type", role: .destructive) { showDeleteConfirm = true }
                     }
@@ -648,7 +704,7 @@ struct TrayTypeFormSheet: View {
                     }
                     dismiss()
                 }
-                Button("Cancel", role: .cancel) { }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Trays already created from this type are not affected.")
             }
