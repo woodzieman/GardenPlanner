@@ -104,9 +104,17 @@ SwiftFormat 0.58.7 and checks trailing whitespace.
 
 ### Localization (G-10, infrastructure)
 
-`Localizable.xcstrings` generated with 373 static UI strings, English
-source; symbol generation disabled (punctuation-only key collisions).
-**Remaining:** add non-English translations.
+`Localizable.xcstrings` at 639 keys, Spanish complete: 373 originally
+Xcode-extracted simple strings (English source; symbol generation
+disabled — punctuation-only key collisions) plus 266 added since (the
+whole-app simple-string pass + the interpolated-string batch).
+Interpolated keys are the printf format strings the runtime actually
+looks up (`%lld plants in this garden` — verified by dumping
+`LocalizedStringKey.key` via Mirror and against the compiled
+`es.lproj/Localizable.strings`); es values preserve specifier count and
+order, so a format mismatch can never misformat at runtime (unmatched
+keys simply fall back to English). **Remaining:** the gaps documented
+under §4 item 3 (skipped literals, String-typed contexts, human QA).
 
 ### Earlier closures (see git log)
 
@@ -146,16 +154,35 @@ reminders feature, accessibility / `@Observable` / collector migrations.
    garden→huerto, journal→diario) and its tú-imperative register for
    sentences / infinitive for labels. Verified: `json.tool` clean (CI's
    check), build + full suite green (actool compiles the catalog).
-   **Deliberately excluded — follow-up, one Xcode-extraction pass:**
-   interpolated strings (145+ already missing across the committed core
-   views, plus the seed-tray/Siri dialogs — raw `xcodebuild` does not extract
-   into the catalog, so they need Xcode's string extraction once, then a
-   translation batch); String-typed contexts the catalog can't localize
+   **Interpolated strings — closed 2026-12-26** (no Xcode extraction pass
+   needed after all): 58 keys added (581 → 639). The runtime lookup key
+   for `Text("…\(expr)…")` is the *printf format* string — `%lld` for
+   Int, `%@` for String/`.formatted(...)`, `%lf`/`%f` for Double/Float
+   (verified by dumping `LocalizedStringKey.key` through Mirror;
+   `LocalizedStringResource` — used by intent dialogs — uses the same
+   mechanism), so the manual keys are exactly what Xcode extraction would
+   write; a future extraction pass will find them already present. es
+   values keep specifier count + order (safety: keys that don't match fall
+   back to English, and a matched key always agrees on argument count, so
+   a bad translation can't crash or misformat). Skipped by design:
+   plural-hybrid literals (`cell\(count == 1 ? "" : "s")` — the ""/"s"
+   hack can't produce grammatical Spanish; needs a source refactor to
+   String-Catalog plural variations), optional-chain / Bool / unknown-type
+   interpolations (Bool & Optional hit a deprecated *unlocalized* fallback
+   in `LocalizedStringKey` anyway), `Summary("…\(\.$param)")` parameter
+   references, and String-typed contexts the catalog can't localize
    (`statRow`/`infoRow` labels, enum `.label`s, `DisplayRepresentation`,
    `SeedTrayIntentError.message`, SpotlightIndexer attributes, `Text`
-   ternaries with String branches, `LabeledContent(value:)`); and a human
-   Spanish QA pass. Optionally convert `SeedTrayIntentError.message` and the
-   row helpers to `LocalizedStringResource` so those become localizable.
+   ternaries with String branches, `LabeledContent(value:)`, and the
+   service-generated `Recommendation`/`GardenReminder` strings — all
+   plain `String`). Optionally convert `SeedTrayIntentError.message` and
+   the row helpers to `LocalizedStringResource` so those become
+   localizable. **Still open:** a human Spanish QA pass — now better
+   grounded: the resource pipeline is statically verified end-to-end
+   (catalog → actool → compiled es table contains the printf keys), and
+   the suite is green (392 tests, iPhone 18 Pro). The remaining check is
+   a Spanish-locale render pass: Settings → GardenPlanner → Language →
+   Spanish (or relaunch with `-AppleLanguages "(es-ES)"` launch args).
 4. **GitHub push** remains separate from the App Store Connect upload; push
    the release commits if you want CI to see them (`origin` =
    `github.com:woodzieman/GardenPlanner`).
