@@ -4,11 +4,11 @@
 >
 > **✅ Suite is green: 392 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 > (iPhone 18 Pro simulator, Xcode 27.3, iOS 26 floor / Swift 6; unsigned
-> `CI_UNSIGNED` path verified). 22 test files. Repo version is **2.5.0 / build 18**
-> (unreleased: iOS 26 / Swift 6 migration, §5 backlog, Seed Starting tab, and
-> the §7 tray drag-select / Siri batch). Last uploaded build is **2.4.2 / 16**
-> (App Store Connect/TestFlight 2026-12-24; ASC state `VALID`).
-> Physical LiDAR validation remains pending.
+> `CI_UNSIGNED` path verified). 22 test files. Repo version is **2.6.0 / build 19**
+> (unreleased: iOS 26 / Swift 6 migration, §5 backlog, Seed Starting tab,
+> the §7 tray drag-select / Siri batch, and the full Spanish localization).
+> Last uploaded build is **2.4.2 / 16** (App Store Connect/TestFlight
+> 2026-12-24; ASC state `VALID`). Physical LiDAR validation remains pending.
 >
 > Full history: `git log` + `docs/archive/`.
 
@@ -48,8 +48,10 @@ The 2026-12-24 scan fixes are simulator-tested only. On device, verify:
   ASC reports `VALID`. External-group distribution and Beta App Review were
   not performed; use the `distribute` lane if needed. Privacy questionnaire:
   `docs/AppStoreConnect_Checklist.md`, `docs/privacy.html`.
-- **2.5.0 / build 18** (Seed Starting + Siri/App Intents + the §7 batch) is
-  committed and test-green; archive/upload it when you're ready.
+- **2.6.0 / build 19** (Seed Starting + Siri/App Intents + the §7 batch +
+  full Spanish localization) is committed and test-green. Upload requires a
+  machine with the Apple Distribution certificate for team `2LFBN27WK8`
+  (the dev environment here has none) — run `fastlane beta` there.
 - Confirm whether any `AuthKey_*.p8` files were ever committed (no `.p8`
   path appears in git history — likely never) and **revoke any old keys**
   in the portal if unsure.

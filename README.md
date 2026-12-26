@@ -85,7 +85,7 @@ xcodebuild -project GardenPlanner.xcodeproj -scheme GardenPlanner \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test   # or `build`
 ```
 
-Last verified run: **315 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+Last verified run: **392 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 (2026-12-25, iPhone 18 Pro simulator, Xcode 27.3). CI
 (`.github/workflows/ci.yml`) runs the same suite on `macos-latest` for every
 push/PR, with Xcode pinned to the 27/26 lines and a guard that the executed
