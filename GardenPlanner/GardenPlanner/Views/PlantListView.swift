@@ -24,6 +24,15 @@ struct PlantListView: View {
         case library = "Library"
         case mine = "My Plants"
         var id: String { rawValue }
+
+        /// Display label as a localization key — `rawValue` is a stable id,
+        /// not display text, so the segmented control must not render it.
+        var label: LocalizedStringKey {
+            switch self {
+            case .library: "Library"
+            case .mine: "My Plants"
+            }
+        }
     }
 
     enum PlantSort: String, CaseIterable, Identifiable {
@@ -31,6 +40,15 @@ struct PlantListView: View {
         case maturity = "Days to maturity"
         case category = "Category"
         var id: String { rawValue }
+
+        /// Display label as a localization key (see `PlantScope.label`).
+        var label: LocalizedStringKey {
+            switch self {
+            case .name: "Name"
+            case .maturity: "Days to maturity"
+            case .category: "Category"
+            }
+        }
     }
 
     /// Cached varieties loaded asynchronously.
@@ -145,7 +163,7 @@ struct PlantListView: View {
             // G-8: scope toggle — curated library vs your placed plants.
             Picker("Scope", selection: $scope) {
                 ForEach(PlantScope.allCases) { option in
-                    Text(option.rawValue).tag(option)
+                    Text(option.label).tag(option)
                 }
             }
             .pickerStyle(.segmented)
@@ -163,7 +181,7 @@ struct PlantListView: View {
             // G-8: sort control.
             Picker("Sort by", selection: $sortOrder) {
                 ForEach(PlantSort.allCases) { option in
-                    Text(option.rawValue).tag(option)
+                    Text(option.label).tag(option)
                 }
             }
             .accessibilityLabel("Sort results")

@@ -104,9 +104,9 @@ SwiftFormat 0.58.7 and checks trailing whitespace.
 
 ### Localization (G-10, infrastructure)
 
-`Localizable.xcstrings` at 653 keys, Spanish complete: 373 originally
+`Localizable.xcstrings` at 668 keys, Spanish complete: 373 originally
 Xcode-extracted simple strings (English source; symbol generation
-disabled — punctuation-only key collisions) plus 280 added since (the whole-app simple-string pass, the interpolated-string batch, the row-helper labels, and the onboarding/validation captions).
+disabled — punctuation-only key collisions) plus 295 added since (the whole-app simple-string pass, the interpolated-string batch, the row-helper labels, the onboarding/validation captions, and the multi-line main-tab pass).
 Interpolated keys are the printf format strings the runtime actually
 looks up (`%lld plants in this garden` — verified by dumping
 `LocalizedStringKey.key` via Mirror and against the compiled
@@ -178,7 +178,7 @@ reminders feature, accessibility / `@Observable` / collector migrations.
    to `LocalizedStringKey` labels (+4 keys: Trays/Cells/Sown/Type,
    catalog → 643); `SeedTrayIntentError.message` stays `String` on
    purpose — its messages are asserted verbatim in `GardenIntentsTests`
-   and the Siri error surface gains little from localization.    **Still open:** a human Spanish QA pass across the remaining screens.
+   and the Siri error surface gains little from localization. **Still open:** a human Spanish QA pass across the remaining screens.
    The Spanish-locale render pass is done: the app was relaunched on the
    iPhone 18 Pro simulator with `-AppleLanguages "(es-ES)"`, onboarding
    renders in Spanish, and the pass surfaced the last onboarding gaps —
@@ -191,6 +191,19 @@ reminders feature, accessibility / `@Observable` / collector migrations.
    `LocalizedStringKey`). Re-render confirmed: "Zona 5 — se usa para
    todas las fechas de plantación". Suite green (392 tests, iPhone 18
    Pro).
+   A second render pass over the main tabs (Huertos/Semillero clean;
+   Plantas and Ajustes had gaps) closed them: the PlantListView
+   scope/sort pickers now render `option.label` (LocalizedStringKey)
+   instead of `option.rawValue`, `ClimatePhase.summary` returns
+   `LocalizedStringKey` (`label` stays String — identical in Spanish,
+   and reminder bodies interpolate it), and nine multi-line-call
+   literals the original same-line extractor missed (search prompts,
+   dialog titles, scan captions, the El Niño footer) joined the
+   catalog (+15 keys, → 668); both tabs re-render clean. The audit
+   inventoried ~70 more interpolated UI literals with translatable
+   words ("Scan complete. %lld points captured.", "Total area: …") —
+   the next batch; the remainder are pure numbers/symbols needing no
+   translation.
 4. **GitHub push** remains separate from the App Store Connect upload; push
    the release commits if you want CI to see them (`origin` =
    `github.com:woodzieman/GardenPlanner`).

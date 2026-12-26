@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI // LocalizedStringKey for `summary` — both call sites are Text(...)
 
 // MARK: - Climate phase (ENSO)
 
@@ -62,8 +63,11 @@ enum ClimatePhase: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// One-line explanation shown under the toggle.
-    var summary: String {
+    /// One-line explanation shown under the toggle. Returns a localization
+    /// key (not a String) so the catalog can translate it; `label` stays a
+    /// plain String on purpose — "Normal"/"El Niño"/"La Niña" are identical
+    /// in Spanish, and reminder bodies interpolate it into String copy.
+    var summary: LocalizedStringKey {
         switch self {
         case .normal:
             "Planning against your frost dates as they are."

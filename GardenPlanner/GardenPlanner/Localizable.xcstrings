@@ -69,6 +69,23 @@
         }
       }
     },
+    "%@%lld days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@%lld days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@%lld días"
+          }
+        }
+      }
+    },
     "%@, due %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1701,6 +1718,23 @@
         }
       }
     },
+    "Cool, stormy spring: frost lingers ~1 week later and arrives ~1 week earlier in fall — a shorter season, so hold tender plants back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cool, stormy spring: frost lingers ~1 week later and arrives ~1 week earlier in fall — a shorter season, so hold tender plants back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primavera fresca y tormentosa: la helada se prolonga ~1 semana más tarde y llega ~1 semana antes en otoño — una temporada más corta, así que protege las plantas sensibles."
+          }
+        }
+      }
+    },
     "Copy %lld zone(s) + plant(s) from %lld season garden(s) ": {
       "extractionState": "manual",
       "localizations": {
@@ -2092,6 +2126,23 @@
         }
       }
     },
+    "Creates an editable zone from the scan boundary, sized in real meters. Edit first to trim stray corners before converting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creates an editable zone from the scan boundary, sized in real meters. Edit first to trim stray corners before converting."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una zona editable a partir del límite del escaneo, dimensionada en metros reales. Edita primero para recortar esquinas sueltas antes de convertir."
+          }
+        }
+      }
+    },
     "Creates plants in the chosen zone, with sowing dates computed from the planting calendar (indoor-start vs. direct-sow).": {
       "extractionState": "manual",
       "localizations": {
@@ -2207,6 +2258,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Las fechas se calculan desde tus fechas de helada. Cámbialas en Ajustes → Editar perfil."
+          }
+        }
+      }
+    },
+    "Days to maturity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days to maturity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días hasta la madurez"
           }
         }
       }
@@ -2377,6 +2445,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elimina primero las bandejas que usan este tipo; después podrás eliminarlo."
+          }
+        }
+      }
+    },
+    "Delete this plant?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this plant?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar esta planta?"
           }
         }
       }
@@ -2836,6 +2921,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esfuerzo: %@"
+          }
+        }
+      }
+    },
+    "El Niño / La Niña shift the frost dates that sowing, hardening-off, transplant, and frost-protection reminders are built from. Full list, per-plant weather gates, and snooze controls live on Track → Reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Niño / La Niña shift the frost dates that sowing, hardening-off, transplant, and frost-protection reminders are built from. Full list, per-plant weather gates, and snooze controls live on Track → Reminders."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Niño / La Niña desplazan las fechas de helada de las que se construyen los recordatorios de siembra, aclimatación, trasplante y protección contra heladas. La lista completa, los umbrales meteorológicos por planta y los controles de aplazamiento están en Seguimiento → Recordatorios."
           }
         }
       }
@@ -4642,6 +4744,23 @@
         }
       }
     },
+    "Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca"
+          }
+        }
+      }
+    },
     "Light": {
       "extractionState": "manual",
       "localizations": {
@@ -5237,6 +5356,23 @@
         }
       }
     },
+    "My Plants": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Plants"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis plantas"
+          }
+        }
+      }
+    },
     "Name": {
       "extractionState": "manual",
       "localizations": {
@@ -5352,6 +5488,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota nueva"
+          }
+        }
+      }
+    },
+    "New Seed Tray": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Seed Tray"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva bandeja de semillas"
           }
         }
       }
@@ -5845,6 +5998,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aún no hay escaneos."
+          }
+        }
+      }
+    },
+    "No scene depth on this device — LiDAR/stereo scanning isn't available. Use the manual map editor instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No scene depth on this device — LiDAR/stereo scanning isn't available. Use the manual map editor instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no tiene profundidad de escena — el escaneo LiDAR/estéreo no está disponible. Usa el editor de mapas manual."
           }
         }
       }
@@ -6610,6 +6780,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan aplicado"
+          }
+        }
+      }
+    },
+    "Planning against your frost dates as they are.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planning against your frost dates as they are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planificas según tus fechas de helada tal como son."
           }
         }
       }
@@ -7447,6 +7634,23 @@
         }
       }
     },
+    "Reset all app data?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all app data?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restablecer todos los datos de la app?"
+          }
+        }
+      }
+    },
     "Reset zoom and pan": {
       "extractionState": "manual",
       "localizations": {
@@ -7936,6 +8140,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar en la biblioteca de plantas…"
+          }
+        }
+      }
+    },
+    "Search plants": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search plants"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar plantas"
+          }
+        }
+      }
+    },
+    "Search tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search tasks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar tareas"
           }
         }
       }
@@ -10078,6 +10316,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esperando suficientes puntos para crear una vista previa…"
+          }
+        }
+      }
+    },
+    "Warm, wet winter: spring frost usually arrives ~1 week earlier and fall frost ~1 week later — a longer season, so sow and transplant earlier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm, wet winter: spring frost usually arrives ~1 week earlier and fall frost ~1 week later — a longer season, so sow and transplant earlier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invierno cálido y húmedo: la helada primaveral suele llegar ~1 semana antes y la de otoño ~1 semana más tarde — una temporada más larga, así que siembra y trasplanta antes."
           }
         }
       }
