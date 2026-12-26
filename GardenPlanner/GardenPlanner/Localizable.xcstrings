@@ -1310,6 +1310,23 @@
         }
       }
     },
+    "Cells": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cells"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celdas"
+          }
+        }
+      }
+    },
     "Cells · %lld rows × %lld columns": {
       "extractionState": "manual",
       "localizations": {
@@ -8450,6 +8467,23 @@
         }
       }
     },
+    "Sown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sown"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sembradas"
+          }
+        }
+      }
+    },
     "Sow…": {
       "extractionState": "manual",
       "localizations": {
@@ -9538,6 +9572,23 @@
         }
       }
     },
+    "Trays": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trays"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandejas"
+          }
+        }
+      }
+    },
     "Trays (%lld)": {
       "extractionState": "manual",
       "localizations": {
@@ -9619,6 +9670,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prueba: "
+          }
+        }
+      }
+    },
+    "Type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo"
           }
         }
       }

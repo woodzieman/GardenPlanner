@@ -278,7 +278,7 @@ struct SeedTrayDetailView: View {
         }
     }
 
-    private func infoRow(_ label: String, _ value: String) -> some View {
+    private func infoRow(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack {
             Text(label)
                 .foregroundStyle(.secondary)

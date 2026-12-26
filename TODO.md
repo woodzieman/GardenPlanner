@@ -104,10 +104,11 @@ SwiftFormat 0.58.7 and checks trailing whitespace.
 
 ### Localization (G-10, infrastructure)
 
-`Localizable.xcstrings` at 639 keys, Spanish complete: 373 originally
+`Localizable.xcstrings` at 643 keys, Spanish complete: 373 originally
 Xcode-extracted simple strings (English source; symbol generation
-disabled — punctuation-only key collisions) plus 266 added since (the
-whole-app simple-string pass + the interpolated-string batch).
+disabled — punctuation-only key collisions) plus 270 added since (the
+whole-app simple-string pass, the interpolated-string batch, and the
+row-helper labels).
 Interpolated keys are the printf format strings the runtime actually
 looks up (`%lld plants in this garden` — verified by dumping
 `LocalizedStringKey.key` via Mirror and against the compiled
@@ -175,9 +176,11 @@ reminders feature, accessibility / `@Observable` / collector migrations.
    `SeedTrayIntentError.message`, SpotlightIndexer attributes, `Text`
    ternaries with String branches, `LabeledContent(value:)`, and the
    service-generated `Recommendation`/`GardenReminder` strings — all
-   plain `String`). Optionally convert `SeedTrayIntentError.message` and
-   the row helpers to `LocalizedStringResource` so those become
-   localizable. **Still open:** a human Spanish QA pass — now better
+   plain `String`). The row helpers (`statRow`/`infoRow`) were converted
+   to `LocalizedStringKey` labels (+4 keys: Trays/Cells/Sown/Type,
+   catalog → 643); `SeedTrayIntentError.message` stays `String` on
+   purpose — its messages are asserted verbatim in `GardenIntentsTests`
+   and the Siri error surface gains little from localization. **Still open:** a human Spanish QA pass — now better
    grounded: the resource pipeline is statically verified end-to-end
    (catalog → actool → compiled es table contains the printf keys), and
    the suite is green (392 tests, iPhone 18 Pro). The remaining check is

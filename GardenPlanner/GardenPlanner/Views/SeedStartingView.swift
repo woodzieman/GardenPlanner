@@ -220,7 +220,7 @@ struct SeedStartingView: View {
         }
     }
 
-    private func statRow(icon: String, label: String, value: String, tint: Color = .primary) -> some View {
+    private func statRow(icon: String, label: LocalizedStringKey, value: String, tint: Color = .primary) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
                 .foregroundStyle(Color.gardenPrimary)
