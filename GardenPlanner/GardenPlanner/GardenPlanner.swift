@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import UIKit
+import CoreSpotlight
 
 @main
 struct GardenPlannerApp: App {
@@ -9,6 +10,17 @@ struct GardenPlannerApp: App {
             RootView()
                 .task {
                     DeviceDiagnostics.checkLiDARCapability()
+                }
+                // Spotlight result tapped: the activity carries the
+                // `uniqueIdentifier` SpotlightIndexer stamped on each tray /
+                // garden. Parse it into a DeepLinkTarget and let the tab bar /
+                // list views consume it (works cold or foreground).
+                .onContinueUserActivity(CSSearchableItemActionType) { activity in
+                    guard let identifier = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
+                          let target = DeepLinkTarget.parse(identifier) else { return }
+                    Task { @MainActor in
+                        DeepLinkRouter.shared.route(target)
+                    }
                 }
         }
         .modelContainer(Self.modelContainer)
@@ -33,14 +45,19 @@ struct RootView: View {
         }
         .task {
             DeviceDiagnostics.checkLiDARCapability()
+            SpotlightIndexer.reindex(context: modelContext)
             await pollWeatherReminders()
         }
         // Daily weather poll: refresh whenever the app returns to the
         // foreground. ForecastStore no-ops while its cached outlook is under
         // 12 h old, so this is cheap; notifications for the days ahead are
         // re-scheduled from whatever the latest poll produced.
+        // Spotlight is refreshed on the same beat: the store is tiny, so a
+        // full re-index (with stale-item deletion) is simpler and more robust
+        // than hooking every mutation site.
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
+            SpotlightIndexer.reindex(context: modelContext)
             Task { await pollWeatherReminders() }
         }
     }
@@ -58,6 +75,10 @@ struct MainTabView: View {
     // returning users keep whatever tab they last used (@AppStorage wins).
     @AppStorage("selectedTab") private var selectedTab = "today"
     @Environment(\.modelContext) private var modelContext
+    /// Siri / Spotlight deep links park their destination here; the tab bar
+    /// consumes the tab and the list views consume their own IDs, so a tray
+    /// link and a garden link can never steal each other's destination.
+    private let deepLinks = DeepLinkRouter.shared
     @Query private var tasks: [TaskItem]
     /// Seed cells ready to go out — drives the Seed Starting tab badge.
     /// Same in-memory @Query scan as `overdueTaskCount` above.
@@ -146,6 +167,17 @@ struct MainTabView: View {
             // Built-in tray types (the owner's 4 × 4 and 9 × 9 trays);
             // idempotent and CloudKit-aware, same as PlanBlock seeding.
             SeedTrayType.seedIfNeeded(modelContext)
+            // A deep link may have been routed before this view first
+            // appeared (cold launch from Siri / Spotlight) — consume it.
+            if let tab = deepLinks.consumeTab() { selectedTab = tab }
+        }
+        // …or arrive while the tab bar is already on screen (app in
+        // foreground, or a second "open …" while browsing).
+        .onChange(of: deepLinks.pendingTab) { _, newValue in
+            if let tab = newValue {
+                selectedTab = tab
+                deepLinks.consumeTab()
+            }
         }
         // Audit §B6: the degraded-service banners live at the tab-root level
         // so every tab shows them (previously pinned to the Gardens tab only,
@@ -177,9 +209,13 @@ struct GardenListView: View {
     @State private var showDeleteGardenConfirm = false
     @AppStorage("nextStepsCardDismissed") private var nextStepsCardDismissed = false
     @AppStorage("selectedTab") private var selectedTab = "garden"
+    /// Path-based navigation so a Siri / Spotlight deep link can push a
+    /// specific garden by ID (the link carries a UUID, not the model).
+    @State private var path: [UUID] = []
+    private let deepLinks = DeepLinkRouter.shared
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if gardens.isEmpty {
                     // GUI #17: standard empty state that teaches the first action.
@@ -197,9 +233,7 @@ struct GardenListView: View {
                     }
 
                     ForEach(gardens) { garden in
-                        NavigationLink {
-                            GardenDetailView(garden: garden)
-                        } label: {
+                        NavigationLink(value: garden.id) {
                             gardenRow(garden)
                         }
                         // GUI #7: rows had no long-press actions.
@@ -210,6 +244,20 @@ struct GardenListView: View {
                             }
                         }
                     }
+                }
+            }
+            .navigationDestination(for: UUID.self) { id in
+                if let garden = gardens.first(where: { $0.id == id }) {
+                    GardenDetailView(garden: garden)
+                } else {
+                    // The garden was deleted between the link being created
+                    // and this screen appearing (e.g. synced from another
+                    // device). Say so instead of showing a blank screen.
+                    ContentUnavailableView(
+                        "Garden not found",
+                        systemImage: "leaf",
+                        description: Text("It may have been deleted on another device.")
+                    )
                 }
             }
             // GUI #8: deleting a garden is irreversible — confirm first.
@@ -244,6 +292,22 @@ struct GardenListView: View {
         }
         // Audit §A2: cap content at a comfortable measure on iPad / landscape.
         .maxContentWidth()
+        // Deep link: "Open my back garden" / tapped Spotlight result. The
+        // tab bar has already switched to this tab; push the garden.
+        .onAppear { consumeGardenDeepLink() }
+        .onChange(of: deepLinks.pendingGardenID) { _, newValue in
+            if newValue != nil { consumeGardenDeepLink() }
+        }
+    }
+
+    /// Push the pending garden (if it still exists) and consume the link so
+    /// it fires exactly once. A deleted garden is consumed and ignored —
+    /// the navigationDestination's "not found" state covers the race where
+    /// the ID lands in the path before the deletion is noticed.
+    private func consumeGardenDeepLink() {
+        guard let id = deepLinks.consumeGarden() else { return }
+        guard gardens.contains(where: { $0.id == id }) else { return }
+        if path.last != id { path.append(id) }
     }
 
     // MARK: - Next steps card (GUI improvement #20)

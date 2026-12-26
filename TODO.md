@@ -1,14 +1,14 @@
 # Garden Planner — TODO
 
-> **Updated 2026-12-25.**
+> **Updated 2026-12-26.**
 >
-> **✅ Suite is green: 315 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
+> **✅ Suite is green: 392 tests, 0 failures, `** TEST SUCCEEDED **`, exit 0**
 > (iPhone 18 Pro simulator, Xcode 27.3, iOS 26 floor / Swift 6; unsigned
-> `CI_UNSIGNED` path verified). 18 test files. Current release is **2.4.2 / build 16**
-> (the iOS 26 / Swift 6 migration and §5 backlog below are unreleased).
-> (uploaded to App Store Connect/TestFlight on 2026-12-24; ASC state `VALID`).
-> Build 16 includes the live capture preview/distance film and the prior
-> scan-pipeline and release fixes. Physical LiDAR validation remains pending.
+> `CI_UNSIGNED` path verified). 22 test files. Repo version is **2.5.0 / build 18**
+> (unreleased: iOS 26 / Swift 6 migration, §5 backlog, Seed Starting tab, and
+> the §7 tray drag-select / Siri batch). Last uploaded build is **2.4.2 / 16**
+> (App Store Connect/TestFlight 2026-12-24; ASC state `VALID`).
+> Physical LiDAR validation remains pending.
 >
 > Full history: `git log` + `docs/archive/`.
 
@@ -48,6 +48,8 @@ The 2026-12-24 scan fixes are simulator-tested only. On device, verify:
   ASC reports `VALID`. External-group distribution and Beta App Review were
   not performed; use the `distribute` lane if needed. Privacy questionnaire:
   `docs/AppStoreConnect_Checklist.md`, `docs/privacy.html`.
+- **2.5.0 / build 18** (Seed Starting + Siri/App Intents + the §7 batch) is
+  committed and test-green; archive/upload it when you're ready.
 - Confirm whether any `AuthKey_*.p8` files were ever committed (no `.p8`
   path appears in git history — likely never) and **revoke any old keys**
   in the portal if unsure.
@@ -117,12 +119,18 @@ reminders feature, accessibility / `@Observable` / collector migrations.
 1. **Full-tree SwiftFormat style normalization** (scoped done 2026-12-25:
    `.swiftformat` config for Swift 6, CI lint moved to `--swift-version 6.0`;
    a whole-tree reformat is still deferred — see `.swiftformat`).
-2. **Translations:** Spanish added 2026-12-25 (373/373 catalog keys).
-   Run Xcode string extraction once to pick up the new Today / boundary-editor
-   literals, then translate those.
-3. **GitHub push** remains separate from the App Store Connect upload; push the
-   release commits if you want CI to see them. The iOS 26 / Swift 6 + backlog
-   changes are likewise uncommitted pending review.
+2. ~~Translations: pick up + translate the new Today / boundary-editor
+   literals~~ — **closed 2026-12-26:** the catalog is at 397/397 keys with 0
+   missing Spanish (verified against `Localizable.xcstrings`).
+3. **Spanish coverage for the seed-tray / Siri surfaces** (new 2026-12-26):
+   the catalog covers the core view layer, but the Seed Starting tab,
+   seed-tray detail/sheets, and App Intents strings are not in
+   `Localizable.xcstrings` (true since the 2.5.0 seed-tray commit). Raw
+   `xcodebuild` does not extract into the catalog — add the keys via Xcode's
+   string extraction (or by hand) and translate.
+4. **GitHub push** remains separate from the App Store Connect upload; push
+   the release commits if you want CI to see them (`origin` =
+   `github.com:woodzieman/GardenPlanner`).
 
 ## 5. Improvement backlog — 2026-12-24
 
@@ -234,6 +242,28 @@ depth/confidence buffers on a LiDAR device) still needs the §2 device pass.
   height samples, mesh triangles (or why there is no mesh).
 - [x] 30. **Test batch** — `LiDARImprovementsTests.swift` (18 tests) pins
   the pure helpers above; full suite stays green.
+
+## 7. Tray drag-select + Siri/App Intents expansion — 2026-12-26
+
+- **Tray grid drag-select** (`SeedTrayDetailView`): drag across cells to
+  select whole rows/columns; bulk bar (Sow… / Mark… / Clear…) with select-all
+  and a per-cell selection overlay.
+- **App Intents expansion** (`GardenIntents.swift`): status, task
+  add/complete, harvest, journal, and open-garden/open-tray intents. Loose
+  task matching (exact → contains → word-overlap) now filters stopwords, so
+  "water the tomatoes" can no longer match "Prune the roses" on "the" alone.
+- **One AppShortcutsProvider, max 10 shortcuts**: the App Intents metadata
+  processor rejects a second provider and caps the app at 10 shortcuts.
+  `SeedTrayShortcuts` was merged into `GardenPlannerShortcuts`; the "Tray
+  Status" phrase was dropped (Garden Status already folds in the tray
+  roll-up). `SeedTrayStatusIntent` + its tested service stay for a free slot.
+- **Deep links** (`DeepLinkRouter`) + **Spotlight** (`SpotlightIndexer`):
+  Siri can open a specific garden/tray; scene wiring consumes pending routes.
+- **Tests**: `GardenIntentsTests` (+35, in-memory container via the
+  `CI_UNSIGNED` path); `LiDARImprovementsTests` compile errors fixed (tuple
+  equality, real `ARCamera.TrackingState` cases, actor isolation) and two
+  wrong expectations corrected (live-preview retention, collinear
+  simplification). Suite 315 → **392 green**.
 
 ## Closed in sessions 1–4 (pointers)
 

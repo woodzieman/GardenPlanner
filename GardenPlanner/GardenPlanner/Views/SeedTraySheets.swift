@@ -423,6 +423,60 @@ struct FillEmptyCellsSheet: View {
     }
 }
 
+// MARK: - Sow selected cells (drag-select bulk action)
+
+/// Sows an arbitrary selection of cells (from the tray grid's drag-select).
+/// Empty cells get the variety; already-sown cells keep theirs — same
+/// semantics as `FillEmptyCellsSheet`, but for a hand-picked set.
+struct SowSelectionSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    let cells: [SeedCell]
+
+    @State private var varietyName = ""
+    @State private var seedsPerCell = 2
+
+    private var emptyCount: Int { cells.filter(\.isEmpty).count }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Sow \(cells.count) selected cell\(cells.count == 1 ? "" : "s")") {
+                    VarietyNamePicker(varietyName: $varietyName)
+                    Stepper("Seeds per cell: \(seedsPerCell)", value: $seedsPerCell, in: 1...12)
+                }
+                Section {
+                    Text("Only the \(emptyCount) empty cell\(emptyCount == 1 ? "" : "s") in the selection are sown — sown cells keep their variety and dates.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Sow Selection")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Sow \(emptyCount) Cell\(emptyCount == 1 ? "" : "s")") { sow() }
+                        .disabled(varietyName.trimmingCharacters(in: .whitespaces).isEmpty || emptyCount == 0)
+                }
+            }
+        }
+    }
+
+    private func sow() {
+        _ = try? SeedTrayIntentService.sow(
+            cells: cells,
+            varietyName: varietyName,
+            seedsPerCell: seedsPerCell,
+            context: modelContext
+        )
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        dismiss()
+    }
+}
+
 // MARK: - Tray types management
 
 struct TrayTypesView: View {

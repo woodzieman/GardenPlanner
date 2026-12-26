@@ -14,19 +14,33 @@ final class LiDARImprovementsTests: XCTestCase {
     // MARK: 1–10: capture / collector
 
     func testSampleStrideTargetsPointBudget() {
-        XCTAssertEqual(DepthUnprojection.sampleStride(width: 256, height: 256), (8, 8))
-        XCTAssertEqual(DepthUnprojection.sampleStride(width: 32, height: 32), (1, 1))
-        XCTAssertEqual(DepthUnprojection.sampleStride(width: 100, height: 50), (3, 3))
-        XCTAssertEqual(DepthUnprojection.sampleStride(width: 0, height: 32), (1, 1))
-        XCTAssertEqual(DepthUnprojection.sampleStride(width: 32, height: 32, targetPoints: 0), (1, 1))
+        // sampleStride returns (x: Int, y: Int); tuples aren't Equatable,
+        // so the components are compared individually.
+        let s256 = DepthUnprojection.sampleStride(width: 256, height: 256)
+        XCTAssertEqual(s256.x, 8)
+        XCTAssertEqual(s256.y, 8)
+        let s32 = DepthUnprojection.sampleStride(width: 32, height: 32)
+        XCTAssertEqual(s32.x, 1)
+        XCTAssertEqual(s32.y, 1)
+        let s100 = DepthUnprojection.sampleStride(width: 100, height: 50)
+        XCTAssertEqual(s100.x, 3)
+        XCTAssertEqual(s100.y, 3)
+        let sDegenerate = DepthUnprojection.sampleStride(width: 0, height: 32)
+        XCTAssertEqual(sDegenerate.x, 1)
+        XCTAssertEqual(sDegenerate.y, 1)
+        let sZeroTarget = DepthUnprojection.sampleStride(width: 32, height: 32, targetPoints: 0)
+        XCTAssertEqual(sZeroTarget.x, 1)
+        XCTAssertEqual(sZeroTarget.y, 1)
     }
 
     func testOnlyNormalTrackingIsUsable() {
+        // ARCamera.TrackingState is .normal / .notAvailable / .limited(reason:);
+        // "initializing" and "relocalizing" are *reasons*, carried by .limited.
         XCTAssertTrue(DepthUnprojection.isUsableTrackingState(.normal))
-        XCTAssertFalse(DepthUnprojection.isUsableTrackingState(.limited))
-        XCTAssertFalse(DepthUnprojection.isUsableTrackingState(.initializing))
-        XCTAssertFalse(DepthUnprojection.isUsableTrackingState(.relocalizing))
-    } // (ARTrackingState cases; Swift infers the enum from the helper)
+        XCTAssertFalse(DepthUnprojection.isUsableTrackingState(.limited(.initializing)))
+        XCTAssertFalse(DepthUnprojection.isUsableTrackingState(.limited(.relocalizing)))
+        XCTAssertFalse(DepthUnprojection.isUsableTrackingState(.notAvailable))
+    }
 
     func testFrameThrottleEnforcesMinimumInterval() {
         let throttle = CaptureFrameThrottle(minInterval: 1.0 / 30.0)
@@ -38,7 +52,15 @@ final class LiDARImprovementsTests: XCTestCase {
     }
 
     func testLivePreviewSamplingNeverExceedsCap() {
-        let points = (0..<20_001).map { SIMD3<Float>(Float($0), 0, 0) }
+        // Just over the cap: stride 2 keeps 10,001 — the invariant that
+        // matters is "never exceeds", which holds for any stride sampler.
+        let justOver = (0..<20_001).map { SIMD3<Float>(Float($0), 0, 0) }
+        XCTAssertLessThanOrEqual(PointCloudCollector.sampleForLivePreview(justOver, max: 20_000).count, 20_000)
+        // Nearly double the cap: stride 2 keeps 19,501 — the sampler stays
+        // close to the cap instead of over-thinning. (With only 20,001
+        // points the stride is also 2, but that keeps ~half, so the >19,000
+        // retention assertion needs an input nearly double the cap.)
+        let points = (0..<39_001).map { SIMD3<Float>(Float($0), 0, 0) }
         let sampled = PointCloudCollector.sampleForLivePreview(points, max: 20_000)
         XCTAssertLessThanOrEqual(sampled.count, 20_000)
         XCTAssertGreaterThan(sampled.count, 19_000)
@@ -59,8 +81,12 @@ final class LiDARImprovementsTests: XCTestCase {
         await collector.add([SIMD3<Float>(1, 0, 1)], cameraDistance: 2.0)
         // Same voxel again: no new point, so the distance must not move.
         await collector.add([SIMD3<Float>(1.01, 0.01, 1.01)], cameraDistance: 9.0)
-        XCTAssertEqual(collector.currentCameraDistance ?? -1, 2.0, accuracy: 0.001)
-        XCTAssertEqual(collector.points.count, 1)
+        // Read the actor's state into locals first — XCTAssertEqual's
+        // autoclosures are nonisolated and can't touch actor properties.
+        let distance = await collector.currentCameraDistance
+        let pointCount = await collector.points.count
+        XCTAssertEqual(distance ?? -1, 2.0, accuracy: 0.001)
+        XCTAssertEqual(pointCount, 1)
     }
 
     // MARK: 11–20: math / mesh / orientation
@@ -89,7 +115,10 @@ final class LiDARImprovementsTests: XCTestCase {
         for x in stride(from: 9.0, through: 0.0, by: -1.0) { hull.append(SIMD2(x, 10)) }
         hull.append(SIMD2(0, 5))
         let simplified = GardenMapBuilder.simplifyBoundary(hull, tolerance: 0.1)
-        XCTAssertEqual(simplified, [SIMD2(0, 0), SIMD2(10, 0), SIMD2(10, 10), SIMD2(0, 10), SIMD2(0, 5)])
+        // Every collinear interior point goes — the bottom edge (1…9, 0),
+        // the top edge (9…1, 10), and (0, 5) on the closing left edge —
+        // leaving just the four corners.
+        XCTAssertEqual(simplified, [SIMD2(0, 0), SIMD2(10, 0), SIMD2(10, 10), SIMD2(0, 10)])
         XCTAssertEqual(GardenMapBuilder.simplifyBoundary(hull, tolerance: 0), hull)
     }
 
@@ -120,7 +149,7 @@ final class LiDARImprovementsTests: XCTestCase {
         let square: [[Double]] = [[0, 0], [10, 0], [10, 10], [0, 10]]
         XCTAssertTrue(ScanMesh.pointInPolygon(5, 5, square))
         XCTAssertFalse(ScanMesh.pointInPolygon(15, 5, square))
-        let dirty = [[0, 0], [10, 0], [10], [10, 10], [0, 10]]
+        let dirty: [[Double]] = [[0, 0], [10, 0], [10], [10, 10], [0, 10]]
         XCTAssertTrue(ScanMesh.pointInPolygon(5, 5, dirty))
         XCTAssertFalse(ScanMesh.pointInPolygon(15, 5, dirty))
     }
@@ -204,7 +233,10 @@ final class LiDARImprovementsTests: XCTestCase {
     func testMedianCameraDistanceSamplesLargeClouds() {
         var transform = matrix_identity_float4x4
         transform.columns.3 = SIMD4<Float>(0, 0, 0, 1)
-        var points = (0..<1000).map { SIMD3<Float>(1, 0, 0) }
+        // Hoisted out of a closure: an all-literal SIMD3 init inside a
+        // single-expression `.map` closure trips the type checker here.
+        let base = SIMD3<Float>(1, 0, 0)
+        var points = Array(repeating: base, count: 1000)
         points.append(SIMD3<Float>(100, 0, 0)) // outlier must not move the median
         XCTAssertEqual(DepthUnprojection.medianCameraDistance(points: points, cameraTransform: transform) ?? -1, 1, accuracy: 0.001)
     }

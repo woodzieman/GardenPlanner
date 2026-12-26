@@ -13,7 +13,8 @@ import SwiftData
 // lives in `SeedTrayIntentService` (testable with an in-memory container,
 // the same split as ReminderEngine), and `perform()` just resolves the
 // app's real container. Siri/Shortcuts phrase suggestions come from
-// `SeedTrayShortcuts` (AppShortcutsProvider); the user can also record any
+// `GardenPlannerShortcuts` (the app's single AppShortcutsProvider — it also
+// carries the seed-tray phrases); the user can also record any
 // custom phrase in Shortcuts, e.g. "remember I started the first two
 // columns with tomatoes" mapped to SowSeedCellsIntent.
 //
@@ -90,8 +91,25 @@ enum SeedTrayIntentService {
             rows = 0...max(0, tray.rowCount - 1)
         }
 
+        let inRange = tray.sortedCells.filter { columns.contains($0.column) && rows.contains($0.row) }
+        return try sow(cells: inRange, varietyName: variety, seedsPerCell: seedsPerCell, context: context)
+    }
+
+    /// Sow every *empty* cell in an arbitrary selection — the grid's
+    /// drag-select hands over a set of cells rather than a rectangular
+    /// column/row range. Existing sowings are preserved and counted as skipped.
+    static func sow(
+        cells: [SeedCell],
+        varietyName: String,
+        seedsPerCell: Int = 2,
+        context: ModelContext
+    ) throws -> SowOutcome {
+        let variety = varietyName.trimmingCharacters(in: .whitespaces)
+        guard !variety.isEmpty else {
+            throw SeedTrayIntentError(message: "Which variety should I start?")
+        }
         var sown = 0, skipped = 0
-        for cell in tray.sortedCells where columns.contains(cell.column) && rows.contains(cell.row) {
+        for cell in cells {
             if cell.isEmpty {
                 cell.sow(varietyName: variety, seedsSown: max(1, seedsPerCell))
                 sown += 1
@@ -124,8 +142,18 @@ enum SeedTrayIntentService {
             rows = 0...max(0, tray.rowCount - 1)
         }
 
+        let inRange = tray.sortedCells.filter { columns.contains($0.column) && rows.contains($0.row) }
+        return try mark(cells: inRange, status: status, context: context)
+    }
+
+    /// Move every non-empty cell in an arbitrary selection to a new status.
+    static func mark(
+        cells: [SeedCell],
+        status: SeedCellStatus,
+        context: ModelContext
+    ) throws -> MarkOutcome {
         var updated = 0, skipped = 0
-        for cell in tray.sortedCells where columns.contains(cell.column) && rows.contains(cell.row) {
+        for cell in cells {
             if cell.isEmpty {
                 skipped += 1
             } else {
@@ -135,6 +163,18 @@ enum SeedTrayIntentService {
         }
         try context.save()
         return MarkOutcome(updated: updated, skipped: skipped)
+    }
+
+    /// Reset the selected cells to empty. Returns how many were cleared.
+    @discardableResult
+    static func clear(cells: [SeedCell], context: ModelContext) throws -> Int {
+        var cleared = 0
+        for cell in cells where !cell.isEmpty {
+            cell.clear()
+            cleared += 1
+        }
+        try context.save()
+        return cleared
     }
 
     /// Create a tray from a type resolved by name (exact, then contains —
@@ -359,36 +399,9 @@ struct CreateSeedTrayIntent: AppIntent {
 }
 
 // MARK: - Suggested phrases (Shortcuts / Siri discovery)
-
-struct SeedTrayShortcuts: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(
-            intent: SowSeedCellsIntent(),
-            phrases: [
-                "Start seeds in \(.applicationName)",
-                "Sow seeds in \(.applicationName)",
-                "\(.applicationName) start seeds",
-            ],
-            shortTitle: "Start Seeds",
-            systemImageName: "square.grid.3x3.fill"
-        )
-        AppShortcut(
-            intent: MarkSeedCellsIntent(),
-            phrases: [
-                "Update seed tray in \(.applicationName)",
-                "\(.applicationName) seed tray update",
-            ],
-            shortTitle: "Update Seed Tray",
-            systemImageName: "sprout.fill"
-        )
-        AppShortcut(
-            intent: CreateSeedTrayIntent(),
-            phrases: [
-                "New seed tray in \(.applicationName)",
-                "\(.applicationName) new tray",
-            ],
-            shortTitle: "New Seed Tray",
-            systemImageName: "plus.square.on.square"
-        )
-    }
-}
+//
+// The App Intents metadata processor allows at most ONE
+// `AppShortcutsProvider` per target (a second one is a halting error),
+// so the seed-tray phrases — SowSeedCells, MarkSeedCells, CreateSeedTray —
+// live in `GardenPlannerShortcuts` in GardenIntents.swift alongside the
+// rest of the app's shortcuts.

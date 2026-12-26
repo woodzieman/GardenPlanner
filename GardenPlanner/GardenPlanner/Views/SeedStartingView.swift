@@ -17,6 +17,11 @@ struct SeedStartingView: View {
     @State private var pendingTrayDeletes: [SeedTray] = []
     @State private var showDeleteConfirm = false
     @State private var filter: TrayFilter = .all
+    /// Path-based navigation so a Siri / Spotlight deep link ("open my
+    /// Bench 1 tray") can push a specific tray by ID — the link carries a
+    /// UUID, not the model.
+    @State private var path: [UUID] = []
+    private let deepLinks = DeepLinkRouter.shared
 
     enum TrayFilter: String, CaseIterable, Identifiable {
         case all = "All"
@@ -41,7 +46,7 @@ struct SeedStartingView: View {
     private var readyCells: Int { trays.reduce(0) { $0 + $1.readyCount } }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             if trays.isEmpty {
                 ContentUnavailableView {
                     Label("No seed trays yet", systemImage: "square.grid.3x3")
@@ -57,6 +62,19 @@ struct SeedStartingView: View {
                 trayList
             }
         }
+        .navigationDestination(for: UUID.self) { id in
+            if let tray = trays.first(where: { $0.id == id }) {
+                SeedTrayDetailView(tray: tray)
+            } else {
+                // Deleted between the link being created and this screen
+                // appearing (e.g. synced from another device).
+                ContentUnavailableView(
+                    "Tray not found",
+                    systemImage: "square.grid.3x3",
+                    description: Text("It may have been deleted on another device.")
+                )
+            }
+        }
         .maxContentWidth()
         .task {
             // Idempotent + CloudKit-aware; safe to re-run (MainTabView also
@@ -65,6 +83,12 @@ struct SeedStartingView: View {
         }
         .sheet(isPresented: $showingNewTray) { NewSeedTraySheet() }
         .sheet(isPresented: $showingTrayTypes) { TrayTypesView() }
+        // Deep link: "Open my Bench 1 tray" / tapped Spotlight result. The
+        // tab bar has already switched to this tab; push the tray.
+        .onAppear { consumeTrayDeepLink() }
+        .onChange(of: deepLinks.pendingTrayID) { _, newValue in
+            if newValue != nil { consumeTrayDeepLink() }
+        }
         .confirmationDialog(
             "Delete \(pendingTrayDeletes.count) tray\(pendingTrayDeletes.count == 1 ? "" : "s")?",
             isPresented: $showDeleteConfirm
@@ -145,9 +169,7 @@ struct SeedStartingView: View {
 
             Section("Trays (\(filteredTrays.count))") {
                 ForEach(filteredTrays) { tray in
-                    NavigationLink {
-                        SeedTrayDetailView(tray: tray)
-                    } label: {
+                    NavigationLink(value: tray.id) {
                         trayRow(tray)
                     }
                     .contextMenu {
@@ -169,6 +191,14 @@ struct SeedStartingView: View {
         }
         .navigationTitle("Seed Starting")
         .toolbar { addTrayToolbar }
+    }
+
+    /// Push the pending tray (if it still exists) and consume the link so
+    /// it fires exactly once. A deleted tray is consumed and ignored.
+    private func consumeTrayDeepLink() {
+        guard let id = deepLinks.consumeTray() else { return }
+        guard trays.contains(where: { $0.id == id }) else { return }
+        if path.last != id { path.append(id) }
     }
 
     private var atAGlanceSection: some View {
