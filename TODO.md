@@ -132,12 +132,30 @@ reminders feature, accessibility / `@Observable` / collector migrations.
 2. ~~Translations: pick up + translate the new Today / boundary-editor
    literals~~ — **closed 2026-12-26:** the catalog is at 397/397 keys with 0
    missing Spanish (verified against `Localizable.xcstrings`).
-3. **Spanish coverage for the seed-tray / Siri surfaces** (new 2026-12-26):
-   the catalog covers the core view layer, but the Seed Starting tab,
-   seed-tray detail/sheets, and App Intents strings are not in
-   `Localizable.xcstrings` (true since the 2.5.0 seed-tray commit). Raw
-   `xcodebuild` does not extract into the catalog — add the keys via Xcode's
-   string extraction (or by hand) and translate.
+3. ~~Spanish coverage for the seed-tray / Siri surfaces~~ — **closed
+   2026-12-26, scope widened to a whole-app simple-string pass:** 184 keys
+   added to `Localizable.xcstrings` (397 → 581; pure additions, en == key,
+   `extractionState: manual` like the rest of the manual catalog). Covered:
+   the seed-tray/Siri surfaces (view labels, dialogs, intent titles via
+   `LocalizedStringResource`, `@Parameter` titles/descriptions) plus every
+   other simple (non-interpolated) view-API literal the sweep found — LiDAR
+   scan detail, plan library, watering plan, task library, journal timeline,
+   frost alerts, map editor, export, onboarding/save alerts — including
+   ternary branches (`? "A" : "B"`). Terminology matched to the existing
+   catalog (boundary→límite, mesh→malla, frost→helada, zone→zona, plan→plan,
+   garden→huerto, journal→diario) and its tú-imperative register for
+   sentences / infinitive for labels. Verified: `json.tool` clean (CI's
+   check), build + full suite green (actool compiles the catalog).
+   **Deliberately excluded — follow-up, one Xcode-extraction pass:**
+   interpolated strings (145+ already missing across the committed core
+   views, plus the seed-tray/Siri dialogs — raw `xcodebuild` does not extract
+   into the catalog, so they need Xcode's string extraction once, then a
+   translation batch); String-typed contexts the catalog can't localize
+   (`statRow`/`infoRow` labels, enum `.label`s, `DisplayRepresentation`,
+   `SeedTrayIntentError.message`, SpotlightIndexer attributes, `Text`
+   ternaries with String branches, `LabeledContent(value:)`); and a human
+   Spanish QA pass. Optionally convert `SeedTrayIntentError.message` and the
+   row helpers to `LocalizedStringResource` so those become localizable.
 4. **GitHub push** remains separate from the App Store Connect upload; push
    the release commits if you want CI to see them (`origin` =
    `github.com:woodzieman/GardenPlanner`).
