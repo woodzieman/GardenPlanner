@@ -275,7 +275,9 @@ struct ScanCaptureView: View {
             // Encoding is throwing now (audit §A7): a geometry blob that
             // failed to encode must not masquerade as a saved scan.
             scan = try Scan(
-                capturedDate: Date(),
+                // Stamp the scan with when the walk started, not when the
+                // (possibly slow) processing finished saving it.
+                capturedDate: scanner.scanStartDate ?? Date(),
                 heightmapData: map.heightmap,
                 boundary: map.boundary,
                 gridCols: map.gridCols,
@@ -435,9 +437,16 @@ struct ScanCaptureView: View {
     private var statusLabel: some View {
         switch scanner.status {
         case .idle:
-            Text("Tap Start to begin scanning your garden space")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            if !DeviceDiagnostics.sceneDepthAvailable {
+                Text("No scene depth on this device — LiDAR/stereo scanning isn't available. Use the manual map editor instead.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text("Tap Start to begin scanning your garden space")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
         case .capturing:
             VStack(spacing: 4) {
                 Text("📸 Scanning...")
@@ -461,9 +470,15 @@ struct ScanCaptureView: View {
                 .foregroundColor(.orange)
                 .multilineTextAlignment(.center)
         case .processing:
-            Text("🔍 Processing...")
-                .font(.headline)
-                .foregroundColor(.white)
+            // Indeterminate: the progress bar's fill fraction means
+            // “point budget full”, not “processing done” — showing it
+            // again here would imply completion before the pipeline ran.
+            VStack(spacing: 4) {
+                Text("🔍 Processing...")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                ProgressView()
+            }
         case .ready:
             Text("✅ Scan complete! \(scanner.pointCloud.count) points captured.")
                 .font(.headline)

@@ -222,6 +222,7 @@ enum PreviewData {
             for: Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
             SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
             HarvestRecord.self, PlanBlock.self,
+            SeedTrayType.self, SeedTray.self, SeedCell.self,
             configurations: config
         ) else { return nil }
         if seed { insertSampleData(into: container) }

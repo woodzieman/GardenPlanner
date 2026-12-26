@@ -115,10 +115,18 @@ struct GardenMap: Sendable {
     }
 }
 
-enum ScanError: Error {
+enum ScanError: Error, LocalizedError {
     case noPointCloud
     case noGroundPlane
     case noBoundary
+
+    var errorDescription: String? {
+        switch self {
+        case .noPointCloud: return "No point cloud was captured. Walk around the garden and scan again."
+        case .noGroundPlane: return "No ground plane could be fitted — scan slower, closer to the ground, and cover more of the yard."
+        case .noBoundary: return "The scan did not enclose an area — walk a wider loop around the garden."
+        }
+    }
 }
 
 // MARK: - Ground-plane 2D frame
@@ -177,8 +185,25 @@ enum GardenMapBuilder {
 
     // MARK: Ground plane (RANSAC)
 
-    /// Find the dominant ground plane (normal ≈ up) via RANSAC.
-    static func extractGroundPlane(points: [SIMD3<Float>]) throws -> [SIMD3<Float>] {
+    /// Deterministic RNG for seeded RANSAC (SplitMix64). Production calls
+    /// pass no seed and use the system generator; tests pin a seed so a
+    /// flaky cloud can't make the suite intermittently red.
+    struct SeededRandom: RandomNumberGenerator {
+        private var state: UInt64
+        init(seed: UInt64) { state = seed }
+        mutating func next() -> UInt64 {
+            state &+= 0x9E3779B97F4A7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+            z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+            return z ^ (z >> 31)
+        }
+    }
+
+    /// Find the dominant ground plane (normal ≈ up) via RANSAC. Pass `seed`
+    /// for a reproducible run (tests); nil uses the system generator.
+    static func extractGroundPlane(points: [SIMD3<Float>], seed: UInt64? = nil) throws -> [SIMD3<Float>] {
+        var rng: any RandomNumberGenerator = seed.map(SeededRandom.init(seed:)) ?? SystemRandomNumberGenerator()
         guard points.count >= 3 else {
             throw ScanError.noGroundPlane
         }
@@ -201,7 +226,7 @@ enum GardenMapBuilder {
             // Sample three DISTINCT points (audit §C4 — drawing with
             // replacement could pick duplicates and waste an iteration on a
             // degenerate triple).
-            guard let (i1, i2, i3) = Self.distinctTriple(in: count) else { break }
+            guard let (i1, i2, i3) = Self.distinctTriple(in: count, using: &rng) else { break }
             let s1 = points[i1], s2 = points[i2], s3 = points[i3]
 
             let e1 = s2 - s1
@@ -245,13 +270,13 @@ enum GardenMapBuilder {
     /// Three distinct indices in `0..<count` by rejection sampling
     /// (the caller guarantees count ≥ 3; the loops terminate with
     /// probability 1).
-    private static func distinctTriple(in count: Int) -> (Int, Int, Int)? {
+    private static func distinctTriple(in count: Int, using rng: inout any RandomNumberGenerator) -> (Int, Int, Int)? {
         guard count >= 3 else { return nil }
-        let i1 = Int.random(in: 0..<count)
+        let i1 = Int.random(in: 0..<count, using: &rng)
         var i2 = i1
-        while i2 == i1 { i2 = Int.random(in: 0..<count) }
+        while i2 == i1 { i2 = Int.random(in: 0..<count, using: &rng) }
         var i3 = i2
-        while i3 == i1 || i3 == i2 { i3 = Int.random(in: 0..<count) }
+        while i3 == i1 || i3 == i2 { i3 = Int.random(in: 0..<count, using: &rng) }
         return (i1, i2, i3)
     }
 
@@ -271,9 +296,54 @@ enum GardenMapBuilder {
         var projected: [SIMD2<Double>] = []
         projected.reserveCapacity(points.count)
         for p in points {
+            guard p.x.isFinite, p.y.isFinite, p.z.isFinite else { continue }
             projected.append(projector.project(p))
         }
         return projected
+    }
+
+    /// Douglas–Peucker simplification of a closed hull. A noisy ground
+    /// edge can leave hundreds of near-collinear vertices, which bloat the
+    /// synced blob and make the boundary editor unwieldy. Vertices that
+    /// deviate from a straight chord by less than `tolerance` meters are
+    /// dropped; the polygon is guaranteed to keep at least its 3 anchor
+    /// vertices. Pure and testable.
+    static func simplifyBoundary(_ hull: [SIMD2<Double>], tolerance: Double) -> [SIMD2<Double>] {
+        guard hull.count > 3, tolerance.isFinite, tolerance > 0 else { return hull }
+        let finite = hull.filter { $0.x.isFinite && $0.y.isFinite }
+        guard finite.count > 3 else { return hull }
+
+        func perpendicularDistance(_ point: SIMD2<Double>, from a: SIMD2<Double>, to b: SIMD2<Double>) -> Double {
+            let dx = b.x - a.x, dy = b.y - a.y
+            let lengthSquared = dx * dx + dy * dy
+            guard lengthSquared > 0 else { return hypot(point.x - a.x, point.y - a.y) }
+            return abs(dy * point.x - dx * point.y + b.x * a.y - b.y * a.x) / sqrt(lengthSquared)
+        }
+
+        // Treat the ring as a closed chain by repeating the first vertex
+        // at the end, so the closing edge is simplified like every other.
+        let ring = finite + [finite[0]]
+        var keep = [Bool](repeating: false, count: ring.count)
+        keep[0] = true
+        keep[ring.count - 1] = true
+        func simplify(_ start: Int, _ end: Int) {
+            guard end - start > 1 else { return }
+            var maxDistance = 0.0
+            var maxIndex = start
+            for i in (start + 1)..<end {
+                let d = perpendicularDistance(ring[i], from: ring[start], to: ring[end])
+                if d > maxDistance { maxDistance = d; maxIndex = i }
+            }
+            if maxDistance > tolerance {
+                keep[maxIndex] = true
+                simplify(start, maxIndex)
+                simplify(maxIndex, end)
+            }
+        }
+        simplify(0, ring.count - 1)
+        var kept = ring.enumerated().compactMap { keep[$0.offset] ? $0.element : nil }
+        if kept.count > 1, kept.last == kept.first { kept.removeLast() } // closing duplicate
+        return kept.count >= 3 ? kept : hull
     }
 
     // MARK: Boundary (convex hull, Graham scan)
@@ -501,8 +571,14 @@ enum GardenMapPipeline {
 #endif
 
         let projected = GardenMapBuilder.projectTo2D(points: groundPoints, groundPlane: plane)
-        let boundary2D = GardenMapBuilder.computeBoundary(points2D: projected)
+        var boundary2D = GardenMapBuilder.computeBoundary(points2D: projected)
         guard boundary2D.count >= 3 else { throw ScanError.noBoundary }
+        // Long noisy hulls (hundreds of near-collinear vertices) bloat the
+        // synced blob and the boundary editor; simplify once the hull is
+        // long, at half a cell so real corners survive.
+        if boundary2D.count > 32 {
+            boundary2D = GardenMapBuilder.simplifyBoundary(boundary2D, tolerance: max(0.05, detail.cellSize * 0.5))
+        }
         let grid = GardenMapBuilder.computeHeightmap(
             points: points,
             groundPlane: plane,

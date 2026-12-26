@@ -54,7 +54,8 @@ struct AppState {
         do {
             let schema = Schema([Garden.self, SurfaceZone.self, PlantInstance.self, Scan.self,
                                  SeedRecord.self, Profile.self, JournalEntry.self, TaskItem.self,
-                                 HarvestRecord.self, PlanBlock.self])
+                                 HarvestRecord.self, PlanBlock.self,
+                                 SeedTrayType.self, SeedTray.self, SeedCell.self])
             let config = ModelConfiguration(
                 "ck-validate-\(UUID().uuidString)",
                 schema: schema,

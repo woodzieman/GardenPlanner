@@ -154,6 +154,87 @@ Next backlog items — completed 2026-12-25 (iOS 26 / Swift 6, 315 tests green):
   CI Swift 6, deployment floor iOS 26 / Swift 6 language mode. The
   device-only items (LiDAR pass, VoiceOver human pass) stay in §2.
 
+## 6. LiDAR improvements — 2026-12-25 (30 items, all implemented)
+
+Audited the capture → unprojection → collector → RANSAC → heightmap → mesh →
+persistence chain and fixed what was actually wrong or wasteful. Pure helpers
+are pinned by `LiDARImprovementsTests.swift`; hardware-only behavior (real
+depth/confidence buffers on a LiDAR device) still needs the §2 device pass.
+
+### Capture & collector (1–10)
+
+- [x] 1. **Depth-confidence filtering** — `DepthUnprojection.worldPoints`
+  drops low-confidence (`0`) pixels when `sceneDepth.confidenceMap` is
+  supplied; medium/high still count. `LiDARScanner` passes it through.
+- [x] 2. **Named depth window** — `minDepthMeters` / `maxDepthMeters`
+  replace the magic `0.001` / `25` in the pixel loop.
+- [x] 3. **Target-based stride** — `sampleStride(width:height:targetPoints:)`
+  aims at ~1024 points/frame on both axes (was `width / 32`); existing
+  32×32 and 256×256 tests still pass exactly.
+- [x] 4. **Tracking-state guard** — frames with `trackingState != .normal`
+  are skipped in `processFrame`; relocalizing frames no longer poison the cloud.
+- [x] 5. **Frame throttle** — `CaptureFrameThrottle` caps unprojection at
+  30 Hz (15 Hz in battery-saver mode) on the delegate queue.
+- [x] 6. **Sampled median distance** — `medianCameraDistance` samples up to
+  512 evenly-spaced points instead of sorting every frame's distances.
+- [x] 7. **Live-preview sampling cap** — `sampleForLivePreview` uses
+  `ceil(count / max)`; the old floor division returned *more* than the cap
+  for counts just above it.
+- [x] 8. **Voxel overflow guard** — `VoxelCell.init` is failable; bad edges
+  or out-of-range coordinates skip the point instead of collapsing into cell 0.
+- [x] 9. **Distance only on append** — the collector records
+  `currentCameraDistance` only when a batch actually added a point.
+- [x] 10. **Stop re-entrancy guard** — `stopCapture` only runs from
+  capturing/paused/pointCloudFull; a double-tap can no longer drain a
+  published cloud and overwrite `.ready` with a spurious error. Sub-3-point
+  clouds get a specific error instead of a generic processing failure.
+
+### Math, mesh & orientation (11–20)
+
+- [x] 11. **Seeded RANSAC** — `extractGroundPlane(points:seed:)` with a
+  SplitMix64 generator; production uses the system generator, tests pin a seed.
+- [x] 12. **`ScanError` is `LocalizedError`** — user-facing guidance per
+  failure (no cloud / no ground plane / no boundary) instead of raw errors.
+- [x] 13. **Boundary simplification** — Douglas–Peucker on hulls over 32
+  vertices (tolerance = max(0.05 m, half a cell)) so noisy ground edges
+  don't bloat the synced blob or the boundary editor.
+- [x] 14. **`projectTo2D` skips non-finite points** (was appending NaN
+  projections downstream consumers had to filter).
+- [x] 15. **`ShadeProfile` input guards** — latitude clamped to ±90°
+  (default when non-finite); non-finite normals fall back to horizontal.
+- [x] 16. **Percentile mesh color scale** — 95th percentile of positive
+  heights instead of the max, so one fence spike doesn't wash out relief.
+- [x] 17. **`pointInPolygon` filters malformed vertices first** (a bad
+  vertex could skip its edges and flip inside/outside).
+- [x] 18. **Mesh build guards** — index reserve capacity, and
+  `sceneKitGeometry` rejects non-multiple-of-3 index arrays.
+- [x] 19. **Live preview uses RANSAC** — `LiveScanMeshBuilder` fits ground
+  via `extractGroundPlane` (lowest-fifth fallback) and bounds the grid by
+  ground inliers, like the final pipeline, instead of the lowest fifth by y.
+- [x] 20. **`fitPlane` fallback through the centroid** — <3 points used to
+  return a plane through the origin (`distance: 0`), misplacing every height.
+
+### Persistence & UI (21–30)
+
+- [x] 21. **Encode rejects non-finite heights** (`GeometryError.nonFiniteHeightmap`).
+- [x] 22. **Decode rejects non-finite heights** in compact blobs.
+- [x] 23. **`canMakeZone`** — Make Zone / Edit Boundary gate on
+  `ScanZoneFactory.isValidBoundary`, not `hasGeometry` (a 2-vertex boundary
+  rendered but could never convert).
+- [x] 24. **Scan stamped with walk start time** (`scanner.scanStartDate`)
+  instead of save time.
+- [x] 25. **Indeterminate processing indicator** — the fill-fraction bar
+  no longer shows a misleading full bar during pipeline processing.
+- [x] 26. **No-depth guidance** — idle state explains the manual-map-editor
+  path when `DeviceDiagnostics.sceneDepthAvailable` is false.
+- [x] 27. **Zone names include the time** (`yyyy-MM-dd HH:mm`) so two
+  same-day scans are distinguishable.
+- [x] 28. **Frame throttle resets with battery-saver toggle** mid-scan.
+- [x] 29. **Scan Quality section** in `ScanDetailView` — boundary vertices,
+  height samples, mesh triangles (or why there is no mesh).
+- [x] 30. **Test batch** — `LiDARImprovementsTests.swift` (18 tests) pins
+  the pure helpers above; full suite stays green.
+
 ## Closed in sessions 1–4 (pointers)
 
 Repo cleanup, spike-project removal, doc archiving, README rewrite

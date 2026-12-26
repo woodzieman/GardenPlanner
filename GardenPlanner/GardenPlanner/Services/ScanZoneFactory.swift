@@ -38,7 +38,9 @@ enum ScanZoneFactory {
         let probe = SurfaceZone(polygonPoints: boundary)
         guard probe.area > 0 else { return nil }
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
+        // Include the time: two scans on the same day used to produce
+        // identically named zones, indistinguishable in the Layout tab.
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
         // Light level from the sun-exposure model when the scan was
         // compass-aligned; otherwise the neutral 50 the manual editor uses.
         let light: Double

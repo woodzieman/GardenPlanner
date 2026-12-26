@@ -170,8 +170,12 @@ struct ShadeProfile: Codable, Equatable {
         // ordinality(of: .day, in: .year:) — `Calendar.Component.dayOfYear`
         // itself is iOS 18+, and the deployment target is lower.
         let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1
-        // Flat ground (or missing normal) → horizontal reference surface.
-        let n = (orientation.isFlat || orientation.normal.count != 3)
+        // A bad latitude (non-finite, or outside ±90°) would poison every
+        // trig term downstream — fall back to the Kansas default / clamp.
+        let latitude = latitude.isFinite ? min(max(latitude, -90), 90) : SunGeometry.defaultLatitude
+        // Flat ground (or a missing/non-finite normal) → horizontal surface.
+        let n = (orientation.isFlat || orientation.normal.count != 3
+                 || orientation.normal.contains(where: { !$0.isFinite }))
             ? SIMD3<Double>(0, 1, 0)
             : simd_normalize(SIMD3<Double>(orientation.normal[0], orientation.normal[1], orientation.normal[2]))
         return ShadeProfile(
@@ -200,10 +204,15 @@ enum GroundOrientationService {
         // Drop non-finite samples: one NaN in the centroid poisons every
         // covariance entry and the fit silently degrades to garbage.
         let points = points.filter { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite }
+        // Fewer than 3 points can't define a plane — fall back to a
+        // horizontal plane *through the centroid*, not through the origin
+        // (the old `distance: 0` put the plane 5 m away from a single
+        // point at y = 5, so every height read came out wrong).
+        let centroid = points.isEmpty ? SIMD3<Float>(repeating: 0)
+            : points.reduce(SIMD3<Float>(repeating: 0)) { $0 + $1 } / Float(points.count)
         guard points.count >= 3 else {
-            return Plane(normal: simd_float3(0, 1, 0), distance: 0)
+            return Plane(normal: simd_float3(0, 1, 0), distance: -centroid.y)
         }
-        let centroid = points.reduce(SIMD3<Float>(repeating: 0)) { $0 + $1 } / Float(points.count)
 
         var cov = matrix_identity_float3x3 * 0
         for p in points {

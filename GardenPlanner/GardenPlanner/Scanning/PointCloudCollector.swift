@@ -56,6 +56,51 @@ final class CaptureGate: @unchecked Sendable {
     }
 }
 
+// MARK: - Frame throttle
+
+/// Minimum-interval gate for per-frame unprojection. ARKit delivers up to
+/// 60 frames/s, but unprojecting every one on the delegate queue starves
+/// tracking before the coalescing slot ever gets a chance to help. 30 Hz
+/// (15 Hz in battery-saver mode) still over-samples a walking pace by an
+/// order of magnitude. Thread-safe like `CaptureGate`: `processFrame` runs
+/// on ARKit's delegate queue while the interval is set from the main actor.
+final class CaptureFrameThrottle: @unchecked Sendable {
+    private let lock = NSLock()
+    private var minInterval: TimeInterval
+    private var lastAccepted: TimeInterval?
+
+    init(minInterval: TimeInterval = 1.0 / 30.0) {
+        self.minInterval = minInterval
+    }
+
+    func setInterval(_ interval: TimeInterval) {
+        lock.lock()
+        minInterval = interval
+        lastAccepted = nil
+        lock.unlock()
+    }
+
+    func reset() {
+        lock.lock()
+        lastAccepted = nil
+        lock.unlock()
+    }
+
+    /// True when `now` (monotonic, e.g. `ProcessInfo.processInfo.systemUptime`)
+    /// is at least the interval past the last accepted frame.
+    func shouldProcess(now: TimeInterval) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let last = lastAccepted else {
+            lastAccepted = now
+            return true
+        }
+        guard now - last >= minInterval else { return false }
+        lastAccepted = now
+        return true
+    }
+}
+
 // MARK: - Coalescing frame slot (audit §C2)
 
 /// Bounded hand-off between the ARSession delegate queue and the serial
@@ -211,18 +256,24 @@ actor PointCloudCollector {
         // executing completes before the drain, so no point can land in the
         // collector after the cloud is published.
         if let gate, !gate.isOpen { return }
-        currentCameraDistance = cameraDistance
-
+        var appendedAny = false
         for p in batch {
             guard p.x.isFinite, p.y.isFinite, p.z.isFinite else { continue }
             guard points.count < maxPoints else { break }
             if voxelCellSize > 0 {
-                let cell = VoxelCell(p, edge: voxelCellSize)
-                guard !seenVoxels.contains(cell) else { continue }
+                // A nil cell (non-finite edge / out-of-Int32-range coordinate)
+                // must not collapse every bad point into cell 0 — skip it.
+                guard let cell = VoxelCell(p, edge: voxelCellSize),
+                      !seenVoxels.contains(cell) else { continue }
                 seenVoxels.insert(cell)
             }
             points.append(p)
+            appendedAny = true
         }
+        // Only record the distance when the batch actually contributed —
+        // an all-duplicate/all-invalid frame shouldn't move the film's
+        // readout to a surface that wasn't captured.
+        if appendedAny { currentCameraDistance = cameraDistance }
 
         if points.count >= maxPoints {
             isFull = true
@@ -254,6 +305,22 @@ actor PointCloudCollector {
         return min(1.0, Double(points.count) / Double(maxPoints))
     }
 
+    /// Evenly-strided sample of at most `max` points for the provisional
+    /// live mesh. The step is `ceil(count / max)`, not floor division — the
+    /// old `points.count / max` returned step 1 for counts just above the
+    /// cap, handing back *more* than `max` points (and the mesh build
+    /// that was supposed to stay cheap). Pure and testable.
+    static func sampleForLivePreview(_ points: [SIMD3<Float>], max limit: Int) -> [SIMD3<Float>] {
+        guard limit > 0, points.count > limit else { return points }
+        let step = Swift.max(1, Int((Double(points.count) / Double(limit)).rounded(.up)))
+        var sampled: [SIMD3<Float>] = []
+        sampled.reserveCapacity((points.count + step - 1) / step)
+        for index in Swift.stride(from: 0, to: points.count, by: step) {
+            sampled.append(points[index])
+        }
+        return sampled
+    }
+
     private func publish(force: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
         if force || (now - lastPublish) >= publishInterval {
@@ -262,18 +329,7 @@ actor PointCloudCollector {
         }
         if force || (now - lastLivePreviewPublish) >= livePreviewInterval {
             lastLivePreviewPublish = now
-            let previewPoints: [SIMD3<Float>]
-            if points.count > Self.maxLivePreviewPoints {
-                let step = max(1, points.count / Self.maxLivePreviewPoints)
-                var sampled: [SIMD3<Float>] = []
-                sampled.reserveCapacity(Self.maxLivePreviewPoints)
-                for index in Swift.stride(from: 0, to: points.count, by: step) {
-                    sampled.append(points[index])
-                }
-                previewPoints = sampled
-            } else {
-                previewPoints = points
-            }
+            let previewPoints = Self.sampleForLivePreview(points, max: Self.maxLivePreviewPoints)
             onLivePreview?(LivePreviewSnapshot(
                 points: previewPoints,
                 totalCount: points.count,
@@ -296,19 +352,27 @@ struct VoxelCell: Hashable {
     let y: Int32
     let z: Int32
 
-    init(_ p: SIMD3<Float>, edge: Float) {
-        x = Self.quantized(p.x, edge)
-        y = Self.quantized(p.y, edge)
-        z = Self.quantized(p.z, edge)
+    /// Failable: returns nil for a non-positive/non-finite edge or a
+    /// coordinate outside safe Int32 range, instead of collapsing every
+    /// such point into the (0, 0, 0) cell where they'd silently dedup
+    /// each other away.
+    init?(_ p: SIMD3<Float>, edge: Float) {
+        guard edge.isFinite, edge > 0,
+              let x = Self.quantized(p.x, edge),
+              let y = Self.quantized(p.y, edge),
+              let z = Self.quantized(p.z, edge) else { return nil }
+        self.x = x
+        self.y = y
+        self.z = z
     }
 
-    /// Nearest-cell quantization. `DepthUnprojection` already rejects
-    /// non-finite inputs, and garden-scale scans stay many orders of
+    /// Nearest-cell quantization. Garden-scale scans stay many orders of
     /// magnitude inside Int32 at 5 cm (±107 000 km); the guard is belt and
     /// suspenders so a pathological input can never trap the conversion.
-    private static func quantized(_ v: Float, _ edge: Float) -> Int32 {
+    private static func quantized(_ v: Float, _ edge: Float) -> Int32? {
+        guard v.isFinite else { return nil }
         let r = (v / edge).rounded()
-        guard r.isFinite, abs(r) <= 2_000_000_000 else { return 0 }
+        guard r.isFinite, abs(r) <= 2_000_000_000 else { return nil }
         return Int32(r)
     }
 }
@@ -319,6 +383,38 @@ struct VoxelCell: Hashable {
 /// camera's projection matrix (the ARKit `unprojectPoint` math, hand-rolled
 /// so it stays unit-testable without an `ARFrame`).
 enum DepthUnprojection {
+    /// Depth plausibility window in meters. LiDAR depth beyond ~6 m is
+    /// mostly noise and stereo depth degrades faster still, but the buffer
+    /// can legitimately report a distant fence/house — 25 m keeps real
+    /// surfaces while rejecting sentinel values. Named so the window is a
+    /// single decision, not two magic numbers buried in the pixel loop.
+    static let minDepthMeters: Float = 0.001
+    static let maxDepthMeters: Float = 25
+    /// Per-frame point budget: a full frame at stride 1 is ~500k pixels;
+    /// unprojecting all of them on the delegate queue starves tracking.
+    /// 1024/frame still fills the 300k budget in ~5 minutes of walking.
+    static let targetPointsPerFrame = 1024
+    /// Cap on the distance samples used for the film's median readout —
+    /// sorting a whole frame's distances every frame was pure overhead for
+    /// a display number.
+    static let medianSampleLimit = 512
+
+    /// Pixel stride for a `width × height` buffer aiming at `targetPoints`
+    /// samples, uniform on both axes so the frame's aspect ratio (and the
+    /// unprojection's NDC mapping) is preserved.
+    static func sampleStride(width: Int, height: Int, targetPoints: Int = targetPointsPerFrame) -> (x: Int, y: Int) {
+        guard width > 0, height > 0, targetPoints > 0 else { return (1, 1) }
+        let step = max(1, Int((Double(width * height) / Double(targetPoints)).squareRoot().rounded(.up)))
+        return (step, step)
+    }
+
+    /// Only `normal` tracking produces trustworthy world coordinates;
+    /// limited/relocalizing/initializing frames place points in a world
+    /// that hasn't settled yet, poisoning the cloud before RANSAC sees it.
+    static func isUsableTrackingState(_ state: ARCamera.TrackingState) -> Bool {
+        state == .normal
+    }
+
     /// Estimated distance from the camera to the sampled surfaces. The median
     /// is less sensitive to a few nearby walls or outliers than a single
     /// depth sample, and gives the capture film a useful live readout.
@@ -330,7 +426,12 @@ enum DepthUnprojection {
         guard translation.x.isFinite, translation.y.isFinite,
               translation.z.isFinite, translation.w.isFinite else { return nil }
         let camera = SIMD3<Float>(translation.x, translation.y, translation.z)
-        let distances = points.map { simd_distance($0, camera) }
+        // Evenly-spaced sample when the frame is large — a median over
+        // ≤512 samples reads the same to the film's one-decimal display.
+        let step = points.count > medianSampleLimit
+            ? max(1, Int((Double(points.count) / Double(medianSampleLimit)).rounded(.up))) : 1
+        let distances = Swift.stride(from: 0, to: points.count, by: step)
+            .map { simd_distance(points[$0], camera) }
             .filter { $0.isFinite }
             .sorted()
         guard !distances.isEmpty else { return nil }
@@ -352,7 +453,8 @@ enum DepthUnprojection {
     /// derived from `MemoryLayout<Float>` rather than a hard-coded 4 bytes.
     static func worldPoints(depthMap: CVPixelBuffer,
                             projectionMatrix: simd_float4x4,
-                            cameraTransform: simd_float4x4) -> [SIMD3<Float>] {
+                            cameraTransform: simd_float4x4,
+                            confidenceMap: CVPixelBuffer? = nil) -> [SIMD3<Float>] {
         // Depth is 32-bit float meters; fail loudly (empty batch) on a format
         // change rather than reading garbage. 'fdep' is what ARKit scene
         // depth delivers; 'L00f' is the bare 32-bit-float layout the unit
@@ -377,6 +479,25 @@ enum DepthUnprojection {
         // address cannot leave the buffer locked.
         guard CVPixelBufferLockBaseAddress(depthMap, .readOnly) == kCVReturnSuccess else { return [] }
         defer { CVPixelBufferUnlockBaseAddress(depthMap, .readOnly) }
+        // Depth confidence (CVDepthMapConfidence: 0 = low, 1 = medium,
+        // 2 = high): low-confidence pixels are the stereo/LiDAR guesses at
+        // glass, dark surfaces and grazing angles. Drop only the `0` tier —
+        // medium is usable and still common on textured ground. A
+        // confidence buffer in an unexpected format is ignored (all usable)
+        // rather than discarding the frame.
+        // UnsafeMutablePointer: CVPixelBufferGetBaseAddress returns a mutable
+        // raw pointer; assigning it (via assumingMemoryBound) to an
+        // UnsafePointer was a type error this toolchain reports only as a
+        // compiler crash ("failed to produce diagnostic"). Read-only use
+        // below, so the wider type changes nothing behaviorally.
+        var confidencePtr: UnsafeMutablePointer<UInt8>?
+        var confidenceRowBytes = 0
+        if let confidenceMap, CVPixelBufferGetPixelFormatType(confidenceMap) == kCVPixelFormatType_OneComponent8,
+           CVPixelBufferLockBaseAddress(confidenceMap, .readOnly) == kCVReturnSuccess {
+            defer { CVPixelBufferUnlockBaseAddress(confidenceMap, .readOnly) }
+            confidencePtr = CVPixelBufferGetBaseAddress(confidenceMap)?.assumingMemoryBound(to: UInt8.self)
+            confidenceRowBytes = CVPixelBufferGetBytesPerRow(confidenceMap)
+        }
         guard let base = CVPixelBufferGetBaseAddress(depthMap) else { return [] }
 
         let rowFloats = CVPixelBufferGetBytesPerRow(depthMap) / MemoryLayout<Float>.size
@@ -392,16 +513,18 @@ enum DepthUnprojection {
         // `stepX`/`stepY`, not `stride`: a local named `stride` shadows the
         // standard-library `stride(from:to:by:)` and the loops below then try
         // to *call* an Int.
-        let stepX = max(1, width / 32)
-        let stepY = max(1, height / 32)
+        let (stepX, stepY) = Self.sampleStride(width: width, height: height)
 
         var worldPoints: [SIMD3<Float>] = []
         worldPoints.reserveCapacity((width / stepX) * (height / stepY))
 
         for y in Swift.stride(from: 0, to: height, by: stepY) {
             for x in Swift.stride(from: 0, to: width, by: stepX) {
+                if let confidencePtr, x < confidenceRowBytes, confidencePtr[y * confidenceRowBytes + x] == 0 {
+                    continue // low-confidence depth: a guess, not a measurement
+                }
                 let z = basePtr[y * rowFloats + x]
-                guard z.isFinite, z > 0.001, z < 25 else { continue }
+                guard z.isFinite, z > Self.minDepthMeters, z < Self.maxDepthMeters else { continue }
 
                 // Normalized device coords (ARKit depth: [0,1] over the full frame).
                 let nx = Float(x) / Float(width - 1)

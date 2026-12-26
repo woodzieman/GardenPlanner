@@ -59,6 +59,9 @@ struct MainTabView: View {
     @AppStorage("selectedTab") private var selectedTab = "today"
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
+    /// Seed cells ready to go out — drives the Seed Starting tab badge.
+    /// Same in-memory @Query scan as `overdueTaskCount` above.
+    @Query private var seedCells: [SeedCell]
     /// @Observable singleton (audit §4.2/§8.1) — plain reference; `body` tracks
     /// `dueTodayCount` through it automatically.
     private let reminderStatus = ReminderStatus.shared
@@ -76,6 +79,10 @@ struct MainTabView: View {
     /// transplanting, frost protection).
     private var trackBadgeCount: Int {
         overdueTaskCount + reminderStatus.dueTodayCount
+    }
+
+    private var seedReadyCount: Int {
+        seedCells.filter { $0.status == .readyToTransplant }.count
     }
 
     var body: some View {
@@ -97,6 +104,13 @@ struct MainTabView: View {
                     Label("Plants", systemImage: "seedling.fill")
                 }
                 .tag("plants")
+
+            SeedStartingView()
+                .tabItem {
+                    Label("Seed Starting", systemImage: "square.grid.3x3.fill")
+                }
+                .badge(seedReadyCount)
+                .tag("seeds")
 
             LayoutEditorView()
                 .tabItem {
@@ -129,6 +143,9 @@ struct MainTabView: View {
             // the store contents, not a per-device flag, so a second device
             // that receives the synced library does not seed duplicates.
             PlanBlock.seedIfNeeded(modelContext)
+            // Built-in tray types (the owner's 4 × 4 and 9 × 9 trays);
+            // idempotent and CloudKit-aware, same as PlanBlock seeding.
+            SeedTrayType.seedIfNeeded(modelContext)
         }
         // Audit §B6: the degraded-service banners live at the tab-root level
         // so every tab shows them (previously pinned to the Gardens tab only,

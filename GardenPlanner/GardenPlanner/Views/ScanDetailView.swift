@@ -51,6 +51,14 @@ struct ScanDetailView: View {
             && gridCols >= 2 && gridRows >= 2
     }
 
+    /// Stricter than `hasGeometry`: a 2-vertex “boundary” renders but can
+    /// never become a zone. Make Zone / Edit Boundary gate on this so the
+    /// buttons aren't enabled only to fail with a generic message.
+    private var canMakeZone: Bool {
+        guard let boundary else { return false }
+        return ScanZoneFactory.isValidBoundary(boundary)
+    }
+
     var body: some View {
         List {
             Section("Scan") {
@@ -126,19 +134,37 @@ struct ScanDetailView: View {
                     } label: {
                         Label("Make Zone from This Scan", systemImage: "square.grid.2x2")
                     }
-                    .disabled(!hasGeometry)
+                    .disabled(!canMakeZone)
                     Button {
                         showingBoundaryEditor = true
                     } label: {
                         Label("Edit Boundary & Make Zone", systemImage: "pencil.ruler")
                     }
-                    .disabled(!hasGeometry)
+                    .disabled(!canMakeZone)
                     Text("Creates an editable zone from the scan boundary, sized in real meters. Edit first to trim stray corners before converting.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 if let zoneMessage {
                     Text(zoneMessage).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
+            if hasGeometry {
+                Section("Quality") {
+                    if let boundary {
+                        LabeledContent("Boundary vertices", value: "\(boundary.count)")
+                    }
+                    if let heightmap {
+                        LabeledContent("Height samples", value: "\(heightmap.count)")
+                    }
+                    if let mesh {
+                        LabeledContent("Mesh", value: "\(mesh.triangleCount) triangles")
+                    } else {
+                        Text("No 3D mesh — the scanned surface was flat or too sparse.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 

@@ -187,6 +187,10 @@ struct ScanMesh: Sendable {
             return valid.count >= 3 ? valid : nil
         }()
 
+        // Percentile color scale, computed once (per-vertex calls would
+        // re-sort the whole grid for every node).
+        let colorScale = Self.colorScale(for: heights)
+
         // Pass 1 — one vertex (with normal + color) per data-bearing node.
         // `vertexIndex` remaps grid nodes to vertex positions; -1 = empty.
         var vertexIndex = Array(repeating: -1, count: heights.count)
@@ -226,7 +230,6 @@ struct ScanMesh: Sendable {
                 n = len > 0 ? n / len : SIMD3<Float>(0, 1, 0)
                 normals.append(n)
 
-                let colorScale = maxH > 0 ? maxH : 1
                 let t = min(1.0, Double(h) / Double(colorScale))
                 let (r, g, b) = elevationRamp(t)
                 colors.append(SIMD4<Float>(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1))
@@ -239,7 +242,7 @@ struct ScanMesh: Sendable {
         //   A(gx,gz) — B(gx+1,gz) — C(gx+1,gz+1) — D(gx,gz+1)
         //   triangles (A, D, C) and (A, C, B)  [verified: both face +y]
         var indices: [UInt32] = []
-        indices.reserveCapacity(heights.count)
+        indices.reserveCapacity((cols - 1) * (rows - 1) * 6)
         for gz in 0..<(rows - 1) {
             for gx in 0..<(cols - 1) {
                 let a = vertexIndex[gz * cols + gx]
@@ -263,15 +266,28 @@ struct ScanMesh: Sendable {
         return ScanMesh(vertices: vertices, normals: normals, colors: colors, indices: indices)
     }
 
+    /// Color-ramp scale for vertex colors: the 95th percentile of positive
+    /// heights, not the max. One fence or post spike (3 m over a lawn of
+    /// 10 cm relief) used to compress every real bump to the green end.
+    /// Falls back to 1 when there are no positive heights.
+    static func colorScale(for heights: [Float]) -> Float {
+        let positive = heights.filter { $0.isFinite && $0 > 0 }.sorted()
+        guard let first = positive.first else { return 1 }
+        let index = min(positive.count - 1, max(0, Int((Double(positive.count - 1) * 0.95).rounded())))
+        return max(first, positive[index])
+    }
+
     /// Ray-casting point-in-polygon test (winding-agnostic). Degenerate
     /// polygons (< 3 vertices) carry no shape information, so every point is
-    /// "inside" — the caller passes nil in that case anyway.
+    /// "inside" — the caller passes nil in that case anyway. Malformed
+    /// vertices are filtered first, so a bad vertex can't skip its edges
+    /// and flip the inside/outside answer.
     static func pointInPolygon(_ x: Double, _ z: Double, _ polygon: [[Double]]) -> Bool {
+        let polygon = polygon.filter { $0.count >= 2 && $0[0].isFinite && $0[1].isFinite }
         guard polygon.count >= 3 else { return true }
         var inside = false
         var j = polygon.count - 1
         for i in 0..<polygon.count {
-            guard polygon[i].count >= 2, polygon[j].count >= 2 else { j = i; continue }
             let xi = polygon[i][0], zi = polygon[i][1]
             let xj = polygon[j][0], zj = polygon[j][1]
             // (zi > z) != (zj > z) implies zi != zj, so the division is safe.
@@ -300,11 +316,24 @@ enum LiveScanMeshBuilder {
         }
         guard finite.count >= 3 else { return nil }
 
-        let groundCount = min(finite.count, max(3, finite.count / 5))
-        let ground = Array(finite.sorted { $0.y < $1.y }.prefix(groundCount))
+        // Prefer the same RANSAC ground the final pipeline uses: the old
+        // “lowest fifth by y” clustered at the downhill edge on sloped
+        // ground and at wall bases on flat ground, tilting the preview
+        // plane. Fall back to the lowest fifth only when RANSAC finds
+        // nothing usable.
+        let ground: [SIMD3<Float>]
+        do {
+            ground = try GardenMapBuilder.extractGroundPlane(points: finite)
+        } catch {
+            let groundCount = min(finite.count, max(3, finite.count / 5))
+            ground = Array(finite.sorted { $0.y < $1.y }.prefix(groundCount))
+        }
         let plane = GroundOrientationService.fitPlane(points: ground)
         let projector = GroundProjector(plane: plane)
-        let projected = finite.map { projector.project($0) }
+        // Bounds from the ground inliers only, like the final pipeline:
+        // tall objects (fences, foliage) otherwise stretch the grid and
+        // waste most of it on sky.
+        let projected = ground.map { projector.project($0) }
         let grid = GardenMapBuilder.computeHeightmap(
             points: finite,
             groundPlane: plane,
@@ -329,7 +358,7 @@ extension ScanMesh {
     /// SceneKit geometry for the 3D preview: positions, smooth normals, and
     /// elevation-ramp vertex colors on a double-sided Blinn material.
     func sceneKitGeometry() -> SCNGeometry? {
-        guard !vertices.isEmpty, !indices.isEmpty else { return nil }
+        guard !vertices.isEmpty, !indices.isEmpty, indices.count % 3 == 0 else { return nil }
 
         let positionSource = SCNGeometrySource(
             data: Self.rawBytes(vertices),

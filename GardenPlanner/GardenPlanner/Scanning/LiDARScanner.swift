@@ -133,6 +133,10 @@ final class LiDARScanner: NSObject {
     /// Capture on/off latch, readable from the delegate queue without a hop.
     @ObservationIgnored
     private let captureGate = CaptureGate()
+    /// Per-frame unprojection throttle (30 Hz, 15 Hz in battery-saver mode),
+    /// consulted on the delegate queue before any SIMD work happens.
+    @ObservationIgnored
+    private let frameThrottle = CaptureFrameThrottle()
     /// Bounded per-frame hand-off (audit §C2): the newest frame replaces the
     /// pending one instead of spawning an unbounded `Task` per frame.
     @ObservationIgnored
@@ -215,6 +219,7 @@ final class LiDARScanner: NSObject {
             }
         }
         captureGate.open()
+        frameThrottle.setInterval(batterySaver ? 1.0 / 15.0 : 1.0 / 30.0)
         startCollectorPump()
 
         let config = makeConfig()
@@ -272,6 +277,7 @@ final class LiDARScanner: NSObject {
     func setBatterySaver(_ enabled: Bool) {
         guard enabled != batterySaver else { return }
         batterySaver = enabled
+        frameThrottle.setInterval(enabled ? 1.0 / 15.0 : 1.0 / 30.0)
         guard captureGate.isOpen, let session else { return }
         let config = makeConfig()
         lastConfig = config
@@ -315,8 +321,17 @@ final class LiDARScanner: NSObject {
     }
 
     /// Stop the capture session and kick off map post-processing.
+    /// When the current scan started — `ScanCaptureView.saveScan` stamps
+    /// the persisted `Scan` with this instead of the save time, so a scan
+    /// that took a few minutes doesn't record as “just now”.
+    var scanStartDate: Date? { scanStartTime }
+
     @MainActor
     func stopCapture() async {
+        // Re-entrant stop (double-tap racing the state change) used to
+        // drain an already-published cloud and overwrite `.ready` with a
+        // spurious “No points captured” error.
+        guard status == .capturing || status == .paused || status == .pointCloudFull else { return }
         captureGate.close()
         resetLivePreview()
         // Publish the buffered point cloud once at the end of capture —
@@ -334,7 +349,9 @@ final class LiDARScanner: NSObject {
         // old code overwrote it with elapsed/60, jumping the bar from 100%
         // to a couple of percent and making the VoiceOver summary false.
 
-        if !pointCloud.isEmpty {
+        if pointCloud.count < 3 {
+            status = .error(message: "Only \(pointCloud.count) point(s) captured. Walk around the garden and scan again.")
+        } else if !pointCloud.isEmpty {
             status = .processing
             do {
                 _ = try await processToMap()
@@ -403,12 +420,16 @@ final class LiDARScanner: NSObject {
     /// the bounded slot. UI state updates arrive only through the
     /// collector's throttled progress handler.
     nonisolated private func processFrame(_ frame: ARFrame) {
-        guard captureGate.isOpen, let depth = frame.sceneDepth else { return }
+        guard captureGate.isOpen,
+              DepthUnprojection.isUsableTrackingState(frame.camera.trackingState),
+              frameThrottle.shouldProcess(now: ProcessInfo.processInfo.systemUptime),
+              let depth = frame.sceneDepth else { return }
         let camera = frame.camera
         let points = DepthUnprojection.worldPoints(
             depthMap: depth.depthMap,
             projectionMatrix: camera.projectionMatrix,
-            cameraTransform: camera.transform
+            cameraTransform: camera.transform,
+            confidenceMap: depth.confidenceMap
         )
         guard !points.isEmpty else { return }
         let cameraDistance = DepthUnprojection.medianCameraDistance(

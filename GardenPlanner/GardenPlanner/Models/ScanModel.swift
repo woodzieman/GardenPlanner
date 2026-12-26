@@ -190,6 +190,10 @@ internal enum CloudKitGeometry {
         /// A boundary vertex is malformed or non-finite. Encoding it as
         /// `[0, 0]` would silently corrupt the saved polygon.
         case malformedBoundary
+        /// A height sample is non-finite. Encoding it would persist a
+        /// grid every mesh/preview builder then has to reject — fail at
+        /// the boundary instead of saving a corrupt scan.
+        case nonFiniteHeightmap
     }
 
     /// Encodes heightmap + boundary + grid resolution into a single
@@ -224,6 +228,9 @@ internal enum CloudKitGeometry {
         }
         guard validBoundary else {
             throw GeometryError.malformedBoundary
+        }
+        guard heightmap.allSatisfy(\.isFinite) else {
+            throw GeometryError.nonFiniteHeightmap
         }
 
         var data = Data(magic)
@@ -317,6 +324,7 @@ internal enum CloudKitGeometry {
         guard cols > 0, rows > 0 else { return nil }
         guard let heightCount = readUInt32(), let heights = readFloats(Int(heightCount)) else { return nil }
         guard heights.count == Int(heightCount) else { return nil } // count overflow guard
+        guard heights.allSatisfy(\.isFinite) else { return nil } // a corrupt blob must not decode into a mesh that rejects it later
         // The header's grid must match the sample count, or the heightmap
         // would silently decode with the wrong cols/rows (buildMesh and
         // the 2D preview would both misrender).
