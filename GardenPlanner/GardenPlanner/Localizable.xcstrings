@@ -171,6 +171,23 @@
         }
       }
     },
+    "%lld common jobs across %lld categories. Adding one creates a normal task you can complete, reschedule, or delete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld common jobs across %lld categories. Adding one creates a normal task you can complete, reschedule, or delete."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tareas comunes en %lld categorías. Al añadir una, se crea una tarea normal que puedes completar, reprogramar o eliminar."
+          }
+        }
+      }
+    },
     "%lld failed": {
       "extractionState": "manual",
       "localizations": {
@@ -881,6 +898,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Superficie"
+          }
+        }
+      }
+    },
+    "Area so far %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area so far %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Área acumulada %@"
+          }
+        }
+      }
+    },
+    "Area so far: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area so far: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Área acumulada: %@"
           }
         }
       }
@@ -5118,6 +5169,23 @@
         }
       }
     },
+    "Map width: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map width: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho del mapa: %@"
+          }
+        }
+      }
+    },
     "Mark Completed": {
       "extractionState": "manual",
       "localizations": {
@@ -6916,6 +6984,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nombre de la planta (p. ej., «Tomate Celebrity»)"
+          }
+        }
+      }
+    },
+    "Plantable area: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantable area: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Área plantable: %@"
           }
         }
       }
@@ -9742,6 +9827,23 @@
         }
       }
     },
+    "Total area: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total area: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Área total: %@"
+          }
+        }
+      }
+    },
     "Track": {
       "extractionState": "manual",
       "localizations": {
@@ -10265,6 +10367,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versión"
+          }
+        }
+      }
+    },
+    "Vertex %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertex %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vértice %lld"
           }
         }
       }
@@ -11098,6 +11217,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "·"
+          }
+        }
+      }
+    },
+    "· Area: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· Area: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· Área: %@"
           }
         }
       }

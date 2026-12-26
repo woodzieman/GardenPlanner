@@ -104,9 +104,9 @@ SwiftFormat 0.58.7 and checks trailing whitespace.
 
 ### Localization (G-10, infrastructure)
 
-`Localizable.xcstrings` at 668 keys, Spanish complete: 373 originally
+`Localizable.xcstrings` at 676 keys, Spanish complete: 373 originally
 Xcode-extracted simple strings (English source; symbol generation
-disabled — punctuation-only key collisions) plus 295 added since (the whole-app simple-string pass, the interpolated-string batch, the row-helper labels, the onboarding/validation captions, and the multi-line main-tab pass).
+disabled — punctuation-only key collisions) plus 303 added since (the whole-app simple-string pass, the interpolated-string batch, the row-helper labels, the onboarding/validation captions, the multi-line main-tab pass, and the printf-key safety-audited batch).
 Interpolated keys are the printf format strings the runtime actually
 looks up (`%lld plants in this garden` — verified by dumping
 `LocalizedStringKey.key` via Mirror and against the compiled
@@ -199,11 +199,21 @@ reminders feature, accessibility / `@Observable` / collector migrations.
    and reminder bodies interpolate it), and nine multi-line-call
    literals the original same-line extractor missed (search prompts,
    dialog titles, scan captions, the El Niño footer) joined the
-   catalog (+15 keys, → 668); both tabs re-render clean. The audit
-   inventoried ~70 more interpolated UI literals with translatable
-   words ("Scan complete. %lld points captured.", "Total area: …") —
-   the next batch; the remainder are pure numbers/symbols needing no
-   translation.
+   catalog (+15 keys, → 668); both tabs re-render clean.
+   The interpolated-string inventory (179 UI-context literals) was then
+   triaged by a balanced-paren tokenizer that assembles each runtime
+   printf key and infers its specifier from the expression: 30 are
+   pure numbers/symbols (nothing to translate) and 32 complex/ternary
+   literals are deferred. Of the 36 cleanly-typed translatable
+   literals, 24 were already in the catalog; the 8 genuinely missing
+   were added (area/width `%@` strings, `Vertex %lld`, the task-library
+   footer) → 676. A whole-catalog safety audit confirms all 73
+   printf keys have es values whose specifiers exactly mirror the en
+   key (0 mismatches = no format-string crash risk). **Remaining:**
+   ~81 interpolated literals whose specifier depends on a declaration
+   I haven't resolved (String-vs-Int enum `.rawValue`, bare locals);
+   most are likely already covered, but each needs a type lookup
+   before its key can be trusted.
 4. **GitHub push** remains separate from the App Store Connect upload; push
    the release commits if you want CI to see them (`origin` =
    `github.com:woodzieman/GardenPlanner`).
