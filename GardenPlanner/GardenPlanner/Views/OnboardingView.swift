@@ -263,7 +263,9 @@ struct OnboardingView: View {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
-    private func checkLiDARStatus() -> String {
+    // Returns LocalizedStringKey (not String) so the four status literals
+    // below go through the catalog like every other Text().
+    private func checkLiDARStatus() -> LocalizedStringKey {
         #if os(iOS)
             if DeviceDiagnostics.sceneDepthAvailable {
                 return "✅ Depth scanning available — LiDAR scan unlocked (LiDAR on Pro models, stereo elsewhere)"

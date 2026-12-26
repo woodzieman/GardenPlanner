@@ -86,6 +86,40 @@
         }
       }
     },
+    "%@: \"%@\" isn't a date. Use e.g. Apr 15 or Oct 15.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: \"%@\" isn't a date. Use e.g. Apr 15 or Oct 15."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: «%@» no es una fecha. P. ej. 15 abr u 15 oct."
+          }
+        }
+      }
+    },
+    "%@: %@ — will be used": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@ — will be used"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@ — se usará"
+          }
+        }
+      }
+    },
     "%@: \\\"%@\\\" isn't a date — use e.g. Apr 15": {
       "extractionState": "manual",
       "localizations": {
@@ -2836,6 +2870,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elevación (metros sobre el suelo)"
+          }
+        }
+      }
+    },
+    "Enter a USDA zone from %lld to %lld — the zone determines planting dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a USDA zone from %lld to %lld — the zone determines planting dates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce una zona USDA del %lld al %lld — la zona determina las fechas de plantación."
           }
         }
       }
@@ -6053,6 +6104,23 @@
         }
       }
     },
+    "Onboarding progress: Step %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onboarding progress: Step %lld of %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progreso de la configuración: paso %lld de %lld"
+          }
+        }
+      }
+    },
     "Only empty cells are filled — sown cells keep their variety and dates.": {
       "extractionState": "manual",
       "localizations": {
@@ -7290,6 +7358,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitar"
+          }
+        }
+      }
+    },
+    "Required — enter a USDA zone from %lld to %lld (a half-zone like 5b is fine).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required — enter a USDA zone from %lld to %lld (a half-zone like 5b is fine)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obligatorio — introduce una zona USDA del %lld al %lld (una media zona como 5b vale)."
           }
         }
       }
@@ -10422,6 +10507,23 @@
         }
       }
     },
+    "Zone %lld — used for all planting dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone %lld — used for all planting dates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona %lld — se usa para todas las fechas de plantación"
+          }
+        }
+      }
+    },
     "Zone Details": {
       "extractionState": "manual",
       "localizations": {
@@ -10847,6 +10949,23 @@
         }
       }
     },
+    "ℹ️ Running on simulator — no device check available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ℹ️ Running on simulator — no device check available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ℹ️ Ejecutándose en el simulador — no hay comprobación de dispositivo disponible"
+          }
+        }
+      }
+    },
     "≈ %lld m drip line": {
       "extractionState": "manual",
       "localizations": {
@@ -10860,6 +10979,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "≈ %lld m de línea de goteo"
+          }
+        }
+      }
+    },
+    "⚠ AR tracking available, but no scene depth — limited scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠ AR tracking available, but no scene depth — limited scan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠ Seguimiento AR disponible, pero sin profundidad de escena — escaneo limitado"
           }
         }
       }
@@ -10881,6 +11017,23 @@
         }
       }
     },
+    "✅ Depth scanning available — LiDAR scan unlocked (LiDAR on Pro models, stereo elsewhere)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ Depth scanning available — LiDAR scan unlocked (LiDAR on Pro models, stereo elsewhere)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ Exploración de profundidad disponible — escaneo LiDAR desbloqueado (LiDAR en modelos Pro, estéreo en el resto)"
+          }
+        }
+      }
+    },
     "✅ Scan complete! %lld points captured.": {
       "extractionState": "manual",
       "localizations": {
@@ -10894,6 +11047,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "✅ ¡Escaneo completo! %lld puntos capturados."
+          }
+        }
+      }
+    },
+    "❌ No AR support on this device — manual map editor is the core path": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ No AR support on this device — manual map editor is the core path"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ Este dispositivo no admite AR — el editor de mapas manual es la vía principal"
           }
         }
       }
