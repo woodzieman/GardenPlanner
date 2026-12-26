@@ -69,6 +69,91 @@
         }
       }
     },
+    "%@ needing attention": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ needing attention"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ que requiere atención"
+          }
+        }
+      }
+    },
+    "%@ surface": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ surface"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "superficie de %@"
+          }
+        }
+      }
+    },
+    "%@ tool. %lld points placed. Zoom %lld percent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tool. %lld points placed. Zoom %lld percent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herramienta %@. %lld puntos colocados. Zoom %lld por ciento."
+          }
+        }
+      }
+    },
+    "%@ tool. %lld points placed. Zoom %lld percent. Panning: one finger moves the map.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tool. %lld points placed. Zoom %lld percent. Panning: one finger moves the map."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herramienta %@. %lld puntos colocados. Zoom %lld por ciento. Mover el mapa: un dedo."
+          }
+        }
+      }
+    },
+    "%@ — %lld blooming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — %lld blooming"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — %lld en flor"
+          }
+        }
+      }
+    },
     "%@%lld days": {
       "extractionState": "manual",
       "localizations": {
@@ -99,6 +184,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, vence %@"
+          }
+        }
+      }
+    },
+    "%@: \"%@\" isn't a date — use e.g. Apr 15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: \"%@\" isn't a date — use e.g. Apr 15"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: \"%@\" no es una fecha — usa p. ej. Apr 15"
           }
         }
       }
@@ -137,6 +239,23 @@
         }
       }
     },
+    "%@: %lld days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld días"
+          }
+        }
+      }
+    },
     "%@: \\\"%@\\\" isn't a date — use e.g. Apr 15": {
       "extractionState": "manual",
       "localizations": {
@@ -167,6 +286,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld vértices del borde, %lld muestras de elevación"
+          }
+        }
+      }
+    },
+    "%lld cells · %@ × %@ cells": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cells · %@ × %@ cells"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld celdas · %@ × %@ celdas"
           }
         }
       }
@@ -222,6 +358,23 @@
         }
       }
     },
+    "%lld in use": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in use"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld en uso"
+          }
+        }
+      }
+    },
     "%lld of %lld cells sown": {
       "extractionState": "manual",
       "localizations": {
@@ -235,6 +388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld de %lld celdas sembradas"
+          }
+        }
+      }
+    },
+    "%lld plant warning(s)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld plant warning(s)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld advertencia(s) de planta"
           }
         }
       }
@@ -256,6 +426,23 @@
         }
       }
     },
+    "%lld plants · %lld varieties": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld plants · %lld varieties"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld plantas · %lld variedades"
+          }
+        }
+      }
+    },
     "%lld points · %@ detail · provisional until processing finishes": {
       "extractionState": "manual",
       "localizations": {
@@ -269,6 +456,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld puntos · detalle %@ · provisional hasta que termine el procesamiento"
+          }
+        }
+      }
+    },
+    "%lld triangles over %lld vertices. Drag to rotate, pinch to zoom.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld triangles over %lld vertices. Drag to rotate, pinch to zoom."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld triángulos sobre %lld vértices. Arrastra para rotar, pellizca para hacer zoom."
           }
         }
       }
@@ -303,6 +507,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld variedades"
+          }
+        }
+      }
+    },
+    "%lld vertices, %@ enclosed. Use the vertex list below to edit by voice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld vertices, %@ enclosed. Use the vertex list below to edit by voice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld vértices, %@ de superficie. Usa la lista de vértices de abajo para editar por voz."
           }
         }
       }
@@ -1038,6 +1259,23 @@
         }
       }
     },
+    "Barcode: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barcode: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de barras: %@"
+          }
+        }
+      }
+    },
     "Battery saver": {
       "extractionState": "manual",
       "localizations": {
@@ -1408,6 +1646,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plantas hospedadoras de orugas"
+          }
+        }
+      }
+    },
+    "Cell %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cell %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celda %@"
           }
         }
       }
@@ -1833,6 +2088,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo guardar el huerto"
+          }
+        }
+      }
+    },
+    "Couldn't save this seed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save this seed: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar esta semilla: %@"
           }
         }
       }
@@ -3078,6 +3350,23 @@
         }
       }
     },
+    "Error: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %@"
+          }
+        }
+      }
+    },
     "Estimate covers slope & aspect only — trees, fences, and buildings aren't detected.": {
       "extractionState": "manual",
       "localizations": {
@@ -3571,6 +3860,40 @@
         }
       }
     },
+    "Forecast %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forecast %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico %@"
+          }
+        }
+      }
+    },
+    "Forecast updated %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forecast updated %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico actualizado %@"
+          }
+        }
+      }
+    },
     "Free Forever": {
       "extractionState": "manual",
       "localizations": {
@@ -3962,6 +4285,23 @@
         }
       }
     },
+    "Garden health score %lld out of 100, grade %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garden health score %lld out of 100, grade %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntuación de salud del huerto %lld de 100, calificación %@"
+          }
+        }
+      }
+    },
     "Garden map preview": {
       "extractionState": "manual",
       "localizations": {
@@ -4183,6 +4523,23 @@
         }
       }
     },
+    "Growing season: ~%@ days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Growing season: ~%@ days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporada de cultivo: ~%@ días"
+          }
+        }
+      }
+    },
     "Harvest": {
       "extractionState": "manual",
       "localizations": {
@@ -4285,6 +4642,40 @@
         }
       }
     },
+    "Harvest window: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harvest window: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana de cosecha: %@"
+          }
+        }
+      }
+    },
+    "Harvest window: %lld days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harvest window: %lld days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana de cosecha: %lld días"
+          }
+        }
+      }
+    },
     "Health recommendations": {
       "extractionState": "manual",
       "localizations": {
@@ -4298,6 +4689,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recomendaciones de salud"
+          }
+        }
+      }
+    },
+    "Health score %lld/100 — %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health score %lld/100 — %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntuación de salud %lld/100 — %@"
           }
         }
       }
@@ -5679,6 +6087,23 @@
         }
       }
     },
+    "Next season: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next season: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima temporada: %@"
+          }
+        }
+      }
+    },
     "Next steps": {
       "extractionState": "manual",
       "localizations": {
@@ -5692,6 +6117,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Próximos pasos"
+          }
+        }
+      }
+    },
+    "No %@-specific entry yet. These are the %@ methods — the technique, temperatures, and safety rules carry over; check the prep steps against your crop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No %@-specific entry yet. These are the %@ methods — the technique, temperatures, and safety rules carry over; check the prep steps against your crop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay una entrada específica para %@. Estos son los métodos para %@: la técnica, las temperaturas y las reglas de seguridad se aplican igual; comprueba los pasos de preparación según tu cultivo."
           }
         }
       }
@@ -6321,6 +6763,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Las notificaciones de esta app están desactivadas. Los recordatorios no se entregarán hasta que las actives en la app Ajustes de iOS."
+          }
+        }
+      }
+    },
+    "Notifications on — reminders arrive at %lld:00 each morning.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications on — reminders arrive at %lld:00 each morning."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones activadas: los recordatorios llegan cada mañana a las %lld:00."
           }
         }
       }
@@ -7209,6 +7668,40 @@
         }
       }
     },
+    "Polled daily · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polled daily · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultado a diario · %@"
+          }
+        }
+      }
+    },
+    "Pollinator value %lld of 3, blooms %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pollinator value %lld of 3, blooms %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valor para polinizadores %lld de 3, florece %@"
+          }
+        }
+      }
+    },
     "Pollinator-friendly only": {
       "extractionState": "manual",
       "localizations": {
@@ -7753,6 +8246,23 @@
         }
       }
     },
+    "Restore %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar %@"
+          }
+        }
+      }
+    },
     "Restore now": {
       "extractionState": "manual",
       "localizations": {
@@ -8055,6 +8565,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escaneo completo. %lld puntos capturados."
+          }
+        }
+      }
+    },
+    "Scan error. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan error. %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de escaneo. %@"
           }
         }
       }
@@ -8531,6 +9058,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seleccionar…"
+          }
+        }
+      }
+    },
+    "Set out %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set out %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasplanta %@"
           }
         }
       }
@@ -9058,6 +9602,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Necesidad de sol"
+          }
+        }
+      }
+    },
+    "Sun requirement: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun requirement: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requisito de sol: %@"
           }
         }
       }
@@ -11217,6 +11778,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "·"
+          }
+        }
+      }
+    },
+    "· %lld units": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· %lld units"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· %lld unidades"
           }
         }
       }
